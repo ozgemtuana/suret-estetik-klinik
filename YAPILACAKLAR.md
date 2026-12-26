@@ -1,7 +1,7 @@
 # Yapılacaklar (teslim: link 29.12.2026'da, 23.59'da kapanır)
 
 ## Senden gerekenler
-- [ ] PSD (masaüstü + mobil) veya PNG çıktıları + stil rehberi (HEX, font, punto)
+- [ ] Tasarım onayı; grafik animasyon finali için PSD'ye aktarım
 - [x] Konu: yüz estetiği, yüz haritası + öncesi/sonrası
 - [ ] Öğrenci no, ad soyad, cep telefonu, vesikalık fotoğraf
 - [ ] GitHub ve YouTube hesabı; https://github.com/Erokan hesabına takip isteği
@@ -9,11 +9,12 @@
 
 ## Site
 - [x] İskelet: TR/EN, ortak bileşenler, tema dosyası, form, 404, SEO dosyaları
-- [ ] Tasarımı aktar (renk, font, 12 kolon, sayfa düzeni, mobil ekranlar)
-- [ ] Görseller (WebP/AVIF, lazy, alt), OG paylaşım görseli
+- [x] Ayna tasarımı: 3D büst, fotoğraf denemesi, randevu, 8 işlem sayfası
+- [x] Görseller WebP, OG görseli
 - [x] Yüz haritası, öncesi/sonrası sürgüsü, randevu sayfası
-- [ ] 390 / 768 / 1440 testleri, klavye testi
-- [ ] Lighthouse: performans >= 80, erişilebilirlik >= 90, SEO >= 90
+- [x] 390 / 768 / 1440 taşma, klavye ve form testleri
+- [ ] Gerçek telefonda ve gerçek yüz fotoğrafıyla deneme
+- [x] Lighthouse yerelde 100 (yayında tekrar ölç): performans >= 80, erişilebilirlik >= 90, SEO >= 90
 
 ## Yayın ve teslim
 - [ ] GitHub repo (public), en az 10 anlamlı commit
