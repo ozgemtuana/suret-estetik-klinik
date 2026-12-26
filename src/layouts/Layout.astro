@@ -8,7 +8,7 @@ import Footer from '../components/Footer.astro';
 import { routes, t } from '../content.js';
 const { lang, page, title, desc } = Astro.props;
 const abs = (p) => new URL(p, Astro.site).href;
-const ld = { '@context': 'https://schema.org', '@type': 'Dentist', name: t[lang].brand, url: abs(routes.home[lang]), address: t[lang].address };
+const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t[lang].brand, url: abs(routes.home[lang]), address: t[lang].address };
 ---
 <!doctype html>
 <html lang={lang}>

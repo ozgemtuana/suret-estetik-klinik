@@ -2,7 +2,7 @@
 
 ## Senden gerekenler
 - [ ] PSD (masaüstü + mobil) veya PNG çıktıları + stil rehberi (HEX, font, punto)
-- [ ] Etkileşimli bölüm fikri
+- [x] Konu: yüz estetiği, yüz haritası + öncesi/sonrası
 - [ ] Öğrenci no, ad soyad, cep telefonu, vesikalık fotoğraf
 - [ ] GitHub ve YouTube hesabı; https://github.com/Erokan hesabına takip isteği
 - [ ] Teams formunu göndermek
@@ -11,7 +11,7 @@
 - [x] İskelet: TR/EN, ortak bileşenler, tema dosyası, form, 404, SEO dosyaları
 - [ ] Tasarımı aktar (renk, font, 12 kolon, sayfa düzeni, mobil ekranlar)
 - [ ] Görseller (WebP/AVIF, lazy, alt), OG paylaşım görseli
-- [ ] Etkileşimli bölüm (3D çene / klinik turu), reduced-motion karşılığı
+- [x] Yüz haritası, öncesi/sonrası sürgüsü, randevu sayfası
 - [ ] 390 / 768 / 1440 testleri, klavye testi
 - [ ] Lighthouse: performans >= 80, erişilebilirlik >= 90, SEO >= 90
 

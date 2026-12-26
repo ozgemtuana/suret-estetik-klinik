@@ -1,7 +1,8 @@
 # Akıllı Klinik / Smart Clinic
-> Kurgusal bir diş kliniği için ders projesi. A course project for a fictional dental clinic.
+> Kurgusal bir estetik kliniği için ders projesi. A course project for a fictional aesthetic clinic.
 
 - [Ana Sayfa](https://akilli-klinik.example/)
-- [Tedaviler](https://akilli-klinik.example/tedaviler/)
+- [İşlemler](https://akilli-klinik.example/tedaviler/)
+- [Randevu](https://akilli-klinik.example/randevu/)
 - [İletişim](https://akilli-klinik.example/iletisim/)
 - [English](https://akilli-klinik.example/en/)

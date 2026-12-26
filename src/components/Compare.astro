@@ -1,0 +1,27 @@
+---
+import { t } from '../content.js';
+const c = t[Astro.props.lang].compare;
+const profile = (nose) => `M90 30C190 20 225 90 215 140${nose}C222 236 232 242 224 252C236 262 228 272 216 274C232 300 220 326 180 326C150 326 130 340 130 370`;
+---
+<section class="wrap section" aria-labelledby="compare">
+  <h2 id="compare">{c.title}</h2>
+  <figure>
+    <div class="stage">
+      <svg viewBox="75 0 320 380" role="img" aria-label={c.after}><path d={profile('C222 160 245 188 254 208C250 220 232 220 216 224')}/></svg>
+      <svg class="before" viewBox="75 0 320 380" role="img" aria-label={c.before}><path d={profile('C250 152 236 176 262 204C270 224 236 226 216 224')}/></svg>
+      <span class="l">{c.before}</span><span class="r">{c.after}</span>
+    </div>
+    <input type="range" min="0" max="100" value="50" aria-label={c.label} oninput="this.previousElementSibling.style.setProperty('--pos', this.value + '%')" />
+    <figcaption><small>{c.note}</small></figcaption>
+  </figure>
+</section>
+<style>
+  figure { margin: 0 auto; max-width: 420px; }
+  .stage { position: relative; background: var(--color-surface); --pos: 50%; }
+  svg { display: block; width: 100%; fill: none; stroke: var(--color-primary); stroke-width: 2; }
+  .before { position: absolute; inset: 0; background: var(--color-surface); clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  .stage::after { content: ''; position: absolute; inset-block: 0; left: var(--pos); width: 1px; background: var(--color-accent); }
+  span { position: absolute; top: var(--space-1); }
+  .l { left: var(--space-2); } .r { right: var(--space-2); }
+  input { width: 100%; min-height: 44px; accent-color: var(--color-primary); }
+</style>

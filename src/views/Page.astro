@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Jaw from '../components/Jaw.astro';
+import FaceMap from '../components/FaceMap.astro';
+import Compare from '../components/Compare.astro';
 import Card from '../components/Card.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { routes, t } from '../content.js';
@@ -13,20 +14,21 @@ const p = c[page];
     <div>
       <h1>{p.h1}</h1>
       <p>{p.lead}</p>
-      {p.cta && <a class="btn" href={routes.contact[lang]}>{p.cta}</a>}
+      {p.cta && <a class="btn" href={routes.booking[lang]}>{p.cta}</a>}
     </div>
-    {page === 'home' && <Jaw lang={lang} />}
+    {page === 'home' && <FaceMap lang={lang} />}
   </section>
   {(page === 'home' || page === 'treatments') && (
     <section class="wrap section" aria-labelledby="cards">
       <h2 id="cards">{c.treatments.h1}</h2>
       <ul class="grid">
-        {c.cards.map(([title, text], i) => <Card title={title} text={text} href={i === 0 ? routes.detail[lang] : undefined} />)}
+        {Object.entries(c.areas).map(([id, [, title, text]]) => <Card title={title} text={text} href={id === 'nose' ? routes.detail[lang] : undefined} />)}
       </ul>
     </section>
   )}
+  {(page === 'home' || page === 'detail') && <Compare lang={lang} />}
   {p.steps && <section class="wrap section"><h2>{p.stepsTitle}</h2><ol>{p.steps.map((s) => <li>{s}</li>)}</ol></section>}
-  {page === 'contact' && <section class="wrap section"><ContactForm lang={lang} /></section>}
+  {(page === 'contact' || page === 'booking') && <section class="wrap section"><ContactForm lang={lang} booking={page === 'booking'} /></section>}
 </Layout>
 <style>
   .hero { display: grid; gap: var(--space-3); align-items: start; }

@@ -1,49 +1,57 @@
 ---
-import { t } from '../content.js';
-const f = t[Astro.props.lang].form;
+import { t, points } from '../content.js';
+const { lang, booking } = Astro.props;
+const f = t[lang].form;
+const areas = t[lang].areas;
 const fields = [
   { id: 'name', label: f.name, err: f.eName, attrs: { type: 'text', autocomplete: 'name' } },
   { id: 'email', label: f.email, err: f.eEmail, attrs: { type: 'email', autocomplete: 'email' } },
-  { id: 'message', label: f.message, err: f.eMessage, attrs: { minlength: 10, rows: 5 } },
+  ...(booking
+    ? [{ id: 'treatment', label: f.treatment, err: f.eTreatment, tag: 'select', attrs: {} },
+       { id: 'date', label: f.date, err: f.eDate, attrs: { type: 'date' } }]
+    : [{ id: 'message', label: f.message, err: f.eMessage, tag: 'textarea', attrs: { minlength: 10, rows: 5 } }]),
 ];
 ---
 <form novalidate data-ok={f.ok}>
-  {fields.map(({ id, label, err, attrs }) => {
-    const Tag = id === 'message' ? 'textarea' : 'input';
-    return (
-      <p>
-        <label for={id}>{label}</label>
-        <Tag id={id} name={id} required aria-describedby={`${id}-err`} {...attrs} />
-        <span class="err" id={`${id}-err`} data-msg={err}></span>
-      </p>
-    );
-  })}
+  {fields.map(({ id, label, err, attrs, tag: Tag = 'input' }) => (
+    <p>
+      <label for={id}>{label}</label>
+      <Tag id={id} name={id} required aria-describedby={`${id}-err`} {...attrs}>
+        {Tag === 'select' && <option value="">{f.choose}</option>}
+        {Tag === 'select' && Object.keys(points).map((k) => <option value={k}>{areas[k][1]}</option>)}
+      </Tag>
+      <span class="err" id={`${id}-err`} data-msg={err}></span>
+    </p>
+  ))}
   <button class="btn">{f.send}</button>
   <p role="status"></p>
 </form>
 <script>
   // Ödev gereği gerçek gönderim yok; başarı durumu tarayıcıda gösterilir.
   const form = document.querySelector('form')!;
+  const date = form.querySelector<HTMLInputElement>('[type=date]');
+  if (date) date.min = new Date().toLocaleDateString('sv');
+  const chosen = new URLSearchParams(location.search).get('islem');
+  const select = form.querySelector('select');
+  if (select && chosen && [...select.options].some((o) => o.value === chosen)) select.value = chosen;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const bad: HTMLInputElement[] = [];
-    form.querySelectorAll<HTMLInputElement>('input, textarea').forEach((el) => {
-      const value = el.value.trim();
-      const ok = el.validity.valid && value.length >= (el.name === 'message' ? 10 : 1);
+    form.querySelectorAll<HTMLInputElement>('input, textarea, select').forEach((el) => {
+      const ok = el.validity.valid && el.value.trim().length >= (el.name === 'message' ? 10 : 1);
       const err = document.getElementById(`${el.id}-err`)!;
       err.textContent = ok ? '' : err.dataset.msg!;
       el.setAttribute('aria-invalid', String(!ok));
       if (!ok) bad.push(el);
     });
-    const status = form.querySelector('[role=status]')!;
-    status.textContent = bad.length ? '' : form.dataset.ok!;
+    form.querySelector('[role=status]')!.textContent = bad.length ? '' : form.dataset.ok!;
     if (bad.length) bad[0].focus(); else form.reset();
   });
 </script>
 <style>
   form { max-width: 36rem; }
   label { display: block; font-weight: 600; }
-  input, textarea { width: 100%; min-height: 44px; padding: var(--space-1); font: inherit; border: 1px solid #5f7a83; border-radius: var(--radius); }
+  input, textarea, select { width: 100%; min-height: 44px; padding: var(--space-1); font: inherit; background: var(--color-bg); border: 1px solid var(--color-muted); border-radius: var(--radius); }
   [aria-invalid='true'] { border-color: var(--color-error); }
   .err { color: var(--color-error); }
 </style>
