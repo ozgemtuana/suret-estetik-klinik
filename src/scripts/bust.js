@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // Model birimiyle yüz noktaları (yüzün orta ekseni x = CX). view: bölgeyi en iyi gösteren açı.
 const CX = -0.07;
@@ -22,11 +23,11 @@ function deform(px, py, pz, a) {
   const x = Math.abs(px - CX);
   let dx = 0, dy = 0, dz = 0, w;
 
-  dz += 0.17 * (1 - 1.15 * a.nose) * g(x, py, pz, [0, 1.52, 2.25], [0.17, 0.24, 0.5]);
+  dz += 0.17 * (1 - 0.95 * a.nose) * g(x, py, pz, [0, 1.52, 2.25], [0.17, 0.24, 0.5]);
   w = g(x, py, pz, [0, 1.04, 2.45], [0.3, 0.26, 0.4]);
-  dy += (0.16 * a.nose - 0.05) * w;
+  dy += (0.11 * a.nose - 0.05) * w;
   dz += 0.03 * a.nose * w;
-  dx -= x * 0.24 * a.nose * g(x, py, pz, [0.18, 1.05, 2.2], [0.3, 0.3, 0.4]);
+  dx -= x * 0.12 * a.nose * g(x, py, pz, [0.18, 1.05, 2.2], [0.3, 0.3, 0.4]);
 
   w = g(x, py, pz, [0.68, 1.93, 1.8], [0.36, 0.13, 0.4]);
   dz += 0.1 * (1 - a.eyelid) * w;
@@ -37,10 +38,10 @@ function deform(px, py, pz, a) {
   dx += (0.13 - 0.24 * a.masseter) * g(x, py, pz, [1.08, 0.2, 0.9], [0.45, 0.55, 0.75]);
 
   w = g(x, py, pz, [0.62, -0.02, 1.7], [0.34, 0.3, 0.5]);
-  dx += (0.09 - 0.17 * a.lift) * w;
+  dx += (0.09 - 0.12 * a.lift) * w;
   dy -= 0.1 * (1 - a.lift) * w;
   w = g(x, py, pz, [0.88, 1.12, 1.55], [0.34, 0.3, 0.45]);
-  dx += 0.1 * a.lift * w;
+  dx += 0.05 * a.lift * w;
   dz += 0.08 * a.lift * w;
 
   w = g(x, py, pz, [0, 0.41, 2.3], [0.42, 0.24, 0.4]);
@@ -50,37 +51,63 @@ function deform(px, py, pz, a) {
 }
 
 export async function createBust(canvas) {
-  const [gltf, normalMap] = await Promise.all([
+  const tex = new THREE.TextureLoader();
+  const [gltf, normalMap, map, roughnessMap] = await Promise.all([
     new GLTFLoader().loadAsync('/model/head.glb'),
-    new THREE.TextureLoader().loadAsync('/model/head-normal.webp'),
+    ...['normal', 'skin', 'rough'].map((n) => tex.loadAsync(`/model/head-${n}.webp`)),
   ]);
+  map.colorSpace = THREE.SRGBColorSpace;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(20, 0.8, 1, 60);
   const home = () => { camera.position.set(0, 1.15, 19.5); camera.lookAt(0, 1.05, 0); };
   home();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x35584a, 0.95));
-  const key = new THREE.DirectionalLight(0xfff4e6, 2.7);
-  key.position.set(-5, 5, 5);
-  const rim = new THREE.DirectionalLight(0xc5b1ea, 2.2);
-  rim.position.set(6, 2, -3);
+  // Stüdyo ışığı: yumuşak ortam, gölge düşüren ana ışık, saç ışığı.
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.82;
+  renderer.shadowMap.enabled = true;
+  map.anisotropy = normalMap.anisotropy = 8;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.38;
+  const key = new THREE.DirectionalLight(0xfff1e2, 2.9);
+  key.position.set(-7, 6, 6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 25 });
+  key.shadow.normalBias = 0.04;
+  key.shadow.radius = 5;
+  key.shadow.intensity = 0.8;
+  const rim = new THREE.DirectionalLight(0xe6f0e8, 1.5);
+  rim.position.set(6, 3, -4);
   scene.add(key, rim);
 
   const geo = gltf.scene.getObjectByProperty('isMesh', true).geometry;
-  const lines = { value: 1 };
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0xe9e8e2, roughness: 0.42, normalMap, normalScale: new THREE.Vector2(0.6, 0.6), clearcoat: 0.25, clearcoatRoughness: 0.5 });
+  const lines = { value: 1 }, bag = { value: 1 };
+  const mat = new THREE.MeshPhysicalMaterial({ map, roughnessMap, roughness: 1.3, specularIntensity: 0.6, normalMap, normalScale: new THREE.Vector2(0.8, 0.8) });
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uLines = lines;
+    Object.assign(sh.uniforms, { uLines: lines, uBag: bag });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+    // Işık deride yayılır: gölge sınırı kırmızıya döner.
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+      'reflectedLight.directDiffuse += irradiance *',
+      'vec3 sss = vec3(0.4, 0.14, 0.07); reflectedLight.directDiffuse += saturate((dot(geometryNormal, directLight.direction) + sss) / (1.0 + sss)) * directLight.color *'));
+    // Burun delikleri ışık sızdırmasın.
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        vec2 np = vec2(abs(vObj.x + 0.07) - 0.19, vObj.z - 2.28) / vec2(0.12, 0.17);
+        diffuseColor.rgb *= 1.0 - 0.85 * exp(-dot(np, np)) * smoothstep(1.16, 1.06, vObj.y) * smoothstep(0.84, 0.95, vObj.y);
+        // Göz altı torbasının gölgesi.
+        float ex = (abs(vObj.x + 0.07) - 0.6) / 0.34, ey = (vObj.y - 1.3 - 0.07 * ex * ex) / 0.075;
+        diffuseColor.rgb *= 1.0 - uBag * vec3(0.17, 0.27, 0.22) * exp(-ex * ex - ey * ey) * smoothstep(0.9, 1.4, vObj.z);`);
     // Alın çizgileri: geometri yerine normal bükülür.
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; uniform float uLines;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; uniform float uLines, uBag;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float fx = vObj.x + 0.07, fd = 0.0, fy = vObj.y + 0.05 * cos(fx * 3.0);
         for (int i = 0; i < 3; i++) { float t = (fy - 2.5 - 0.24 * float(i)) / 0.045; fd += t * exp(-t * t); }
         normal = normalize(normal + vec3(0.0, 1.0, 0.0) * fd * uLines * 0.85 * exp(-fx * fx / 0.55) * smoothstep(0.9, 1.6, vObj.z));`);
   };
   const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = mesh.receiveShadow = true;
   const pivot = new THREE.Group();
   pivot.add(mesh);
   scene.add(pivot);
@@ -102,6 +129,7 @@ export async function createBust(canvas) {
     if (sig === current) return;
     current = sig;
     lines.value = 1 - a.botox;
+    bag.value = 1 - a.eyebag;
     const p = pos.array, sum = new Float32Array(p.length);
     for (let i = 0; i < pos.count; i++) {
       const o = i * 3;
