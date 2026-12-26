@@ -10,7 +10,7 @@ const list = ids.filter((id) => treatments[id].group === group);
     const c = treatments[id][lang];
     return (
       <li><a href={routes[id][lang]}>
-        <img src={`/img/woman/${id}.webp`} width="480" height="480" loading="lazy" alt="" />
+        <img src={`/img/woman/${id}.webp`} srcset={`/img/woman/${id}-s.webp 320w, /img/woman/${id}.webp 720w`} sizes={pictures ? "11rem" : "72px"} width="480" height="480" loading="lazy" alt="" />
         <span class="say"><q>{c.complaint}</q><span class="name">{c.name}</span>{pictures && <span class="quiet">{c.short}</span>}</span>
       </a></li>
     );
