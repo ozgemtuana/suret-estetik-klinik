@@ -50,68 +50,69 @@ function deform(px, py, pz, a) {
   return [px + s * dx, py + dy, pz + dz];
 }
 
-export async function createBust(canvas) {
-  const tex = new THREE.TextureLoader();
-  const [gltf, normalMap, map, roughnessMap] = await Promise.all([
-    new GLTFLoader().loadAsync('/model/head.glb'),
-    ...['normal', 'skin', 'rough'].map((n) => tex.loadAsync(`/model/head-${n}.webp`)),
-  ]);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(20, 0.8, 1, 60);
-  const home = () => { camera.position.set(0, 1.15, 19.5); camera.lookAt(0, 1.05, 0); };
-  home();
-  // Stüdyo ışığı: yumuşak ortam, gölge düşüren ana ışık, saç ışığı.
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.82;
-  renderer.shadowMap.enabled = true;
-  map.anisotropy = normalMap.anisotropy = 8;
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.38;
-  const key = new THREE.DirectionalLight(0xfff1e2, 2.9);
-  key.position.set(-7, 6, 6);
-  key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
-  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 25 });
-  key.shadow.normalBias = 0.04;
-  key.shadow.radius = 5;
-  key.shadow.intensity = 0.8;
-  const rim = new THREE.DirectionalLight(0xe6f0e8, 1.5);
-  rim.position.set(6, 3, -4);
-  scene.add(key, rim);
+const tex = new THREE.TextureLoader();
+const load = async (name, srgb) => {
+  const t = await tex.loadAsync(`/model/${name}.webp`);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = !srgb || !name.startsWith('woman');
+  t.anisotropy = 8;
+  return t;
+};
+const uniforms = { uLines: { value: 1 }, uBag: { value: 1 }, uNostril: { value: 1 }, uBlush: { value: 0 } };
 
-  const geo = gltf.scene.getObjectByProperty('isMesh', true).geometry;
-  const lines = { value: 1 }, bag = { value: 1 };
-  const mat = new THREE.MeshPhysicalMaterial({ map, roughnessMap, roughness: 1.3, specularIntensity: 0.6, normalMap, normalScale: new THREE.Vector2(0.8, 0.8) });
+function skinMaterial(options) {
+  const mat = new THREE.MeshPhysicalMaterial(options);
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uLines: lines, uBag: bag });
+    Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
-    // Işık deride yayılır: gölge sınırı kırmızıya döner.
-    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
-      'reflectedLight.directDiffuse += irradiance *',
-      'vec3 sss = vec3(0.4, 0.14, 0.07); reflectedLight.directDiffuse += saturate((dot(geometryNormal, directLight.direction) + sss) / (1.0 + sss)) * directLight.color *'));
-    // Burun delikleri ışık sızdırmasın.
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; uniform float uLines, uBag, uNostril, uBlush;')
+      // Işık deride yayılır: gölge sınırı kırmızıya döner.
+      .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+        'reflectedLight.directDiffuse += irradiance *',
+        'vec3 sss = vec3(0.4, 0.14, 0.07); reflectedLight.directDiffuse += saturate((dot(geometryNormal, directLight.direction) + sss) / (1.0 + sss)) * directLight.color *'))
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        // Burun delikleri ışık sızdırmasın.
         vec2 np = vec2(abs(vObj.x + 0.07) - 0.19, vObj.z - 2.28) / vec2(0.12, 0.17);
-        diffuseColor.rgb *= 1.0 - 0.85 * exp(-dot(np, np)) * smoothstep(1.16, 1.06, vObj.y) * smoothstep(0.84, 0.95, vObj.y);
+        diffuseColor.rgb *= 1.0 - uNostril * 0.85 * exp(-dot(np, np)) * smoothstep(1.16, 1.06, vObj.y) * smoothstep(0.84, 0.95, vObj.y);
         // Göz altı torbasının gölgesi.
         float ex = (abs(vObj.x + 0.07) - 0.6) / 0.34, ey = (vObj.y - 1.3 - 0.07 * ex * ex) / 0.075;
-        diffuseColor.rgb *= 1.0 - uBag * vec3(0.17, 0.27, 0.22) * exp(-ex * ex - ey * ey) * smoothstep(0.9, 1.4, vObj.z);`);
-    // Alın çizgileri: geometri yerine normal bükülür.
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; uniform float uLines, uBag;')
+        diffuseColor.rgb *= 1.0 - uBag * vec3(0.17, 0.27, 0.22) * exp(-ex * ex - ey * ey) * smoothstep(0.9, 1.4, vObj.z);
+        // Yanak, burun ucu ve dudakta canlı renk.
+        float cx = abs(vObj.x + 0.07);
+        float lip = exp(-pow(cx / 0.42, 4.0) - pow((vObj.y - 0.42) / 0.17, 4.0)) * smoothstep(1.7, 2.1, vObj.z);
+        float rosy = exp(-pow((cx - 0.95) / 0.42, 2.0) - pow((vObj.y - 1.0) / 0.4, 2.0)) * smoothstep(0.4, 1.2, vObj.z) + 0.45 * exp(-cx * cx / 0.05 - pow((vObj.y - 1.15) / 0.2, 2.0)) * smoothstep(2.2, 2.5, vObj.z);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.98, 0.72, 0.68), uBlush * rosy * 0.75) * mix(vec3(1.0), vec3(0.9, 0.62, 0.64), uBlush * lip);`)
+      // Alın çizgileri: geometri yerine normal bükülür.
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float fx = vObj.x + 0.07, fd = 0.0, fy = vObj.y + 0.05 * cos(fx * 3.0);
         for (int i = 0; i < 3; i++) { float t = (fy - 2.5 - 0.24 * float(i)) / 0.045; fd += t * exp(-t * t); }
         normal = normalize(normal + vec3(0.0, 1.0, 0.0) * fd * uLines * 0.85 * exp(-fx * fx / 0.55) * smoothstep(0.9, 1.6, vObj.z));`);
   };
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = mesh.receiveShadow = true;
-  const pivot = new THREE.Group();
-  pivot.add(mesh);
-  scene.add(pivot);
+  return mat;
+}
 
+const hairy = (map, extra) => new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, roughness: 0.55, ...extra });
+const materials = {
+  async man() {
+    const [normalMap, map, roughnessMap] = await Promise.all([load('head-normal'), load('head-skin', true), load('head-rough')]);
+    return [skinMaterial({ map, roughnessMap, roughness: 1.3, specularIntensity: 0.6, normalMap, normalScale: new THREE.Vector2(0.8, 0.8) })];
+  },
+  async woman() {
+    const [skin, eyes, hair, brows, lashes] = await Promise.all(['skin', 'eyes', 'hair', 'brows', 'lashes'].map((n) => load(`woman-${n}`, true)));
+    return {
+      skin: skinMaterial({ map: skin, color: 0xffece4, roughness: 0.56, specularIntensity: 0.6 }),
+      eyes: new THREE.MeshPhysicalMaterial({ map: eyes, color: 0xd9d2ce, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, alphaTest: 0.5 }),
+      hair: hairy(hair, { color: 0xc9a48c, alphaTest: 0.6, roughness: 0.7 }),
+      wisps: hairy(hair, { color: 0xc9a48c, transparent: true, depthWrite: false, roughness: 0.7 }), // yumuşak saç çizgisi
+      brows: hairy(brows, { emissive: 0x2b170c, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+      lashes: hairy(lashes, { transparent: true, depthWrite: false }),
+    };
+  },
+};
+
+// Ağın her köşesini bölgelerin miktarına göre taşır, normalleri yeniden hesaplar.
+function deformable(geo) {
+  if (!geo.attributes.normal) geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.array.length), 3));
   const pos = geo.attributes.position, nor = geo.attributes.normal, index = geo.index.array;
   const base = pos.array.slice();
   // UV dikişinde aynı noktadaki köşeler ortak normal alsın.
@@ -121,15 +122,7 @@ export async function createBust(canvas) {
     if (!seen.has(k)) seen.set(k, i);
     return seen.get(k);
   });
-
-  let current = '';
-  const apply = (amounts) => {
-    const a = Object.fromEntries(Object.keys(regions).map((id) => [id, amounts[id] || 0]));
-    const sig = JSON.stringify(a);
-    if (sig === current) return;
-    current = sig;
-    lines.value = 1 - a.botox;
-    bag.value = 1 - a.eyebag;
+  return (a) => {
     const p = pos.array, sum = new Float32Array(p.length);
     for (let i = 0; i < pos.count; i++) {
       const o = i * 3;
@@ -147,6 +140,71 @@ export async function createBust(canvas) {
     }
     pos.needsUpdate = nor.needsUpdate = true;
   };
+}
+
+async function loadModel(kind) {
+  const [gltf, mats] = await Promise.all([new GLTFLoader().loadAsync(kind === 'man' ? '/model/head.glb' : '/model/woman.glb'), materials[kind]()]);
+  const group = new THREE.Group(), apply = [];
+  gltf.scene.traverse((o) => o.isMesh && group.add(new THREE.Mesh(o.geometry, mats[o.name] || mats[0])));
+  if (mats.wisps) group.add(new THREE.Mesh(group.children.find((m) => m.material === mats.hair).geometry, mats.wisps));
+  group.children.forEach((m) => {
+    const still = [mats.eyes, mats.hair, mats.wisps].includes(m.material);
+    m.castShadow = [mats[0], mats.skin, mats.hair].includes(m.material);
+    m.receiveShadow = true;
+    if (still) m.geometry.computeVertexNormals(); else apply.push(deformable(m.geometry));
+  });
+  return { group, apply: (a) => apply.forEach((f) => f(a)) };
+}
+
+export async function createBust(canvas, kind = 'woman') {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(20, 0.8, 1, 60);
+  const home = () => { camera.position.set(0, 1.15, 19.5); camera.lookAt(0, 1.05, 0); };
+  home();
+  // Stüdyo ışığı: yumuşak ortam, gölge düşüren ana ışık, saç ışığı.
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.82;
+  renderer.shadowMap.enabled = true;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.38;
+  const key = new THREE.DirectionalLight(0xfff1e2, 2.9);
+  key.position.set(-7, 6, 6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 25 });
+  key.shadow.normalBias = 0.04;
+  key.shadow.radius = 5;
+  key.shadow.intensity = 0.8;
+  const rim = new THREE.DirectionalLight(0xe6f0e8, 1.5);
+  rim.position.set(6, 3, -4);
+  scene.add(key, rim);
+
+  const pivot = new THREE.Group();
+  scene.add(pivot);
+
+  const models = {};
+  let model, soft = 0, current = '';
+  const use = async (next) => {
+    model = await (models[next] ??= loadModel(next));
+    soft = next === 'woman' ? 0.5 : 0; // kadın modelinde şikâyet hali daha hafif
+    uniforms.uNostril.value = soft ? 0 : 1;
+    uniforms.uBlush.value = soft ? 1 : 0;
+    pivot.clear().add(model.group);
+    current = '';
+  };
+  await use(kind);
+
+  const apply = (amounts) => {
+    const a = Object.fromEntries(Object.keys(regions).map((id) => [id, id === 'filler' ? amounts[id] || 0 : soft + (1 - soft) * (amounts[id] || 0)]));
+    const sig = JSON.stringify(a);
+    if (sig === current) return;
+    current = sig;
+    uniforms.uLines.value = 1 - a.botox;
+    uniforms.uBag.value = 1 - a.eyebag;
+    model.apply(a);
+  };
 
   let amounts = {};
   const draw = () => { apply(amounts); renderer.render(scene, camera); };
@@ -155,6 +213,7 @@ export async function createBust(canvas) {
 
   return {
     draw,
+    async use(next) { await use(next); draw(); },
     resize() { size(canvas.clientWidth, canvas.clientHeight); draw(); },
     set(next) { amounts = next; draw(); },
     get angle() { return pivot.rotation.y; },
