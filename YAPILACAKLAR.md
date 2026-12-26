@@ -9,7 +9,7 @@
 
 ## Site
 - [x] İskelet: TR/EN, ortak bileşenler, tema dosyası, form, 404, SEO dosyaları
-- [x] Ayna tasarımı (lavanta / çelik mavisi tema, yapay zekâ kadın portresi, portrelerin üç boyutlu çevrilmesi), fotoğraf denemesi, randevu, 8 işlem sayfası
+- [x] Ayna tasarımı (lavanta / çelik mavisi tema, yapay zekâ kadın portresi, 360 derece dönüş), fotoğraf denemesi, randevu, 8 işlem sayfası
 - [x] Hareketli arayüz: tarama geçişi, kayan çerçeve, derinlik, kaydırma ve sayfa geçişi animasyonları (hareketi azalt ayarına uyar)
 - [x] Görseller WebP, OG görseli
 - [x] Yüz haritası, öncesi/sonrası sürgüsü, randevu sayfası
@@ -25,7 +25,7 @@
 - [ ] OgrenciNo-WEB-FINAL.zip (node_modules/dist yok, <300 MB, Türkçe karakter yok) -> uzantı .pdf
 
 ## Kullanılan yapay zekâ görseli (rapor için)
-- Derinlik haritaları: Depth Anything V2 Small (Apache 2.0), kendi bilgisayarımızda çalıştırıldı.
+- 360 derece dönüş: portreden MiniMax H3 ile üretilen video (vidIQ), 90 kareye bölündü; zemin, göz kırpma ve eksik açı kendi betiğimizle düzeltildi.
 - Kadın ve erkek portreleri: GPT Image 2.6, vidIQ üzerinden. Gerçek kişiler değil; işlem ve öncesi/sonrası görselleri bu portrelerden sitenin kendi koduyla üretildi.
 
 ## Kullanılan skill'ler (rapor için)

@@ -80,10 +80,13 @@ export async function createPortrait(canvas, kind) {
   return face(canvas, img, (i) => ({ x: points[i][0] * w, y: points[i][1] * h }), [0, 0, w, h], w, h, true);
 }
 
+// 360 derece görünümün bir karesi. fade: 0-1, etkinin gücü.
+export const createFrame = (canvas, img, points, fade) => face(canvas, img, (i) => ({ x: points[i][0] * img.width, y: points[i][1] * img.height }), [0, 0, img.width, img.height], img.width, img.height, true, fade);
+
 const clamp = (v, max) => Math.max(0, Math.min(max, v));
 
 // flaws: hazır portrede "şu anki hal" hafif şikâyetli başlar ki fark görülebilsin.
-function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false) {
+function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false, fade = 1) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -104,7 +107,7 @@ function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false) {
     const top = p(10), brow = p(9);
     for (const [k, half] of [[0.36, 19], [0.55, 25], [0.73, 16]]) {
       const y = top.y + (brow.y - top.y) * k;
-      for (const [off, color] of [[0, `rgb(96 48 36 / ${0.03 * (1 - v.botox)})`], [0.9, `rgb(255 236 222 / ${0.026 * (1 - v.botox)})`]]) {
+      for (const [off, color] of [[0, `rgb(96 48 36 / ${0.03 * (fade - v.botox)})`], [0.9, `rgb(255 236 222 / ${0.026 * (fade - v.botox)})`]]) {
         for (let n = 4; n > 0; n--) {
           ctx.strokeStyle = color; ctx.lineWidth = n * u * 0.38;
           ctx.beginPath(); ctx.moveTo(top.x - half * u * (0.8 + n * 0.05), y + (off + 1.4) * u); ctx.quadraticCurveTo(top.x, y + (off - 1.8) * u, top.x + half * u * (0.8 + n * 0.05), y + (off + 1.1) * u); ctx.stroke();
@@ -115,7 +118,7 @@ function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false) {
       const { x, y } = p(i);
       ctx.save(); ctx.translate(x, y + 3.2 * u); ctx.scale(1, 0.32);
       const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 12 * u);
-      shade.addColorStop(0, `rgb(96 52 70 / ${0.26 * (1 - v.eyebag)})`); shade.addColorStop(1, 'transparent');
+      shade.addColorStop(0, `rgb(96 52 70 / ${0.26 * (fade - v.eyebag)})`); shade.addColorStop(1, 'transparent');
       ctx.fillStyle = shade; ctx.fillRect(-13 * u, -13 * u, 26 * u, 26 * u); ctx.restore();
     }
     ctx.restore();
@@ -124,6 +127,7 @@ function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false) {
   const paint = (chosen) => {
     const v = { nose: 0, eyelid: 0, masseter: 0, eyebag: 0, botox: 0, filler: 0, lift: 0, ...chosen };
     if (flaws) for (const id of ['nose', 'eyelid', 'masseter', 'lift', 'filler']) v[id] = v[id] * 1.4 - 0.4;
+    if (fade < 1) for (const id in v) v[id] *= fade;
     const ops = [];
     if (v.filler) ops.push({ ...mid(13, 14), r: lips * 0.72, scale: 0.24 * v.filler });
     if (v.nose) ops.push({ ...mid(1, 4), r: width * 0.2, narrow: 0.3 * v.nose, dy: -width * 0.014 * v.nose }, { ...mid(6, 197), r: width * 0.13, narrow: 0.2 * v.nose });

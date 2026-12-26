@@ -1,8 +1,9 @@
 import { kind, setKind } from './kind.js';
 
 // 3D görünümde her bölgeyi en iyi gösteren açı
-const VIEWS = { nose: -0.4, eyelid: -0.2, masseter: 0.3, gum: 0, eyebag: -0.2, botox: -0.15, filler: -0.3, lift: -0.35 };
-const REST = -0.3;
+const VIEWS = { nose: 28, eyelid: 20, masseter: -28, gum: 0, eyebag: 16, botox: 12, filler: 28, lift: 32 };
+const REST = 24;
+const SPINS = ['man']; // 360 derece kareleri olanlar
 export function init(root) {
   const $ = (s) => root.querySelector(s);
   const { text, prices, lang, booking } = JSON.parse(root.dataset.props);
@@ -12,8 +13,8 @@ export function init(root) {
   const levels = {};
   let turn, photo, active = 'nose', booting;
   const in3d = () => root.dataset.mode === 'three';
-  const anchors = (id) => photo.anchors(id).map((a) => (in3d() ? turn.project(a) : a));
-  const paint = (v) => { photo?.set(v); if (in3d()) turn.refresh(); };
+  const anchors = (id) => (in3d() ? turn : photo).anchors(id);
+  const paint = (v) => { photo?.set(v); if (in3d()) turn.set(v); };
   const amounts = () => Object.fromEntries(ids.map((id) => [id, (levels[id] || 0) / 2]));
 
   const drawMarks = () => {
@@ -48,11 +49,13 @@ export function init(root) {
   const turnTo = (to, ms = 700) => {
     if (!in3d()) return;
     cancelAnimationFrame(raf);
-    const from = turn.angle, start = performance.now();
+    let from = turn.angle;
+    if (Math.abs(to - from) <= 360 && Math.abs(to - from) > 180) from -= 360 * Math.sign(from - to); // kısa yoldan dön
+    const start = performance.now();
     const step = (now) => {
       const k = calm ? 1 : Math.min(1, (now - start) / ms);
       turn.angle = from + (to - from) * (1 - (1 - k) ** 4);
-      $('.turn').value = turn.angle;
+      $('.turn').value = turn.angle > 180 ? 360 - turn.angle : -turn.angle;
       drawMarks();
       if (k < 1) raf = requestAnimationFrame(step);
     };
@@ -61,13 +64,14 @@ export function init(root) {
 
   // Motorlar sayfa açılışını bekletmesin diye sonradan yüklenir; o ana kadar durağan görsel görünür.
   const load3d = async () => {
-    if (!turn) {
-      turn = (await import('./turn.js')).createTurn(turnCanvas, photoCanvas);
-      new ResizeObserver(() => { if (in3d()) { turn.resize(); drawMarks(); } }).observe(turnCanvas);
-    }
-    await turn.use(kind());
+    status.textContent = text.spinning;
+    try {
+      turn ??= (await import('./spin.js')).createSpin(turnCanvas);
+      await turn.use(kind());
+      turn.angle = 0;
+    } finally { status.textContent = ''; }
   };
-  // portrait: hazır portre, three: aynı portre üç boyutlu, own: ziyaretçinin fotoğrafı
+  // portrait: hazır portre, three: aynı kişinin 360 derece kareleri, own: ziyaretçinin fotoğrafı
   const show = async (next) => {
     if (next !== 'own') photo = await (await import('./photo.js')).createPortrait(photoCanvas, kind());
     if (next === 'three') await load3d();
@@ -75,11 +79,11 @@ export function init(root) {
     $('.upload span').textContent = next === 'own' ? text.another : text.upload;
     $('.turnbox').hidden = next !== 'three';
     $('.back').textContent = next === 'portrait' ? text.three : text.back;
-    if (next === 'three') turn.resize();
+    $('.back').hidden = next === 'portrait' && !SPINS.includes(kind());
     root.classList.add('live');
     update();
     if (active) thumbs(active);
-    if (next === 'three') turnTo(active ? VIEWS[active] : REST, 1400);
+    if (next === 'three') turnTo((active ? VIEWS[active] : REST) + 360, 3200);
   };
   const boot = (mode = 'portrait') => (booting ??= show(mode).then(scan).catch((e) => { console.error(e); root.classList.add('flat'); }));
 
@@ -144,11 +148,11 @@ export function init(root) {
   kinds.forEach((k) => {
     k.checked = k.value === kind();
     k.addEventListener('change', async () => {
-      await reveal(() => { setKind(k.value); booting = null; return boot(in3d() ? 'three' : 'portrait'); });
+      await reveal(() => { setKind(k.value); booting = null; return boot(in3d() && SPINS.includes(k.value) ? 'three' : 'portrait'); });
     });
   });
 
-  $('.turn').addEventListener('input', (e) => { cancelAnimationFrame(raf); if (in3d()) { turn.angle = Number(e.target.value); drawMarks(); } });
+  $('.turn').addEventListener('input', (e) => { cancelAnimationFrame(raf); if (in3d()) { turn.angle = -Number(e.target.value); drawMarks(); } });
 
   // İlk hali göster
   const hold = $('.hold');
@@ -173,7 +177,7 @@ export function init(root) {
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 6) drag.moved = true;
-    if (drag.moved && in3d()) { turn.angle = drag.angle + dx * 0.008; $('.turn').value = turn.angle; drawMarks(); }
+    if (drag.moved && in3d()) { turn.angle = drag.angle - dx * 0.45; $('.turn').value = turn.angle > 180 ? 360 - turn.angle : -turn.angle; drawMarks(); }
   });
   oval.addEventListener('pointerup', async (e) => {
     const tap = drag && !drag.moved;
@@ -204,7 +208,6 @@ export function init(root) {
     file.value = '';
   });
   $('.back').addEventListener('click', () => {
-    if (turn) turn.angle = 0; // düz bakıştan başlar, geçiş fark edilmez
     show(root.dataset.mode === 'portrait' ? 'three' : 'portrait').catch((e) => { console.error(e); show('portrait'); });
   });
 

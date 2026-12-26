@@ -39,7 +39,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
         </div>
       </div>
       <div class="tools">
-        <label class="turnbox" hidden><span class="small">{m.turn}</span><input class="turn" type="range" min="-0.45" max="0.45" step="0.02" value="0" /></label>
+        <label class="turnbox" hidden><span class="small">{m.turn}</span><input class="turn" type="range" min="-180" max="180" step="4" value="0" /></label>
         <button type="button" class="tool back">{m.three}</button>
         <button type="button" class="tool hold">{m.hold}</button>
       </div>
@@ -175,6 +175,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
 
 
   /* Hareket */
+  .mirror[data-mode='three'] .dot { display: none; }
   .mirror .was { pointer-events: none; }
   .mirror[data-mode='own'] .was { border-radius: 50%; mask-image: none; }
   .mirror .beam { opacity: 0; height: 5rem; margin-top: -5rem; border-bottom: 2px solid #fff; background: linear-gradient(transparent, rgb(255 255 255 / 0.4)); mask-image: linear-gradient(90deg, transparent 8%, #000 35% 65%, transparent 92%); pointer-events: none; }
