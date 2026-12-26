@@ -15,7 +15,7 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
       <p class="lead">{c.short}</p>
       <p class="acts"><Button href={`${routes.booking[lang]}?islem=${page}`}>{d.book}</Button>{page !== 'gum' && <Button ghost href={`${routes.home[lang]}?bolge=${page}`}>{d.mirror}</Button>}</p>
     </div>
-    <div class="oval" style="--span:4"><img src={`/img/woman/${page}.webp`} width="480" height="480" alt={`${c.area}, 3D`} /></div>
+    <div class="oval" style="--span:4"><img src={`/img/woman/${page}.webp`} width="720" height="900" alt={c.area} /></div>
   </div>
 </section>
 <div class="wrap">
@@ -37,7 +37,7 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
   .say { display: grid; gap: var(--s3); }
   .lead { font-size: 1.1875rem; }
   .acts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .oval { width: min(70%, 22rem); }
+  .oval { width: min(70%, 22rem); margin-inline: auto; }
   @media (min-width: 1024px) { .oval { grid-column: 9 / span 4 !important; width: 100%; } }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: 0; padding-block: var(--s4); border-bottom: 1px solid var(--soft); }
   dt { color: var(--stone); font-size: var(--size-small); }

@@ -2,11 +2,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--page); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 var(--size-body)/var(--line-body) var(--font-body); }
-h1, h2, h3 { margin: 0; font-family: var(--font-head); font-weight: 400; letter-spacing: -0.035em; line-height: var(--line-head); text-wrap: balance; }
-h1, h2 { text-transform: uppercase; }
+h1, h2, h3 { margin: 0; font-family: var(--font-head); font-weight: var(--weight-head); letter-spacing: -0.045em; line-height: var(--line-head); text-wrap: balance; }
 h1 { font-size: var(--size-h1); }
 h2 { font-size: var(--size-h2); }
-h3 { font-size: var(--size-h3); letter-spacing: -0.02em; }
+h3 { font-size: var(--size-h3); font-weight: 400; letter-spacing: -0.02em; }
 p { margin: 0; max-width: 60ch; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 img, canvas { display: block; max-width: 100%; height: auto; }

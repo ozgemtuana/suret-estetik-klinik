@@ -1,5 +1,4 @@
 // Fotoğraf aynası. Her şey tarayıcıda; MediaPipe yalnızca fotoğraf seçilince yüklenir.
-const W = 800, H = 1000;
 let landmarker;
 const load = async () => {
   if (landmarker) return landmarker;
@@ -64,13 +63,27 @@ export async function createPhoto(canvas, file) {
   full.getContext('2d').drawImage(bitmap, 0, 0, full.width, full.height);
   const found = (await load()).detect(full).faceLandmarks[0];
   if (!found) return null;
-
   // Yüzü ovalin ortasına yerleştir; fotoğraf yetmezse sığdığı kadarını büyüt.
   const at = (i) => ({ x: found[i].x * full.width, y: found[i].y * full.height });
   const faceH = Math.hypot(at(152).x - at(10).x, at(152).y - at(10).y);
   const ch = Math.min(faceH * 1.85, full.height, full.width / 0.8), cw = ch * 0.8;
-  const clamp = (v, max) => Math.max(0, Math.min(max, v));
   const cx = clamp(at(4).x - cw / 2, full.width - cw), cy = clamp(at(4).y - ch * 0.52, full.height - ch);
+  return face(canvas, full, at, [cx, cy, cw, ch], 800, 1000);
+}
+
+// Sitenin hazır portresi: yüz noktaları önceden ölçüldü, MediaPipe yüklenmez.
+export async function createPortrait(canvas, kind) {
+  const img = new Image();
+  img.src = `/img/${kind}/portrait.webp`;
+  const [points] = await Promise.all([fetch(`/model/${kind}-face.json`).then((r) => r.json()), img.decode()]);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  return face(canvas, img, (i) => ({ x: points[i][0] * w, y: points[i][1] * h }), [0, 0, w, h], w, h, true);
+}
+
+const clamp = (v, max) => Math.max(0, Math.min(max, v));
+
+// flaws: hazır portrede "şu anki hal" hafif şikâyetli başlar ki fark görülebilsin.
+function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -79,20 +92,49 @@ export async function createPhoto(canvas, file) {
 
   const p = (i) => ({ x: ((at(i).x - cx) / cw) * W, y: ((at(i).y - cy) / ch) * H });
   const mid = (a, b) => ({ x: (p(a).x + p(b).x) / 2, y: (p(a).y + p(b).y) / 2 });
-  const face = Math.hypot(p(454).x - p(234).x, p(454).y - p(234).y);
+  const width = Math.hypot(p(454).x - p(234).x, p(454).y - p(234).y);
   const lips = Math.abs(p(291).x - p(61).x);
 
-  const paint = (v) => {
+  // Alın çizgisi ve göz altı gölgesi, yalnızca hazır portrede.
+  const drawFlaws = (v) => {
+    const u = width / 100;
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.lineCap = 'round';
+    const top = p(10), brow = p(9);
+    for (const [k, half] of [[0.36, 19], [0.55, 25], [0.73, 16]]) {
+      const y = top.y + (brow.y - top.y) * k;
+      for (const [off, color] of [[0, `rgb(96 48 36 / ${0.03 * (1 - v.botox)})`], [0.9, `rgb(255 236 222 / ${0.026 * (1 - v.botox)})`]]) {
+        for (let n = 4; n > 0; n--) {
+          ctx.strokeStyle = color; ctx.lineWidth = n * u * 0.38;
+          ctx.beginPath(); ctx.moveTo(top.x - half * u * (0.8 + n * 0.05), y + (off + 1.4) * u); ctx.quadraticCurveTo(top.x, y + (off - 1.8) * u, top.x + half * u * (0.8 + n * 0.05), y + (off + 1.1) * u); ctx.stroke();
+        }
+      }
+    }
+    for (const i of [230, 450]) {
+      const { x, y } = p(i);
+      ctx.save(); ctx.translate(x, y + 3.2 * u); ctx.scale(1, 0.32);
+      const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 12 * u);
+      shade.addColorStop(0, `rgb(96 52 70 / ${0.26 * (1 - v.eyebag)})`); shade.addColorStop(1, 'transparent');
+      ctx.fillStyle = shade; ctx.fillRect(-13 * u, -13 * u, 26 * u, 26 * u); ctx.restore();
+    }
+    ctx.restore();
+  };
+
+  const paint = (chosen) => {
+    const v = { nose: 0, eyelid: 0, masseter: 0, eyebag: 0, botox: 0, filler: 0, lift: 0, ...chosen };
+    if (flaws) for (const id of ['nose', 'eyelid', 'masseter', 'lift', 'filler']) v[id] = v[id] * 1.4 - 0.4;
     const ops = [];
     if (v.filler) ops.push({ ...mid(13, 14), r: lips * 0.72, scale: 0.24 * v.filler });
-    if (v.nose) ops.push({ ...mid(1, 4), r: face * 0.2, narrow: 0.3 * v.nose, dy: -face * 0.014 * v.nose }, { ...mid(6, 197), r: face * 0.13, narrow: 0.2 * v.nose });
-    if (v.masseter) for (const i of [172, 397]) ops.push({ ...p(i), r: face * 0.32, dx: (p(1).x - p(i).x) * 0.085 * v.masseter });
-    if (v.lift) for (const i of [205, 425]) ops.push({ ...p(i), r: face * 0.26, dy: -face * 0.04 * v.lift, dx: (p(i).x - p(1).x) * 0.05 * v.lift });
-    if (v.eyelid) for (const [a, b] of [[159, 145], [386, 374]]) ops.push({ ...mid(a, b), r: face * 0.12, scale: 0.17 * v.eyelid });
+    if (v.nose) ops.push({ ...mid(1, 4), r: width * 0.2, narrow: 0.3 * v.nose, dy: -width * 0.014 * v.nose }, { ...mid(6, 197), r: width * 0.13, narrow: 0.2 * v.nose });
+    if (v.masseter) for (const i of [172, 397]) ops.push({ ...p(i), r: width * 0.32, dx: (p(1).x - p(i).x) * 0.085 * v.masseter });
+    if (v.lift) for (const i of [205, 425]) ops.push({ ...p(i), r: width * 0.26, dy: -width * 0.04 * v.lift, dx: (p(i).x - p(1).x) * 0.05 * v.lift });
+    if (v.eyelid) for (const [a, b] of [[159, 145], [386, 374]]) ops.push({ ...mid(a, b), r: width * 0.12, scale: 0.17 * v.eyelid });
     ctx.putImageData(ops.length ? warp(original, ops) : original, 0, 0);
-    if (v.eyebag) for (const i of [230, 450]) smooth(ctx, { x: p(i).x, y: p(i).y + face * 0.012, rx: face * 0.12, ry: face * 0.055 }, v.eyebag, 0.12);
-    if (v.botox) smooth(ctx, { ...mid(10, 9), rx: face * 0.36, ry: face * 0.15 }, v.botox);
-    if (v.lift) for (const [a, b] of [[205, 61], [425, 291]]) smooth(ctx, { ...mid(a, b), rx: face * 0.07, ry: face * 0.1 }, v.lift * 0.6);
+    if (v.eyebag) for (const i of [230, 450]) smooth(ctx, { x: p(i).x, y: p(i).y + width * 0.012, rx: width * 0.12, ry: width * 0.055 }, v.eyebag * (flaws ? 0.5 : 1), 0.12);
+    if (flaws) drawFlaws(v);
+    if (v.botox) smooth(ctx, { ...mid(10, 9), rx: width * 0.36, ry: width * 0.15 }, v.botox * (flaws ? 0.25 : 1));
+    if (v.lift > 0) for (const [a, b] of [[205, 61], [425, 291]]) smooth(ctx, { ...mid(a, b), rx: width * 0.07, ry: width * 0.1 }, v.lift * 0.6);
   };
 
   const spots = {
@@ -107,10 +149,10 @@ export async function createPhoto(canvas, file) {
   return {
     set(next) { amounts = next; paint(amounts); },
     resize() {},
-    anchors: (id) => spots[id].map(([c, rx, ry]) => ({ x: (c.x / W) * 100, y: (c.y / H) * 100, rx: ((rx * face) / W) * 100, ry: ((ry * face) / H) * 100 })),
+    anchors: (id) => spots[id].map(([c, rx, ry]) => ({ x: (c.x / W) * 100, y: (c.y / H) * 100, rx: ((rx * width) / W) * 100, ry: ((ry * width) / H) * 100 })),
     thumb(id, amount, px = 180) {
       paint({ ...amounts, [id]: amount });
-      const size = zoom[id] * face, both = ['masseter', 'lift', 'eyelid', 'eyebag'].includes(id);
+      const size = zoom[id] * width, both = ['masseter', 'lift', 'eyelid', 'eyebag'].includes(id);
       const c = id === 'eyelid' || id === 'eyebag' ? spots[id][0][0] : both ? { x: p(1).x, y: spots[id][0][0].y } : spots[id][0][0];
       const out = canvasOf(px, px);
       out.getContext('2d').drawImage(canvas, clamp(c.x - size / 2, W - size), clamp(c.y - size / 2, H - size), size, size, 0, 0, px, px);

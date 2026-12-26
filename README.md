@@ -3,9 +3,9 @@ Grafik Animasyon 1 finali: Türkçe/İngilizce, mobile-first estetik kliniği we
 
 **Teknolojiler:** Astro, HTML, CSS, JavaScript, Three.js, MediaPipe Face Landmarker
 
-**Fikir:** Ziyaretçi kadın veya erkek 3D yüzü seçer (arayüz rengi de değişir) ya da kendi fotoğrafını yükler, bir görünüm dener, planıyla randevu alır. Fotoğraf tarayıcıda işlenir.
+**Fikir:** Ziyaretçi kadın portresini ya da erkek 3D yüzünü seçer (arayüz rengi de değişir) ya da kendi fotoğrafını yükler, bir görünüm dener, planıyla randevu alır. Fotoğraf tarayıcıda işlenir.
 
-**Kaynaklar:** Kadın modeli: MakeHuman (CC0). Erkek modeli: "Infinite" kafa taraması, Lee Perry-Smith (CC BY 3.0, www.triplegangers.com), ten dokusu düzenlendi. MediaPipe (Apache 2.0). Yazı tipleri: Hanken Grotesk (SIL OFL). public/img görselleri bu projenin kendi 3D sahnesinden üretildi.
+**Kaynaklar:** Kadın portresi: yapay zekâ üretimi, gerçek bir kişi değil (GPT Image 2.6, vidIQ üzerinden). Kadın modeli: MakeHuman (CC0). Erkek modeli: "Infinite" kafa taraması, Lee Perry-Smith (CC BY 3.0, www.triplegangers.com), ten dokusu düzenlendi. MediaPipe (Apache 2.0). Yazı tipleri: Hanken Grotesk (SIL OFL). public/img görselleri bu projenin kendi 3D sahnesinden üretildi.
 **Canlı link:** (yayınlanınca eklenecek)
 
 ## Kurulum

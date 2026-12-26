@@ -9,7 +9,7 @@
 
 ## Site
 - [x] İskelet: TR/EN, ortak bileşenler, tema dosyası, form, 404, SEO dosyaları
-- [x] Ayna tasarımı (lavanta / çelik mavisi tema, kadın ve erkek 3D model), fotoğraf denemesi, randevu, 8 işlem sayfası
+- [x] Ayna tasarımı (lavanta / çelik mavisi tema, yapay zekâ kadın portresi, kadın ve erkek 3D model), fotoğraf denemesi, randevu, 8 işlem sayfası
 - [x] Görseller WebP, OG görseli
 - [x] Yüz haritası, öncesi/sonrası sürgüsü, randevu sayfası
 - [x] 390 / 768 / 1440 taşma, klavye ve form testleri
@@ -23,7 +23,11 @@
 - [ ] Video 3-5 dk, sesli, zaman damgalı açıklama
 - [ ] OgrenciNo-WEB-FINAL.zip (node_modules/dist yok, <300 MB, Türkçe karakter yok) -> uzantı .pdf
 
+## Kullanılan yapay zekâ görseli (rapor için)
+- Kadın portresi: GPT Image 2.6, vidIQ üzerinden. Gerçek bir kişi değil; işlem ve öncesi/sonrası görselleri bu portreden sitenin kendi koduyla üretildi.
+
 ## Kullanılan skill'ler (rapor için)
+- website-design:web-review
 - `frontend-design`: renk, yazı ve yerleşim kararları
 - `ui-design-review:ui-review`: ekran ekran hata denetimi (plan çubuğu, başlık kırılımı, mobil buton)
 - `ponytail`: kodu kısa tutma

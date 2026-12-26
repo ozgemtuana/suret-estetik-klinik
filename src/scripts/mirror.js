@@ -2,6 +2,7 @@ import { kind, setKind } from './kind.js';
 
 const VIEWS = { nose: -0.85, eyelid: -0.25, masseter: 0, gum: 0, eyebag: -0.25, botox: -0.2, filler: -0.45, lift: -0.55 };
 const REST = 0;
+const PORTRAITS = ['woman']; // hazır fotoğraf portresi olanlar; diğerleri 3D modelle açılır
 
 export function init(root) {
   const $ = (s) => root.querySelector(s);
@@ -10,7 +11,7 @@ export function init(root) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ids = Object.keys(prices);
   const levels = {};
-  let bust, photo, active = null, booting;
+  let bust, photo, active = null, booting, loading3d;
   const view = () => photo || bust;
   const amounts = () => Object.fromEntries(ids.map((id) => [id, (levels[id] || 0) / 2]));
 
@@ -40,15 +41,32 @@ export function init(root) {
     raf = requestAnimationFrame(step);
   };
 
-  // 3D motoru sayfa açılışını bekletmesin diye sonradan yüklenir; o ana kadar durağan görsel görünür.
-  const boot = () => (booting ??= import('./bust.js').then(async ({ createBust }) => {
+  // Motorlar sayfa açılışını bekletmesin diye sonradan yüklenir; o ana kadar durağan görsel görünür.
+  const load3d = () => (loading3d ??= import('./bust.js').then(async ({ createBust }) => {
     bust = await createBust(bustCanvas, kind());
     new ResizeObserver(() => { if (!photo) { bust.resize(); drawMarks(); } }).observe(bustCanvas);
-    bust.resize();
-    bust.angle = calm ? REST : -1.25;
+  }));
+  // portrait: hazır portre, three: 3D model, own: ziyaretçinin fotoğrafı
+  const show = async (next) => {
+    if (next === 'portrait') photo = await (await import('./photo.js')).createPortrait(photoCanvas, kind());
+    if (next === 'three') {
+      await load3d();
+      await bust.use(kind());
+      photo = null;
+    }
+    root.dataset.mode = next;
+    $('.upload span').textContent = next === 'own' ? text.another : text.upload;
+    $('.turnbox').hidden = next !== 'three';
+    const back = $('.back');
+    back.hidden = next === 'three' && home() === 'three';
+    back.textContent = next === 'portrait' ? text.three : text.back;
+    if (next === 'three') { bust.resize(); bust.angle = active ? VIEWS[active] : REST; $('.turn').value = bust.angle; }
     root.classList.add('live');
-    if (!active) turnTo(REST, 1600);
-  }).catch((e) => { console.error(e); root.classList.add('flat'); }));
+    update();
+    if (active) thumbs(active);
+  };
+  const home = () => (PORTRAITS.includes(kind()) ? 'portrait' : 'three');
+  const boot = () => (booting ??= show(home()).catch((e) => { console.error(e); root.classList.add('flat'); }));
 
   const thumbs = (id) => {
     if (id === 'gum' || !view()) return;
@@ -108,11 +126,9 @@ export function init(root) {
     k.checked = k.value === kind();
     k.addEventListener('change', async () => {
       setKind(k.value);
+      root.classList.remove('live');
+      booting = null;
       await boot();
-      await bust?.use(k.value);
-      if (photo) { photo = null; mode(); bust?.resize(); }
-      update();
-      if (active) thumbs(active);
     });
   });
 
@@ -149,16 +165,6 @@ export function init(root) {
   });
 
   // Fotoğraf
-  const mode = () => {
-    root.classList.toggle('has-photo', !!photo);
-    $('.upload span').textContent = photo ? text.another : text.upload;
-    photoCanvas.hidden = !photo;
-    $('.back').hidden = !photo;
-    $('.turnbox').hidden = !!photo;
-    update();
-    if (active) thumbs(active);
-    drawMarks();
-  };
   const file = $('input[type=file]');
   file.addEventListener('change', async () => {
     if (!file.files[0]) return;
@@ -167,14 +173,14 @@ export function init(root) {
       const { createPhoto } = await import('./photo.js');
       const next = await createPhoto(photoCanvas, file.files[0]);
       status.textContent = next ? '' : text.noface;
-      if (next) { photo = next; mode(); if (!active) open('nose'); oval.scrollIntoView({ block: 'nearest' }); }
+      if (next) { photo = next; booting = Promise.resolve(); await show('own'); if (!active) open('nose'); oval.scrollIntoView({ block: 'nearest' }); }
     } catch (err) {
       console.error(err);
       status.textContent = text.error;
     }
     file.value = '';
   });
-  $('.back').addEventListener('click', () => { photo = null; mode(); if (bust) bust.resize(); else boot(); });
+  $('.back').addEventListener('click', () => show(root.dataset.mode === 'portrait' ? 'three' : home()));
 
   // Bağlantıyla gelen bölge: /?bolge=nose
   const asked = new URLSearchParams(location.search).get('bolge');
