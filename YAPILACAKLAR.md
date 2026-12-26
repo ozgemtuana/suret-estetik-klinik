@@ -22,3 +22,8 @@
 - [ ] Rapor: OgrenciNo-Ad_Soyad-WEB-FINAL.docx (PSD-site yan yana, Lighthouse, AI araçları, kaynaklar)
 - [ ] Video 3-5 dk, sesli, zaman damgalı açıklama
 - [ ] OgrenciNo-WEB-FINAL.zip (node_modules/dist yok, <300 MB, Türkçe karakter yok) -> uzantı .pdf
+
+## Kullanılan skill'ler (rapor için)
+- `frontend-design`: renk, yazı ve yerleşim kararları
+- `ui-design-review:ui-review`: ekran ekran hata denetimi (plan çubuğu, başlık kırılımı, mobil buton)
+- `ponytail`: kodu kısa tutma
