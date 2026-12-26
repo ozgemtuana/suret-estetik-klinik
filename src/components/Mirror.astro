@@ -1,0 +1,148 @@
+---
+import Button from './Button.astro';
+import { t, routes, ids, money } from '../content.js';
+import { treatments } from '../treatments.js';
+const { lang } = Astro.props;
+const m = t[lang].mirror;
+const looks = t[lang].looks;
+const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fromEntries(ids.map((id) => [id, treatments[id].price])) };
+---
+<section class="mirror dark" id="ayna" data-props={JSON.stringify(props)}>
+  <div class="wrap stage">
+    <div class="intro">
+      <h1>{m.h1}</h1>
+      <p class="lead">{m.lead}</p>
+      <label class="btn upload"><span>{m.upload}</span><input type="file" accept="image/*" /></label>
+      <p class="small quiet">{m.privacy}</p>
+      <p class="status" role="status"></p>
+    </div>
+
+    <div class="glass">
+      <div class="frame">
+        <div class="oval">
+          <img class="poster" src="/img/bust.webp" width="800" height="1000" alt={m.alt} fetchpriority="high" />
+          <canvas class="bust" aria-hidden="true"></canvas>
+          <canvas class="photo" role="img" aria-label={m.altPhoto} hidden></canvas>
+          <div class="marks" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="tools">
+        <label class="turnbox"><span class="small">{m.turn}</span><input class="turn" type="range" min="-1.6" max="1.6" step="0.05" value="-0.4" /></label>
+        <button type="button" class="tool back" hidden>{m.bust}</button>
+        <button type="button" class="tool hold">{m.hold}</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>{m.pick}</h2>
+      <ul>
+        {ids.map((id) => {
+          const c = treatments[id][lang];
+          const options = [m.now, ...looks[id]];
+          return (
+            <li>
+              <h3><button type="button" data-area={id} aria-expanded="false" aria-controls={`p-${id}`}><span>{c.area}</span><span class="picked"></span></button></h3>
+              <div class="body" id={`p-${id}`} data-panel={id} hidden>
+                <fieldset>
+                  <legend class="small">{id === 'gum' ? m.noview : c.name}</legend>
+                  <div class="looks">
+                    {options.map((name, i) => (
+                      <label class:list={['look', { plain: id === 'gum' }]}>
+                        <input type="radio" name={`look-${id}`} value={i} data-look={id} data-label={name} checked={i === 0} />
+                        {id !== 'gum' && <span class="pic"></span>}
+                        <span class="name">{id === 'gum' && i === 0 ? '-' : name}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <p class="small quiet">{m.price}: {money(lang, treatments[id].price)}. <a href={routes[id][lang]}>{m.more}</a></p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="small quiet">{m.warn}</p>
+    </div>
+  </div>
+  <div class="bar" hidden>
+    <div class="wrap">
+      <p aria-live="polite"><strong class="count"></strong> <span class="sum"></span></p>
+      <button type="button" class="tool reset">{m.reset}</button>
+      <Button class="go" href={routes.booking[lang]}>{m.go}</Button>
+    </div>
+  </div>
+</section>
+<script>
+  import { init } from '../scripts/mirror.js';
+  init(document.querySelector('.mirror'));
+</script>
+<style is:global>
+  .mirror .stage { display: grid; gap: var(--s3); padding-block: var(--s3) var(--s4); }
+  .mirror .intro { display: grid; gap: var(--s2); justify-items: start; }
+  .mirror .lead { max-width: 38ch; }
+  .mirror .upload { position: relative; cursor: pointer; }
+  .mirror .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  .mirror .upload:focus-within { outline: 3px solid var(--lilac); outline-offset: 3px; }
+  .mirror .status:empty { display: none; }
+  .mirror .status { color: var(--lilac); }
+
+  .mirror .glass { position: sticky; top: 0; z-index: 3; display: grid; justify-items: center; gap: var(--s1); margin-inline: calc(-1 * var(--gutter)); padding: var(--s1) var(--gutter) var(--s1); background: var(--pine); }
+  .mirror .frame { width: min(100%, 30svh); padding: 6px; border-radius: 50%; background: linear-gradient(160deg, #f1f4ef, #6d8a7c 30%, #24463a 55%, #c9d6ce 85%, #5b7a6c); }
+  .mirror .oval { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .mirror .oval > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mirror canvas.bust { opacity: 0; transition: opacity 0.4s; }
+  .mirror.live canvas.bust { opacity: 1; }
+  .mirror.live .poster { opacity: 0; transition: opacity 0.4s; }
+  .mirror .marks { pointer-events: none; }
+  .mirror .marks i { position: absolute; translate: -50% -50%; border-radius: 50%; }
+  .mirror .dot { width: 9px; height: 9px; background: var(--gentian); box-shadow: 0 0 0 3px rgb(241 244 239 / 0.75); }
+  .mirror .ring { border: 2px dashed var(--gentian); }
+  .mirror .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--s3); }
+  .mirror .turnbox { display: flex; align-items: center; gap: var(--s1); min-height: 44px; }
+  .mirror .turn { width: 7rem; height: 44px; accent-color: var(--lilac); }
+  .mirror .tool { min-height: 44px; padding: 0 var(--s1); border: 0; background: none; font-size: var(--size-small); text-decoration: underline; text-underline-offset: 0.25em; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .mirror .tool:hover { color: var(--lilac); }
+
+  .mirror .panel { display: grid; gap: var(--s2); align-content: start; }
+  .mirror .panel h2 { font-size: 1.625rem; }
+  .mirror .panel h3 { font: inherit; }
+  .mirror .panel li { border-bottom: 1px solid var(--fern); }
+  .mirror [data-area] { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: 50px; padding: 0; border: 0; background: none; font-weight: 500; text-align: left; transition: color 0.2s; }
+  .mirror [data-area]:hover, .mirror [data-area][aria-expanded='true'] { color: var(--lilac); }
+  .mirror .picked { font-size: var(--size-small); color: var(--lilac); }
+  .mirror .body { display: grid; gap: var(--s2); padding-bottom: var(--s2); }
+  .mirror legend { margin-bottom: 0.75rem; }
+  .mirror .looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .mirror .look { position: relative; display: grid; gap: 0.4rem; align-content: start; font-size: var(--size-small); line-height: 1.25; cursor: pointer; }
+  .mirror .look input { position: absolute; opacity: 0; inset: 0; }
+  .mirror .pic { display: block; aspect-ratio: 1; border-radius: var(--r-image); overflow: hidden; background: var(--moss); }
+  .mirror .pic canvas { width: 100%; height: 100%; }
+  .mirror .look.plain { grid-column: span 1; place-items: center; min-height: 48px; align-content: center; border: 1px solid var(--fern); border-radius: var(--r-pill); }
+  .mirror .look:hover .pic { box-shadow: 0 0 0 2px var(--fern); }
+  .mirror .look :checked ~ .pic { box-shadow: 0 0 0 3px var(--lilac); }
+  .mirror .look :checked ~ .name { color: var(--lilac); }
+  .mirror .look.plain:has(:checked) { border-color: var(--lilac); }
+  .mirror .look:has(:focus-visible) { outline: 3px solid var(--bone); outline-offset: 4px; border-radius: var(--r-image); }
+
+  .mirror .bar { position: sticky; bottom: 0; z-index: 4; background: var(--lilac); color: var(--ink); --focus: var(--ink); }
+  .mirror .bar .wrap { display: flex; align-items: center; gap: var(--s1); padding-block: 0.625rem; }
+  .mirror .bar p { flex: 1 1 auto; max-width: none; line-height: 1.3; }
+  .mirror .bar strong { display: block; }
+  .mirror .bar .btn { background: var(--ink); color: var(--bone); }
+  .mirror .bar .btn:hover { background: var(--gentian); }
+  .mirror .bar .tool:hover { color: var(--gentian); }
+
+  @media (min-width: 768px) {
+    .mirror .stage { grid-template-columns: 1fr 1fr; column-gap: var(--s4); align-items: start; }
+    .mirror .intro { grid-column: 1 / -1; }
+    .mirror .glass { top: var(--s2); margin: 0; padding: 0; }
+    .mirror .frame { width: min(100%, 62svh); }
+  }
+  @media (min-width: 1100px) {
+    .mirror .stage { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s3); min-height: calc(100svh - 76px); padding-block: var(--s2) var(--s3); align-items: center; }
+    .mirror .intro { grid-column: span 4; gap: var(--s3); }
+    .mirror .glass { grid-column: span 5; }
+    .mirror .panel { grid-column: span 3; align-self: start; padding-top: var(--s3); }
+    .mirror .frame { width: min(94%, 64svh); }
+  }
+</style>

@@ -1,10 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import { t, routes } from '../content.js';
 ---
-<Layout lang="tr" page="404" title="404 | Akıllı Klinik" desc="Aradığınız sayfa bulunamadı.">
-  <section class="wrap section">
-    <h1>404: Bu sayfa yerinde yok</h1>
-    <p>Aradığınız sayfa bulunamadı. <a class="btn" href="/">Ana sayfaya dön</a></p>
-    <div lang="en"><h2>Page not found</h2><p><a class="btn" href="/en/">Back to home</a></p></div>
-  </section>
+<Layout lang="tr" page="404" title={t.tr.lost.title} desc={t.tr.lost.lead}>
+  <section class="dark"><div class="wrap">
+    <div class="oval" aria-hidden="true"></div>
+    {['tr', 'en'].map((lang) => (
+      <div class="say" lang={lang}>
+        {lang === 'tr' ? <h1>{t[lang].lost.h1}</h1> : <h2>{t[lang].lost.h1}</h2>}
+        <p>{t[lang].lost.lead}</p><p><Button ghost={lang === 'en'} href={routes.home[lang]}>{t[lang].lost.back}</Button></p>
+      </div>
+    ))}
+  </div></section>
 </Layout>
+<style>
+  .wrap { display: grid; gap: var(--s4); align-items: center; min-height: 80svh; padding-block: var(--s4); }
+  .oval { width: min(55vw, 18rem); border: 5px solid #8fa99d; }
+  .oval::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgb(241 244 239 / 0.16) 39% 47%, transparent 48% 52%, rgb(241 244 239 / 0.1) 53% 56%, transparent 57%); }
+  .say { display: grid; gap: var(--s2); }
+  @media (min-width: 1024px) { .wrap { grid-template-columns: 3.5fr 5fr 3.5fr; column-gap: var(--s4); } .oval { width: 100%; } }
+</style>

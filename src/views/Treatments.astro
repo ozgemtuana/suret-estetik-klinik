@@ -1,0 +1,12 @@
+---
+import PageHead from '../components/PageHead.astro';
+import TreatmentList from '../components/TreatmentList.astro';
+import { t } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang];
+---
+<PageHead h1={c.treatments.h1} lead={c.treatments.lead} />
+<div class="wrap section cols">
+  {Object.entries(c.groups).map(([g, title]) => <section style="--span:6"><h2>{title}</h2><TreatmentList lang={lang} group={g} pictures /></section>)}
+</div>
+<style>h2 { margin-bottom: var(--s3); }</style>

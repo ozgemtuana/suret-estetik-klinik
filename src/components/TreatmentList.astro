@@ -1,0 +1,27 @@
+---
+// Tedavileri şikâyet cümlesiyle listeler. pictures: yakın plan görselli sürüm.
+import { t, routes, ids } from '../content.js';
+import { treatments } from '../treatments.js';
+const { lang, group, pictures } = Astro.props;
+const list = ids.filter((id) => treatments[id].group === group);
+---
+<ul class:list={{ pictures }}>
+  {list.map((id) => {
+    const c = treatments[id][lang];
+    return (
+      <li><a href={routes[id][lang]}>
+        {pictures && <img src={`/img/${id}.webp`} width="480" height="480" loading="lazy" alt="" />}
+        <span class="say"><q>{c.complaint}</q><span class="name">{c.name}</span>{pictures && <span class="quiet">{c.short}</span>}</span>
+      </a></li>
+    );
+  })}
+</ul>
+<style>
+  li { border-top: 1px solid var(--mist); }
+  a { display: flex; gap: var(--s3); align-items: center; padding-block: 1.125rem; text-decoration: none; }
+  .say { display: grid; gap: 0.3rem; }
+  q { font: var(--size-h3)/1.25 var(--font-head); quotes: none; }
+  .name { color: var(--gentian); font-weight: 600; }
+  a:hover .name { text-decoration: underline dashed 1.5px; text-underline-offset: 0.3em; }
+  .pictures img { flex: none; width: clamp(96px, 26vw, 176px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 50%; background: var(--moss); }
+</style>

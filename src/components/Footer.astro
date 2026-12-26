@@ -1,8 +1,25 @@
 ---
-import { t } from '../content.js';
-const c = t[Astro.props.lang];
+import Button from './Button.astro';
+import { routes, nav, t } from '../content.js';
+const { lang, page } = Astro.props;
+const c = t[lang];
 ---
-<footer class="section">
-  <div class="wrap"><p><strong>{c.brand}</strong></p><address>{c.address}</address><p><small>{c.note}</small></p></div>
+<footer class="dark">
+  <div class="wrap">
+    {page !== 'booking' && page !== '404' && (
+      <div class="invite"><h2>{c.footTitle}</h2><Button href={routes.booking[lang]}>{c.footCta}</Button></div>
+    )}
+    <div class="base">
+      <address><strong>{c.brand}</strong><br />{c.address}<br />{c.hours}</address>
+      <ul>{nav.map((k) => <li><a href={routes[k][lang]}>{c[k].nav}</a></li>)}</ul>
+      <p class="small quiet">{c.note} {c.credit}</p>
+    </div>
+  </div>
 </footer>
-<style>footer { background: var(--color-surface); }</style>
+<style>
+  .invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding-block: var(--s5); }
+  .base { display: grid; gap: var(--s4); padding-block: var(--s4); border-top: 1px solid var(--fern); }
+  address { font-style: normal; }
+  li a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (min-width: 768px) { .base { grid-template-columns: 1fr 1fr 1.4fr; } ul { display: grid; grid-template-columns: 1fr 1fr; align-content: start; margin-top: -10px; } }
+</style>

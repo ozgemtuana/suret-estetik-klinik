@@ -1,27 +1,52 @@
 ---
 import { t } from '../content.js';
-const c = t[Astro.props.lang].compare;
-const profile = (nose) => `M90 30C190 20 225 90 215 140${nose}C222 236 232 242 224 252C236 262 228 272 216 274C232 300 220 326 180 326C150 326 130 340 130 370`;
+import { treatments } from '../treatments.js';
+const { lang, only = ['nose', 'masseter', 'eyebag'] } = Astro.props;
+const c = t[lang].compare;
+const name = (id) => treatments[id][lang].name;
 ---
-<section class="wrap section" aria-labelledby="compare">
-  <h2 id="compare">{c.title}</h2>
-  <figure>
-    <div class="stage">
-      <svg viewBox="75 0 320 380" role="img" aria-label={c.after}><path d={profile('C222 160 245 188 254 208C250 220 232 220 216 224')}/></svg>
-      <svg class="before" viewBox="75 0 320 380" role="img" aria-label={c.before}><path d={profile('C250 152 236 176 262 204C270 224 236 226 216 224')}/></svg>
-      <span class="l">{c.before}</span><span class="r">{c.after}</span>
-    </div>
-    <input type="range" min="0" max="100" value="50" aria-label={c.label} oninput="this.previousElementSibling.style.setProperty('--pos', this.value + '%')" />
-    <figcaption><small>{c.note}</small></figcaption>
-  </figure>
+<section class="wrap section cols compare" aria-labelledby="compare">
+  <div class="say" style="--span:5">
+    <h2 id="compare">{c.h2}</h2>
+    <p>{c.lead}</p>
+    {only.length > 1 && <div class="tabs">{only.map((id, i) => <button type="button" data-pair={id} aria-pressed={String(i === 0)}>{name(id)}</button>)}</div>}
+    <p class="small quiet">{c.note}</p>
+  </div>
+  <div class="view" style="--span:7">
+    <img class="after" src={`/img/${only[0]}-after.webp`} width="1000" height="800" loading="lazy" alt={`${name(only[0])}, ${c.after}`} />
+    <img class="before" src={`/img/${only[0]}-before.webp`} width="1000" height="800" loading="lazy" alt={`${name(only[0])}, ${c.before}`} />
+    <span class="tag l">{c.before}</span><span class="tag r">{c.after}</span>
+    <input type="range" min="0" max="100" value="50" aria-label={c.label} />
+    <i class="line" aria-hidden="true"></i>
+  </div>
 </section>
+<script>
+  const root = document.querySelector<HTMLElement>('.compare')!;
+  const view = root.querySelector<HTMLElement>('.view')!;
+  root.querySelector('input')!.addEventListener('input', (e) => view.style.setProperty('--at', `${(e.target as HTMLInputElement).value}%`));
+  root.querySelectorAll<HTMLElement>('[data-pair]').forEach((b) => b.addEventListener('click', () => {
+    root.querySelectorAll('[data-pair]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    for (const side of ['before', 'after']) {
+      const img = view.querySelector<HTMLImageElement>(`.${side}`)!;
+      img.src = `/img/${b.dataset.pair}-${side}.webp`;
+      img.alt = `${b.textContent}, ${img.alt.split(', ').pop()}`;
+    }
+  }));
+</script>
 <style>
-  figure { margin: 0 auto; max-width: 420px; }
-  .stage { position: relative; background: var(--color-surface); --pos: 50%; }
-  svg { display: block; width: 100%; fill: none; stroke: var(--color-primary); stroke-width: 2; }
-  .before { position: absolute; inset: 0; background: var(--color-surface); clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
-  .stage::after { content: ''; position: absolute; inset-block: 0; left: var(--pos); width: 1px; background: var(--color-accent); }
-  span { position: absolute; top: var(--space-1); }
-  .l { left: var(--space-2); } .r { right: var(--space-2); }
-  input { width: 100%; min-height: 44px; accent-color: var(--color-primary); }
+  .compare { align-items: center; }
+  .say { display: grid; gap: var(--s2); justify-items: start; }
+  .tabs { display: grid; justify-items: start; margin-block: var(--s1); }
+  .tabs button { min-height: 48px; padding: 0; border: 0; background: none; font: 1.375rem/1.2 var(--font-head); color: var(--stone); text-align: left; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs [aria-pressed='true'] { color: var(--gentian); text-decoration: underline dashed 1.5px; text-underline-offset: 0.35em; }
+  .view { --at: 50%; position: relative; overflow: hidden; border-radius: var(--r-image); background: var(--moss); }
+  .view img { width: 100%; }
+  .before { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+  .tag { position: absolute; top: var(--s2); padding: 0.25rem 0.75rem; border-radius: var(--r-pill); background: var(--pine); color: var(--bone); font-size: var(--size-small); font-weight: 600; }
+  .l { left: var(--s2); } .r { right: var(--s2); }
+  .view input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .line { position: absolute; inset-block: 0; left: var(--at); width: 2px; translate: -50%; background: var(--bone); pointer-events: none; }
+  .line::after { content: ''; position: absolute; top: 50%; left: 50%; width: 34px; height: 44px; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--bone); background: var(--gentian); }
+  .view input:focus-visible ~ .line::after { outline: 3px solid var(--lilac); outline-offset: 3px; }
 </style>

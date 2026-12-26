@@ -1,0 +1,17 @@
+---
+const { id, label, err, tag: Tag = 'input', ...rest } = Astro.props;
+---
+<div class="field">
+  <label for={id}>{label}</label>
+  <Tag id={id} name={id} required aria-describedby={`${id}-err`} data-err={err} {...rest} />
+  <p class="err" id={`${id}-err`}></p>
+</div>
+<style>
+  .field { display: grid; gap: 0.4rem; width: 100%; }
+  label { font-weight: 600; }
+  input, textarea { width: 100%; min-height: 50px; padding: 0.7rem 0.9rem; border: 1px solid var(--stone); border-radius: var(--r-field); background: #fff; }
+  input:hover, textarea:hover { border-color: var(--ink); }
+  [aria-invalid='true'] { border-color: var(--error); }
+  .err { color: var(--error); font-size: var(--size-small); }
+  .err:empty { display: none; }
+</style>

@@ -1,9 +1,19 @@
 ---
-import Page from '../views/Page.astro';
-import { routes } from '../content.js';
+import Layout from '../layouts/Layout.astro';
+import Home from '../views/Home.astro';
+import Treatments from '../views/Treatments.astro';
+import Detail from '../views/Detail.astro';
+import Booking from '../views/Booking.astro';
+import Contact from '../views/Contact.astro';
+import { routes, t } from '../content.js';
+import { treatments } from '../treatments.js';
 export function getStaticPaths() {
   return Object.entries(routes).flatMap(([page, langs]) =>
     Object.entries(langs).map(([lang, url]) => ({ params: { slug: url.slice(1, -1) || undefined }, props: { lang, page } })));
 }
+const { lang, page } = Astro.props;
+const View = { home: Home, treatments: Treatments, booking: Booking, contact: Contact }[page] ?? Detail;
+const c = treatments[page]?.[lang];
+const { title, desc } = c ? { title: `${c.name} | ${t[lang].brand}`, desc: `${c.short} ${c.caution}` } : t[lang][page];
 ---
-<Page {...Astro.props} />
+<Layout lang={lang} page={page} title={title} desc={desc}><View lang={lang} page={page} /></Layout>
