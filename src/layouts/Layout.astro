@@ -1,14 +1,16 @@
 ---
-import '@fontsource/cormorant-garamond/500.css';
-import '@fontsource/manrope/400.css';
-import '@fontsource/manrope/600.css';
+import '@fontsource/marcellus/latin-400.css';
+import '@fontsource/marcellus/latin-ext-400.css';
+import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { routes, t } from '../content.js';
+import { routes, t, ids } from '../content.js';
+import { treatments } from '../treatments.js';
 const { lang, page, title, desc } = Astro.props;
 const abs = (p) => new URL(p, Astro.site).href;
-const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t[lang].brand, url: abs(routes.home[lang]), address: t[lang].address };
+const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t[lang].brand, url: abs(routes.home[lang]), address: t[lang].address, image: abs('/img/og.jpg'),
+  ...(ids.includes(page) && { availableService: { '@type': 'MedicalProcedure', name: treatments[page][lang].name, description: treatments[page][lang].short } }) };
 ---
 <!doctype html>
 <html lang={lang}>
@@ -20,6 +22,11 @@ const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t
   <meta property="og:title" content={title} />
   <meta property="og:description" content={desc} />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
+  <meta property="og:image" content={abs('/img/og.jpg')} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#10261d" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   {routes[page] && <>
     <link rel="canonical" href={abs(routes[page][lang])} />
     <meta property="og:url" content={abs(routes[page][lang])} />
@@ -32,6 +39,6 @@ const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t
   <a class="skip" href="#main">{t[lang].skip}</a>
   <Header lang={lang} page={page} />
   <main id="main"><slot /></main>
-  <Footer lang={lang} />
+  <Footer lang={lang} page={page} />
 </body>
 </html>
