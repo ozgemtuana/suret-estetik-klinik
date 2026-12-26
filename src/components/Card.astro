@@ -3,7 +3,7 @@ const { title, text, href } = Astro.props;
 ---
 <li class="card"><h3>{href ? <a href={href}>{title}</a> : title}</h3><p>{text}</p></li>
 <style>
-  .card { background: var(--color-surface); border-radius: var(--radius); padding: var(--space-3); transition: transform .2s; }
+  .card { border-top: 1px solid var(--color-accent); padding-block: var(--space-2); transition: transform .2s; }
   .card:hover { transform: translateY(-4px); }
   h3 a { display: inline-block; min-height: 44px; }
 </style>

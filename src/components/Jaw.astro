@@ -1,0 +1,58 @@
+---
+import { t, routes } from '../content.js';
+const { lang } = Astro.props;
+const j = t[lang].jaw;
+const x = t[lang].xray;
+// FDI alt çene: izleyicinin solundan sağına
+const teeth = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+---
+<div class="jaw" data-contact={routes.contact[lang]} data-tooth={j.tooth} data-x={JSON.stringify(x)} data-lang={lang}>
+  <h2>{j.title}</h2>
+  <p class="help">{j.help}</p>
+  <canvas aria-hidden="true"></canvas>
+  <label for="tooth">{j.tooth}</label>
+  <select id="tooth"><option value="">{j.none}</option>{teeth.map((n) => <option value={n}>{j.tooth} {n}</option>)}</select>
+  <label class="upload">{x.label}<input type="file" accept="image/*" /></label>
+  <p class="help"><small>{x.privacy}</small></p>
+  <div class="result" hidden>
+    <img alt={x.label} />
+    <p><small>{x.demo}</small></p>
+    <p>{x.marked}: {Object.keys(x.findings).map((n) => <button type="button" class="mark" data-n={n}>{j.tooth} {n}</button>)}</p>
+  </div>
+  <div class="info" aria-live="polite" hidden>
+    <h3></h3>
+    <p class="price"></p>
+    <p class="slot"></p>
+    <details><summary>{x.tipsTitle}</summary><ul>{x.tips.map((tip) => <li>{tip}</li>)}</ul></details>
+    <p class="urgent">{x.urgent}</p>
+    <a href={routes.contact[lang]}>{x.doctor}</a>
+  </div>
+  <fieldset disabled>
+    <legend>{j.what}</legend>
+    {j.options.map((o, i) => <label class="opt"><input type="radio" name="op" value={o} checked={i === 0} />{o}</label>)}
+  </fieldset>
+  <a class="btn go" href={routes.contact[lang]}>{j.go}</a>
+</div>
+<script>
+  import('../scripts/jaw.js').then((m) => m.init(document.querySelector('.jaw')));
+</script>
+<style>
+  .jaw { border: 1px solid var(--color-line); padding: var(--space-2); background: var(--color-surface); }
+  h2 { font-size: 1.75rem; margin: 0; }
+  .help { color: var(--color-muted); margin-block: var(--space-1); }
+  canvas { display: block; width: 100%; aspect-ratio: 4 / 3; touch-action: pan-y; cursor: grab; }
+  select { min-height: 44px; width: 100%; font: inherit; background: var(--color-bg); border: 1px solid var(--color-muted); }
+  fieldset { border: 0; padding: 0; margin: var(--space-2) 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .opt { display: inline-flex; gap: var(--space-1); align-items: center; min-height: 44px; padding-inline: var(--space-2); border: 1px solid var(--color-line); background: var(--color-bg); cursor: pointer; }
+  .opt:has(:checked) { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
+  fieldset:disabled .opt { opacity: .5; cursor: not-allowed; }
+  .upload { display: block; font-weight: 600; }
+  .upload input { display: block; width: 100%; min-height: 44px; padding-block: var(--space-1); }
+  .result img { max-height: 160px; }
+  .mark, summary { min-height: 44px; font: inherit; cursor: pointer; }
+  .mark { margin: 0 var(--space-1) var(--space-1) 0; padding-inline: var(--space-2); background: var(--color-bg); border: 1px solid var(--color-error); border-radius: var(--radius); }
+  summary { padding-block: var(--space-1); }
+  .info { border-top: 1px solid var(--color-accent); margin-top: var(--space-2); padding-top: var(--space-2); }
+  .info a { display: inline-flex; align-items: center; min-height: 44px; }
+  .urgent { color: var(--color-error); }
+</style>

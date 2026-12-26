@@ -1,19 +1,24 @@
-/* GEÇİCİ değerler: PSD stil rehberi gelince yalnızca bu dosya değişecek. */
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f2f7f8;
-  --color-text: #132a33;
-  --color-primary: #0b6e7a;
-  --color-primary-dark: #084f58;
-  --color-error: #b3261e;
-  --font-body: system-ui, sans-serif;
-  --font-head: system-ui, sans-serif;
+  --color-bg: #f6f3ec;
+  --color-surface: #ece7db;
+  --color-text: #1c241f;
+  --color-muted: #55605a;
+  --color-primary: #1f3d32;
+  --color-primary-dark: #122820;
+  --color-accent: #9a7b3f;
+  --color-line: #d5cdbb;
+  --color-on-primary: #f6f3ec;
+  --color-error: #9d2a1f;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-head: 'Cormorant Garamond', Georgia, serif;
   --size-body: 1rem;
-  --line-body: 1.6;
+  --line-body: 1.65;
+  --size-h1: clamp(2.75rem, 7vw, 5rem);
+  --size-h2: clamp(2rem, 4vw, 3rem);
   --space-1: 0.5rem;
   --space-2: 1rem;
-  --space-3: 2rem;
-  --space-4: 4rem;
-  --radius: 12px;
+  --space-3: 1.75rem;
+  --space-4: clamp(3rem, 8vw, 6rem);
+  --radius: 2px;
   --max: 1200px;
 }
