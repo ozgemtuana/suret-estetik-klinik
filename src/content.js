@@ -7,8 +7,8 @@ export const routes = {
 };
 export const nav = ['home', 'treatments', 'booking', 'contact'];
 
-// Yüz haritasındaki noktalar: id -> 400x500 çizimdeki konum. Sıra, t[lang].areas ile aynı.
-export const points = { botox: [200, 108], eyelid: [148, 190], eyebag: [252, 236], nose: [200, 270], lift: [100, 292], gum: [200, 342], filler: [254, 376], masseter: [306, 330] };
+// Bölge -> büst üzerindeki merkez (birim küre x,y). Sıra, t[lang].areas ile aynı.
+export const points = { botox: [0, 0.5], eyelid: [-0.32, 0.17], eyebag: [0.32, 0.01], nose: [0, -0.1], lift: [-0.55, -0.12], gum: [-0.16, -0.43], filler: [0.06, -0.5], masseter: [0.55, -0.52] };
 
 export const t = {
   tr: {
@@ -19,16 +19,16 @@ export const t = {
     detail: { nav: 'Burun estetiği', title: 'Burun Estetiği | Akıllı Klinik', desc: 'Burun estetiği kimler içindir, hangi adımlardan oluşur.', h1: 'Burun estetiği', lead: 'Burnun şeklini düzenler; eğrilik varsa nefes almayı da kolaylaştırabilir.', steps: ['Muayene ve beklenti görüşmesi', 'Görüntüleme ve planlama', 'Ameliyat', 'İyileşme ve kontroller'], stepsTitle: 'Süreç' },
     booking: { nav: 'Randevu', title: 'Online Randevu | Akıllı Klinik', desc: 'İşlemi ve günü seçip online randevu isteği oluşturun.', h1: 'Online randevu', lead: 'İşlemi ve uygun olduğunuz günü seçin.' },
     contact: { nav: 'İletişim', title: 'İletişim | Akıllı Klinik', desc: 'Sorularınız için Akıllı Klinik iletişim formu.', h1: 'İletişim', lead: 'Sorunuzu yazın, size dönelim.' },
-    map: { title: 'Bölgenizi seçin', help: 'Yüzde bir noktaya veya listeden bir bölgeye dokunun.', price: 'Örnek fiyat aralığı', call: 'Net fiyat muayenede belirlenir.', slot: 'En yakın örnek randevu', warn: 'İşleme uygunluk ancak hekim muayenesiyle belirlenir.', go: 'Bu işlem için randevu al' },
+    map: { title: 'Görünümünüzü seçin', help: 'Büstte bir bölgeye dokunun veya listeden seçin, sonra istediğiniz görünümü işaretleyin. Çevirmek için sürükleyin.', front: 'Önden', side: 'Profilden', want: 'Nasıl olsun?', plan: 'Planınız', empty: 'Henüz bir değişiklik seçmediniz.', total: 'Toplam örnek aralık', together: 'İşlemlerin birlikte yapılıp yapılamayacağına hekim muayenede karar verir.', price: 'Örnek fiyat aralığı', slot: 'En yakın örnek randevu', warn: 'Temsilî modeldir, sonucu garanti etmez. İşleme uygunluk hekim muayenesiyle belirlenir.', go: 'Bu plan için randevu al' },
     areas: {
-      botox: ['Alın', 'Botoks', 'Mimik çizgilerini yumuşatır.', '4.000 - 8.000 TL'],
-      eyelid: ['Göz kapağı', 'Göz kapağı estetiği', 'Sarkan kapak görüş alanını daraltabilir; fazlalık alınır.', '25.000 - 45.000 TL'],
-      eyebag: ['Gözaltı', 'Gözaltı torbası işlemi', 'Yorgun görünüme yol açan torbalanmayı azaltır.', '20.000 - 40.000 TL'],
-      nose: ['Burun', 'Burun estetiği', 'Şekli düzenler, gerekirse nefes sorununa da bakılır.', '60.000 - 120.000 TL'],
-      lift: ['Yanak ve çene hattı', 'Yüz germe', 'Sarkmayı toparlar.', '80.000 - 150.000 TL'],
-      gum: ['Diş eti', 'Diş eti estetiği', 'Gülerken fazla görünen veya düzensiz diş etini dengeler.', '5.000 - 15.000 TL'],
-      filler: ['Dudak ve çevresi', 'Dolgu', 'Hacim kazandırır, derin çizgileri azaltır.', '5.000 - 10.000 TL'],
-      masseter: ['Çene kası', 'Masseter botoksu', 'Diş sıkma ve buna bağlı çene ağrısını azaltmaya yardımcı olabilir.', '5.000 - 9.000 TL'],
+      botox: ['Alın', 'Botoks', 'Mimik çizgilerini yumuşatır.', [4000, 8000], ['Şu anki', 'Pürüzsüz alın']],
+      eyelid: ['Göz kapağı', 'Göz kapağı estetiği', 'Sarkan kapak görüş alanını daraltabilir; fazlalık alınır.', [25000, 45000], ['Şu anki', 'Açık bakış']],
+      eyebag: ['Gözaltı', 'Gözaltı torbası işlemi', 'Yorgun görünüme yol açan torbalanmayı azaltır.', [20000, 40000], ['Şu anki', 'Dinlenmiş gözaltı']],
+      nose: ['Burun', 'Burun estetiği', 'Şekli düzenler, gerekirse nefes sorununa da bakılır.', [60000, 120000], ['Şu anki', 'Düz burun sırtı', 'Hafif kalkık uç']],
+      lift: ['Yanak ve çene hattı', 'Yüz germe', 'Sarkmayı toparlar.', [80000, 150000], ['Şu anki', 'Belirgin elmacık']],
+      gum: ['Diş eti', 'Diş eti estetiği', 'Gülerken fazla görünen veya düzensiz diş etini dengeler.', [5000, 15000], ['Şu anki', 'Dengeli gülüş']],
+      filler: ['Dudak ve çevresi', 'Dolgu', 'Hacim kazandırır, derin çizgileri azaltır.', [5000, 10000], ['Şu anki', 'Dengeli dudak', 'Dolgun dudak']],
+      masseter: ['Çene kası', 'Masseter botoksu', 'Diş sıkma ve buna bağlı çene ağrısını azaltmaya yardımcı olabilir.', [5000, 9000], ['Şu anki', 'İnce çene hattı']],
     },
     compare: { title: 'Öncesi ve sonrası', label: 'Karşılaştırma sürgüsü', before: 'Öncesi', after: 'Sonrası', note: 'Temsilî çizimdir, gerçek hasta sonucu değildir.' },
     form: { name: 'Ad Soyad', email: 'E-posta', message: 'Mesajınız', treatment: 'İşlem', date: 'Tarih', choose: 'Seçin', send: 'Gönder', ok: 'Talebiniz alındı. Teşekkürler!', eName: 'Lütfen adınızı yazın.', eEmail: 'Geçerli bir e-posta yazın.', eMessage: 'Mesaj en az 10 karakter olmalı.', eTreatment: 'Bir işlem seçin.', eDate: 'Bugünden sonraki bir tarih seçin.' },
@@ -41,16 +41,16 @@ export const t = {
     detail: { nav: 'Rhinoplasty', title: 'Rhinoplasty | Smart Clinic', desc: 'Who rhinoplasty is for and the steps involved.', h1: 'Rhinoplasty', lead: 'Reshapes the nose; if it is deviated, it can also make breathing easier.', steps: ['Examination and goals', 'Imaging and planning', 'Surgery', 'Recovery and check-ups'], stepsTitle: 'The process' },
     booking: { nav: 'Booking', title: 'Online Booking | Smart Clinic', desc: 'Choose a treatment and a day to request an appointment online.', h1: 'Online booking', lead: 'Choose a treatment and a day that suits you.' },
     contact: { nav: 'Contact', title: 'Contact | Smart Clinic', desc: 'Contact form for your questions to Smart Clinic.', h1: 'Contact', lead: 'Send your question and we will get back to you.' },
-    map: { title: 'Pick an area', help: 'Tap a dot on the face or an area in the list.', price: 'Sample price range', call: 'The exact price is set at examination.', slot: 'Next sample appointment', warn: 'Only a doctor’s examination can tell whether a treatment suits you.', go: 'Book this treatment' },
+    map: { title: 'Choose your look', help: 'Tap an area on the bust or pick it from the list, then choose the look you want. Drag to rotate.', front: 'Front', side: 'Profile', want: 'How should it look?', plan: 'Your plan', empty: 'You have not chosen a change yet.', total: 'Total sample range', together: 'A doctor decides at examination whether treatments can be combined.', price: 'Sample price range', slot: 'Next sample appointment', warn: 'Illustrative model, not a promised result. Suitability is decided at examination.', go: 'Book this plan' },
     areas: {
-      botox: ['Forehead', 'Botox', 'Softens expression lines.', 'TRY 4,000 - 8,000'],
-      eyelid: ['Eyelid', 'Eyelid surgery', 'A drooping lid can narrow your view; the excess is removed.', 'TRY 25,000 - 45,000'],
-      eyebag: ['Under eye', 'Eye bag treatment', 'Reduces the puffiness that makes you look tired.', 'TRY 20,000 - 40,000'],
-      nose: ['Nose', 'Rhinoplasty', 'Reshapes the nose and checks breathing if needed.', 'TRY 60,000 - 120,000'],
-      lift: ['Cheek and jawline', 'Face lift', 'Tightens sagging.', 'TRY 80,000 - 150,000'],
-      gum: ['Gums', 'Gum contouring', 'Balances gums that show too much or unevenly when you smile.', 'TRY 5,000 - 15,000'],
-      filler: ['Lips and around', 'Filler', 'Adds volume and eases deep lines.', 'TRY 5,000 - 10,000'],
-      masseter: ['Jaw muscle', 'Masseter botox', 'May help with teeth clenching and the jaw ache it causes.', 'TRY 5,000 - 9,000'],
+      botox: ['Forehead', 'Botox', 'Softens expression lines.', [4000, 8000], ['Current', 'Smooth forehead']],
+      eyelid: ['Eyelid', 'Eyelid surgery', 'A drooping lid can narrow your view; the excess is removed.', [25000, 45000], ['Current', 'Open gaze']],
+      eyebag: ['Under eye', 'Eye bag treatment', 'Reduces the puffiness that makes you look tired.', [20000, 40000], ['Current', 'Rested under eyes']],
+      nose: ['Nose', 'Rhinoplasty', 'Reshapes the nose and checks breathing if needed.', [60000, 120000], ['Current', 'Straight bridge', 'Slightly lifted tip']],
+      lift: ['Cheek and jawline', 'Face lift', 'Tightens sagging.', [80000, 150000], ['Current', 'Defined cheekbones']],
+      gum: ['Gums', 'Gum contouring', 'Balances gums that show too much or unevenly when you smile.', [5000, 15000], ['Current', 'Balanced smile']],
+      filler: ['Lips and around', 'Filler', 'Adds volume and eases deep lines.', [5000, 10000], ['Current', 'Balanced lips', 'Fuller lips']],
+      masseter: ['Jaw muscle', 'Masseter botox', 'May help with teeth clenching and the jaw ache it causes.', [5000, 9000], ['Current', 'Slimmer jawline']],
     },
     compare: { title: 'Before and after', label: 'Comparison slider', before: 'Before', after: 'After', note: 'Illustrative drawing, not a real patient result.' },
     form: { name: 'Full name', email: 'Email', message: 'Your message', treatment: 'Treatment', date: 'Date', choose: 'Choose', send: 'Send', ok: 'Request received. Thank you!', eName: 'Please enter your name.', eEmail: 'Enter a valid email.', eMessage: 'Message must be at least 10 characters.', eTreatment: 'Choose a treatment.', eDate: 'Choose a date from today on.' },
