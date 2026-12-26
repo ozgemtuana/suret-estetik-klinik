@@ -1,7 +1,7 @@
 import { kind, setKind } from './kind.js';
 
 const VIEWS = { nose: -0.85, eyelid: -0.25, masseter: 0, gum: 0, eyebag: -0.25, botox: -0.2, filler: -0.45, lift: -0.55 };
-const REST = -0.4;
+const REST = 0;
 
 export function init(root) {
   const $ = (s) => root.querySelector(s);
@@ -16,9 +16,10 @@ export function init(root) {
 
   const drawMarks = () => {
     if (!view()) return;
-    marks.replaceChildren(...ids.filter((id) => id !== 'gum' || active === 'gum').flatMap((id) => view().anchors(id).filter((a) => !a.hidden).map((a) => {
+    marks.replaceChildren(...ids.filter((id) => id !== 'gum' || active === 'gum').flatMap((id) => view().anchors(id).filter((a) => !a.hidden).map((a, n) => {
       const el = document.createElement('i');
       el.className = id === active ? 'ring' : 'dot';
+      if (id === active && !n) el.dataset.label = $(`[data-area="${id}"] span`).textContent;
       el.style.cssText = `left:${a.x}%;top:${a.y}%;` + (id === active ? `width:${a.rx * 2}%;height:${a.ry * 2}%` : '');
       return el;
     })));

@@ -50,10 +50,10 @@ const name = (id) => treatments[id][lang].name;
   .view { --at: 50%; position: relative; overflow: hidden; border-radius: var(--r-image); background: radial-gradient(80% 80% at 40% 30%, var(--soft), var(--soft-2)); }
   .view img { width: 100%; }
   .before { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
-  .tag { position: absolute; top: var(--s2); padding: 0.25rem 0.75rem; border-radius: var(--r-pill); background: var(--deep); color: var(--page); font-size: var(--size-small); font-weight: 600; }
+  .tag { position: absolute; top: var(--s2); padding: 0.25rem 0.75rem; border-radius: var(--r-pill); background: var(--deep); color: var(--accent-soft); font-size: var(--size-small); font-weight: 600; }
   .l { left: var(--s2); } .r { right: var(--s2); }
   .view input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-  .line { position: absolute; inset-block: 0; left: var(--at); width: 2px; translate: -50%; background: var(--page); pointer-events: none; }
-  .line::after { content: ''; position: absolute; top: 50%; left: 50%; width: 34px; height: 44px; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--page); background: var(--accent); }
+  .line { position: absolute; inset-block: 0; left: var(--at); width: 2px; translate: -50%; background: var(--accent-soft); pointer-events: none; }
+  .line::after { content: ''; position: absolute; top: 50%; left: 50%; width: 34px; height: 44px; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--accent-soft); background: var(--accent); }
   .view input:focus-visible ~ .line::after { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
 </style>

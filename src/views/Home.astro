@@ -15,13 +15,14 @@ const c = t[lang];
 </section>
 <div class="panel-soft"><Compare lang={lang} /></div>
 <section class="wrap section cols" aria-labelledby="visit">
-  <h2 id="visit" style="--span:4">{c.visit.h2}</h2>
-  <ol style="--span:8">{c.visit.steps.map(([title, text], i) => <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
+  <div class="visit" style="--span:5"><h2 id="visit">{c.visit.h2}</h2><img src="/img/woman/pearl.webp" width="800" height="1000" loading="lazy" alt="" /></div>
+  <ol style="--span:7">{c.visit.steps.map(([title, text], i) => <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
 </section>
 <style>
   .intro { display: grid; gap: var(--s2); margin-bottom: var(--s4); }
   .cols h3 { margin-bottom: var(--s2); color: var(--stone); }
-  ol { display: grid; gap: var(--s4); }
+  .visit img { width: min(100%, 24rem); margin-top: var(--s2); mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(#000 75%, transparent); mask-composite: intersect; }
+  ol { align-content: center; display: grid; gap: var(--s4); }
   ol li { display: grid; grid-template-columns: 3.5rem 1fr; }
   ol h3.h3, ol li h3 { color: var(--ink); margin-bottom: 0.4rem; }
   .n { font: 2.75rem/0.9 var(--font-head); color: var(--accent); }

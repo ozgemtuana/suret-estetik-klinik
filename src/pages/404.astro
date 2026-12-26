@@ -5,7 +5,7 @@ import { t, routes } from '../content.js';
 ---
 <Layout lang="tr" page="404" title={t.tr.lost.title} desc={t.tr.lost.lead}>
   <section class="panel-soft"><div class="wrap">
-    <div class="oval" aria-hidden="true"></div>
+    <div class="oval" aria-hidden="true"><img src="/img/woman/pearl.webp" width="800" height="1000" alt="" /></div>
     {['tr', 'en'].map((lang) => (
       <div class="say" lang={lang}>
         {lang === 'tr' ? <h1>{t[lang].lost.h1}</h1> : <h2>{t[lang].lost.h1}</h2>}

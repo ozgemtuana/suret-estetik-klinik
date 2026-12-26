@@ -1,24 +1,18 @@
 /* Stil rehberi: sitedeki bütün renk, yazı, boşluk ve köşe değerleri burada. */
-/* Renkler tema değişince yumuşakça geçsin. */
-@property --page { syntax: '<color>'; inherits: true; initial-value: #fbf8f6; }
-@property --soft { syntax: '<color>'; inherits: true; initial-value: #f0e4dc; }
-@property --soft-2 { syntax: '<color>'; inherits: true; initial-value: #e2cdc2; }
-@property --deep { syntax: '<color>'; inherits: true; initial-value: #3b1d22; }
-@property --accent { syntax: '<color>'; inherits: true; initial-value: #8a3f4c; }
-
 :root {
-  /* Renk: kadın teması, gül kili */
-  --page: #fbf8f6;
-  --soft: #f0e4dc;
-  --soft-2: #e2cdc2;
-  --line: #d9c7bd;
-  --deep: #3b1d22;
-  --ink: #2b1a1c;
-  --stone: #6d5856;
-  --accent: #8a3f4c;
-  --accent-soft: #ecc3bd;
-  --error: #a3271c;
-  transition: --page 0.7s, --soft 0.7s, --soft-2 0.7s, --deep 0.7s, --accent 0.7s;
+  /* Renk: kadın teması, lavanta mavisi */
+  --page: #bcc5e4;
+  --soft: #a9b4da;
+  --soft-2: #96a2cf;
+  --line: #dbe1f4;
+  --deep: #2b3266;
+  --ink: #161b3a;
+  --stone: #343b66;
+  --accent: #3a3d8f;
+  --accent-soft: #e3e7f8;
+  --glass: rgb(255 255 255 / 0.3);
+  --glass-line: rgb(255 255 255 / 0.6);
+  --error: #8c1414;
 
   /* Yazı */
   --font-head: var(--font-body);
@@ -26,8 +20,8 @@
   --size-small: 0.875rem;
   --size-body: 1.0625rem;
   --size-h3: 1.375rem;
-  --size-h2: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
-  --size-h1: clamp(2.625rem, 1.8rem + 3.4vw, 5rem);
+  --size-h2: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+  --size-h1: clamp(2.25rem, 1.6rem + 2.8vw, 4.25rem);
   --line-body: 1.6;
   --line-head: 1.05;
 
@@ -40,8 +34,8 @@
 
   /* Köşe */
   --r-field: 12px;
-  --r-image: 20px;
-  --r-panel: 32px;
+  --r-image: 14px;
+  --r-panel: 24px;
   --r-pill: 999px;
 
   --max: 1280px;
@@ -49,15 +43,15 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Renk: erkek teması, adaçayı */
+/* Renk: erkek teması, çelik mavisi */
 :root[data-kind='man'] {
-  --page: #f8f9f5;
-  --soft: #e1e7dc;
-  --soft-2: #c6d2c2;
-  --line: #c5d0c2;
-  --deep: #18301f;
-  --ink: #18241b;
-  --stone: #52625a;
-  --accent: #33664a;
-  --accent-soft: #b9d6bd;
+  --page: #c0ccd6;
+  --soft: #aabbc8;
+  --soft-2: #94a8b8;
+  --line: #dce5ec;
+  --deep: #1d3a4b;
+  --ink: #0f2029;
+  --stone: #2f4653;
+  --accent: #164a61;
+  --accent-soft: #dfebf2;
 }

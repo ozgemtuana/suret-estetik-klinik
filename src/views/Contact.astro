@@ -8,6 +8,6 @@ const c = t[lang];
 <PageHead h1={c.contact.h1} lead={c.contact.lead} />
 <div class="wrap section cols">
   <div style="--span:7"><ContactForm lang={lang} /></div>
-  <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p></div>
+  <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p><img src="/img/woman/pearl.webp" width="800" height="1000" loading="lazy" alt="" /></div>
 </div>
-<style>.place { display: grid; gap: var(--s1); align-content: start; } @media (min-width: 1024px) { .place { grid-column: 9 / span 4 !important; } }</style>
+<style>.place img { width: min(100%, 22rem); margin-top: var(--s2); mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(#000 75%, transparent); mask-composite: intersect; } .place { display: grid; gap: var(--s1); align-content: start; } @media (min-width: 1024px) { .place { grid-column: 9 / span 4 !important; } }</style>

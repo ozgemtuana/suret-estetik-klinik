@@ -9,7 +9,7 @@
 
 ## Site
 - [x] İskelet: TR/EN, ortak bileşenler, tema dosyası, form, 404, SEO dosyaları
-- [x] Ayna tasarımı: 3D büst, fotoğraf denemesi, randevu, 8 işlem sayfası
+- [x] Ayna tasarımı (lavanta / çelik mavisi tema, kadın ve erkek 3D model), fotoğraf denemesi, randevu, 8 işlem sayfası
 - [x] Görseller WebP, OG görseli
 - [x] Yüz haritası, öncesi/sonrası sürgüsü, randevu sayfası
 - [x] 390 / 768 / 1440 taşma, klavye ve form testleri
@@ -27,3 +27,6 @@
 - `frontend-design`: renk, yazı ve yerleşim kararları
 - `ui-design-review:ui-review`: ekran ekran hata denetimi (plan çubuğu, başlık kırılımı, mobil buton)
 - `ponytail`: kodu kısa tutma
+
+## Tasarım referansı (rapor için)
+- Kullanıcının verdiği estetik cerrah sitesi görseli (tasarımcı: @des_by_lis / @uielizza): renk havası, cam panel ve tarama çerçevesi fikri. Yerleşim, metin, 3D modeller ve etkileşim bu projeye ait.
