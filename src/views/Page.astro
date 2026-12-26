@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/Card.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { routes, t } from '../content.js';
+const { lang, page } = Astro.props;
+const c = t[lang];
+const p = c[page];
+---
+<Layout lang={lang} page={page} title={p.title} desc={p.desc}>
+  <section class="wrap section">
+    <h1>{p.h1}</h1>
+    <p>{p.lead}</p>
+    {p.cta && <a class="btn" href={routes.contact[lang]}>{p.cta}</a>}
+  </section>
+  {(page === 'home' || page === 'treatments') && (
+    <section class="wrap section" aria-labelledby="cards">
+      <h2 id="cards">{c.treatments.h1}</h2>
+      <ul class="grid">
+        {c.cards.map(([title, text], i) => <Card title={title} text={text} href={i === 0 ? routes.detail[lang] : undefined} />)}
+      </ul>
+    </section>
+  )}
+  {p.steps && <section class="wrap section"><h2>{p.stepsTitle}</h2><ol>{p.steps.map((s) => <li>{s}</li>)}</ol></section>}
+  {page === 'contact' && <section class="wrap section"><ContactForm lang={lang} /></section>}
+</Layout>

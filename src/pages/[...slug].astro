@@ -1,0 +1,9 @@
+---
+import Page from '../views/Page.astro';
+import { routes } from '../content.js';
+export function getStaticPaths() {
+  return Object.entries(routes).flatMap(([page, langs]) =>
+    Object.entries(langs).map(([lang, url]) => ({ params: { slug: url.slice(1, -1) || undefined }, props: { lang, page } })));
+}
+---
+<Page {...Astro.props} />
