@@ -48,8 +48,40 @@ small, .small { font-size: var(--size-small); }
 .skip { position: absolute; left: 1rem; top: -5rem; z-index: 20; padding: 0.75rem 1rem; background: var(--page); color: var(--ink); }
 .skip:focus { top: 1rem; }
 
-@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--ease); }
+  header.top { view-transition-name: header; }
+
+  /* Kadın / erkek geçişinde renkler akarak değişir. */
+  :root { transition: --page 0.8s, --soft 0.8s, --soft-2 0.8s, --line 0.8s, --deep 0.8s, --accent 0.8s; }
+  .btn { transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.3s var(--ease); }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(0.97); }
+
+  /* Kaydırdıkça canlanan bölümler. Yalnızca konum ve ölçek: metin hiçbir anda okunmaz kalmaz. */
+  @supports (animation-timeline: view()) {
+    .lists li, .steps li, main .section h2 { animation: lift linear backwards; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .familiar .pic img, .detail-face img { animation: zoom linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+    .panel-soft:not(.mirror) { animation: widen linear backwards; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    .visit img { animation: sway linear both; animation-timeline: view(); }
+    footer .invite h2 { animation: slide linear backwards; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes lift { from { transform: translateY(56px); } }
+@keyframes zoom { from { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes widen { from { transform: scale(0.92); } }
+@keyframes sway { from { transform: translateY(40px) rotate(-5deg); } to { transform: translateY(-40px) rotate(5deg); } }
+@keyframes slide { from { transform: translateX(3rem); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+@property --page { syntax: '<color>'; inherits: true; initial-value: #bcc5e4; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #a9b4da; }
+@property --soft-2 { syntax: '<color>'; inherits: true; initial-value: #96a2cf; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #dbe1f4; }
+@property --deep { syntax: '<color>'; inherits: true; initial-value: #2b3266; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #3a3d8f; }

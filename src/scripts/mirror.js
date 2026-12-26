@@ -24,6 +24,22 @@ export function init(root) {
     })));
   };
 
+  // Tarama: eski hal üstte kalır, ışık çizgisi geçtikçe yeni hal açılır.
+  const was = $('.was'), beam = $('.beam');
+  const sweep = { duration: 1100, easing: 'cubic-bezier(0.5, 0, 0.3, 1)' };
+  const scan = () => calm || beam.animate([{ top: '0%', opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { top: '100%', opacity: 0 }], sweep);
+  const reveal = async (change) => {
+    if (calm || !photo) return change();
+    was.width = photoCanvas.width;
+    was.height = photoCanvas.height;
+    was.getContext('2d').drawImage(photoCanvas, 0, 0);
+    was.getAnimations().forEach((a) => a.cancel());
+    was.style.opacity = 1;
+    try { await change(); } finally { was.style.opacity = ''; }
+    was.animate([{ opacity: 1, clipPath: 'inset(0)' }, { opacity: 1, clipPath: 'inset(100% 0 0)' }], sweep);
+    scan();
+  };
+
   let raf;
   const turnTo = (to, ms = 700) => {
     if (!bust || photo) return;
@@ -63,7 +79,7 @@ export function init(root) {
     update();
     if (active) thumbs(active);
   };
-  const boot = () => (booting ??= show('portrait').catch((e) => { console.error(e); root.classList.add('flat'); }));
+  const boot = () => (booting ??= show('portrait').then(scan).catch((e) => { console.error(e); root.classList.add('flat'); }));
 
   const thumbs = (id) => {
     if (id === 'gum' || !view()) return;
@@ -79,7 +95,11 @@ export function init(root) {
     root.querySelectorAll('[data-area]').forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.area === active)));
     root.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== active; });
     await boot();
+    const old = marks.querySelector('.ring')?.style;
+    const from = old && { left: old.left, top: old.top, width: old.width, height: old.height };
     drawMarks();
+    // Çerçeve önceki bölgeden yenisine kayar.
+    if (from && photo && !calm) marks.querySelector('.ring')?.animate([from, {}], { duration: 650, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' });
     if (!active) return turnTo(REST);
     thumbs(active);
     turnTo(VIEWS[active]);
@@ -109,11 +129,11 @@ export function init(root) {
   root.addEventListener('change', (e) => {
     if (!e.target.dataset.look) return;
     levels[e.target.dataset.look] = Number(e.target.value);
-    boot().then(update);
+    boot().then(() => reveal(update));
   });
   $('.reset').addEventListener('click', () => {
     ids.forEach((id) => { levels[id] = 0; $(`[data-panel="${id}"] input`).checked = true; });
-    update();
+    reveal(update);
     if (active) thumbs(active);
   });
 
@@ -122,10 +142,7 @@ export function init(root) {
   kinds.forEach((k) => {
     k.checked = k.value === kind();
     k.addEventListener('change', async () => {
-      setKind(k.value);
-      root.classList.remove('live');
-      booting = null;
-      await boot();
+      await reveal(() => { setKind(k.value); booting = null; return boot(); });
     });
   });
 
@@ -140,6 +157,13 @@ export function init(root) {
   hold.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Aynada sürükle: çevir. Dokun: en yakın bölgeyi aç.
+  // Yüz ve halkalar fareyi derinlikli izler.
+  if (!calm && matchMedia('(hover: hover)').matches) root.addEventListener('pointermove', (e) => {
+    root.style.setProperty('--px', (e.clientX / innerWidth) * 2 - 1);
+    root.style.setProperty('--py', (e.clientY / innerHeight) * 2 - 1);
+  }, { passive: true });
+  $('.still').addEventListener('click', (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+
   let drag = null;
   oval.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); drag = { x: e.clientX, angle: bust?.angle ?? 0, moved: false }; oval.setPointerCapture(e.pointerId); });
   oval.addEventListener('pointercancel', () => { drag = null; });

@@ -25,7 +25,7 @@ const c = t[lang];
 <div class="panel-soft"><Compare lang={lang} /></div>
 <section class="wrap section cols" aria-labelledby="visit">
   <div class="visit" style="--span:5"><h2 id="visit">{c.visit.h2}</h2><img src="/img/woman/pearl.webp" width="800" height="1000" loading="lazy" alt="" /></div>
-  <ol style="--span:7">{c.visit.steps.map(([title, text], i) => <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
+  <ol class="steps" style="--span:7">{c.visit.steps.map(([title, text], i) => <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
 </section>
 <style>
   .familiar .look { display: none; }

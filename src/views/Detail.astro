@@ -15,7 +15,7 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
       <p class="lead">{c.short}</p>
       <p class="acts"><Button href={`${routes.booking[lang]}?islem=${page}`}>{d.book}</Button>{page !== 'gum' && <Button ghost href={`${routes.home[lang]}?bolge=${page}`}>{d.mirror}</Button>}</p>
     </div>
-    <div class="oval" style="--span:4"><img src={`/img/woman/${page}.webp`} width="720" height="900" alt={c.area} /></div>
+    <div class="oval detail-face" style="--span:4"><img src={`/img/woman/${page}.webp`} width="720" height="900" alt={c.area} style={`view-transition-name: yuz-${page}`} /></div>
   </div>
 </section>
 <div class="wrap">
