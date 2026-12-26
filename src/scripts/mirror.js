@@ -1,21 +1,24 @@
 import { kind, setKind } from './kind.js';
 
-const VIEWS = { nose: -0.85, eyelid: -0.25, masseter: 0, gum: 0, eyebag: -0.25, botox: -0.2, filler: -0.45, lift: -0.55 };
-const REST = 0;
+// 3D görünümde her bölgeyi en iyi gösteren açı
+const VIEWS = { nose: -0.4, eyelid: -0.2, masseter: 0.3, gum: 0, eyebag: -0.2, botox: -0.15, filler: -0.3, lift: -0.35 };
+const REST = -0.3;
 export function init(root) {
   const $ = (s) => root.querySelector(s);
   const { text, prices, lang, booking } = JSON.parse(root.dataset.props);
-  const bustCanvas = $('.bust'), photoCanvas = $('.photo'), oval = $('.oval'), marks = $('.marks'), status = $('.status');
+  const turnCanvas = $('.turned'), photoCanvas = $('.photo'), oval = $('.oval'), marks = $('.marks'), status = $('.status');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ids = Object.keys(prices);
   const levels = {};
-  let bust, photo, active = 'nose', booting, loading3d;
-  const view = () => photo || bust;
+  let turn, photo, active = 'nose', booting;
+  const in3d = () => root.dataset.mode === 'three';
+  const anchors = (id) => photo.anchors(id).map((a) => (in3d() ? turn.project(a) : a));
+  const paint = (v) => { photo?.set(v); if (in3d()) turn.refresh(); };
   const amounts = () => Object.fromEntries(ids.map((id) => [id, (levels[id] || 0) / 2]));
 
   const drawMarks = () => {
-    if (!view()) return;
-    marks.replaceChildren(...ids.filter((id) => id !== 'gum' || active === 'gum').flatMap((id) => view().anchors(id).filter((a) => !a.hidden).map((a, n) => {
+    if (!photo) return;
+    marks.replaceChildren(...ids.filter((id) => id !== 'gum' || active === 'gum').flatMap((id) => anchors(id).map((a, n) => {
       const el = document.createElement('i');
       el.className = id === active ? 'ring' : 'dot';
       if (id === active && !n) el.dataset.label = $(`[data-area="${id}"] span`).textContent;
@@ -30,9 +33,10 @@ export function init(root) {
   const scan = () => calm || beam.animate([{ top: '0%', opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { top: '100%', opacity: 0 }], sweep);
   const reveal = async (change) => {
     if (calm || !photo) return change();
-    was.width = photoCanvas.width;
-    was.height = photoCanvas.height;
-    was.getContext('2d').drawImage(photoCanvas, 0, 0);
+    const now = in3d() ? turnCanvas : photoCanvas;
+    was.width = now.width;
+    was.height = now.height;
+    was.getContext('2d').drawImage(now, 0, 0);
     was.getAnimations().forEach((a) => a.cancel());
     was.style.opacity = 1;
     try { await change(); } finally { was.style.opacity = ''; }
@@ -42,13 +46,13 @@ export function init(root) {
 
   let raf;
   const turnTo = (to, ms = 700) => {
-    if (!bust || photo) return;
+    if (!in3d()) return;
     cancelAnimationFrame(raf);
-    const from = bust.angle, start = performance.now();
+    const from = turn.angle, start = performance.now();
     const step = (now) => {
       const k = calm ? 1 : Math.min(1, (now - start) / ms);
-      bust.angle = from + (to - from) * (1 - (1 - k) ** 4);
-      $('.turn').value = bust.angle;
+      turn.angle = from + (to - from) * (1 - (1 - k) ** 4);
+      $('.turn').value = turn.angle;
       drawMarks();
       if (k < 1) raf = requestAnimationFrame(step);
     };
@@ -56,35 +60,33 @@ export function init(root) {
   };
 
   // Motorlar sayfa açılışını bekletmesin diye sonradan yüklenir; o ana kadar durağan görsel görünür.
-  const load3d = () => (loading3d ??= import('./bust.js').then(async ({ createBust }) => {
-    bust = await createBust(bustCanvas, kind());
-    new ResizeObserver(() => { if (!photo) { bust.resize(); drawMarks(); } }).observe(bustCanvas);
-  }));
-  // portrait: hazır portre, three: 3D model, own: ziyaretçinin fotoğrafı
-  const show = async (next) => {
-    if (next === 'portrait') photo = await (await import('./photo.js')).createPortrait(photoCanvas, kind());
-    if (next === 'three') {
-      await load3d();
-      await bust.use(kind());
-      photo = null;
+  const load3d = async () => {
+    if (!turn) {
+      turn = (await import('./turn.js')).createTurn(turnCanvas, photoCanvas);
+      new ResizeObserver(() => { if (in3d()) { turn.resize(); drawMarks(); } }).observe(turnCanvas);
     }
+    await turn.use(kind());
+  };
+  // portrait: hazır portre, three: aynı portre üç boyutlu, own: ziyaretçinin fotoğrafı
+  const show = async (next) => {
+    if (next !== 'own') photo = await (await import('./photo.js')).createPortrait(photoCanvas, kind());
+    if (next === 'three') await load3d();
     root.dataset.mode = next;
     $('.upload span').textContent = next === 'own' ? text.another : text.upload;
     $('.turnbox').hidden = next !== 'three';
-    const back = $('.back');
-    
-    back.textContent = next === 'portrait' ? text.three : text.back;
-    if (next === 'three') { bust.resize(); bust.angle = active ? VIEWS[active] : REST; $('.turn').value = bust.angle; }
+    $('.back').textContent = next === 'portrait' ? text.three : text.back;
+    if (next === 'three') turn.resize();
     root.classList.add('live');
     update();
     if (active) thumbs(active);
+    if (next === 'three') turnTo(active ? VIEWS[active] : REST, 1400);
   };
-  const boot = () => (booting ??= show('portrait').then(scan).catch((e) => { console.error(e); root.classList.add('flat'); }));
+  const boot = (mode = 'portrait') => (booting ??= show(mode).then(scan).catch((e) => { console.error(e); root.classList.add('flat'); }));
 
   const thumbs = (id) => {
-    if (id === 'gum' || !view()) return;
+    if (id === 'gum' || !photo) return;
     root.querySelectorAll(`[data-panel="${id}"] .pic`).forEach((pic, i) => {
-      const c = view().thumb(id, i / 2);
+      const c = photo.thumb(id, i / 2);
       c.setAttribute('aria-hidden', 'true');
       pic.replaceChildren(c);
     });
@@ -99,7 +101,7 @@ export function init(root) {
     const from = old && { left: old.left, top: old.top, width: old.width, height: old.height };
     drawMarks();
     // Çerçeve önceki bölgeden yenisine kayar.
-    if (from && photo && !calm) marks.querySelector('.ring')?.animate([from, {}], { duration: 650, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' });
+    if (from && !in3d() && !calm) marks.querySelector('.ring')?.animate([from, {}], { duration: 650, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' });
     if (!active) return turnTo(REST);
     thumbs(active);
     turnTo(VIEWS[active]);
@@ -107,7 +109,7 @@ export function init(root) {
 
   const update = () => {
     const chosen = ids.filter((id) => levels[id]);
-    view()?.set(amounts());
+    paint(amounts());
     drawMarks();
     for (const id of ids) {
       const picked = $(`[data-panel="${id}"] input:checked`);
@@ -142,15 +144,15 @@ export function init(root) {
   kinds.forEach((k) => {
     k.checked = k.value === kind();
     k.addEventListener('change', async () => {
-      await reveal(() => { setKind(k.value); booting = null; return boot(); });
+      await reveal(() => { setKind(k.value); booting = null; return boot(in3d() ? 'three' : 'portrait'); });
     });
   });
 
-  $('.turn').addEventListener('input', (e) => { cancelAnimationFrame(raf); if (bust) { bust.angle = Number(e.target.value); drawMarks(); } });
+  $('.turn').addEventListener('input', (e) => { cancelAnimationFrame(raf); if (in3d()) { turn.angle = Number(e.target.value); drawMarks(); } });
 
   // İlk hali göster
   const hold = $('.hold');
-  const before = (on) => { view()?.set(on ? {} : amounts()); marks.hidden = on; };
+  const before = (on) => { paint(on ? {} : amounts()); marks.hidden = on; };
   hold.addEventListener('pointerdown', () => before(true));
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup']) hold.addEventListener(ev, () => before(false));
   hold.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') before(true); });
@@ -165,23 +167,23 @@ export function init(root) {
   $('.still').addEventListener('click', (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
 
   let drag = null;
-  oval.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); drag = { x: e.clientX, angle: bust?.angle ?? 0, moved: false }; oval.setPointerCapture(e.pointerId); });
+  oval.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); drag = { x: e.clientX, angle: turn?.angle ?? 0, moved: false }; oval.setPointerCapture(e.pointerId); });
   oval.addEventListener('pointercancel', () => { drag = null; });
   oval.addEventListener('pointermove', (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 6) drag.moved = true;
-    if (drag.moved && bust && !photo) { bust.angle = drag.angle + dx * 0.008; $('.turn').value = bust.angle; drawMarks(); }
+    if (drag.moved && in3d()) { turn.angle = drag.angle + dx * 0.008; $('.turn').value = turn.angle; drawMarks(); }
   });
   oval.addEventListener('pointerup', async (e) => {
     const tap = drag && !drag.moved;
     drag = null;
     if (!tap) return;
     await boot();
-    if (!view()) return;
+    if (!photo) return;
     const r = oval.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
-    const [near] = ids.filter((id) => id !== 'gum').flatMap((id) => view().anchors(id).filter((a) => !a.hidden).map((a) => ({ id, d: Math.hypot((a.x - x) * 0.8, a.y - y) }))).sort((a, b) => a.d - b.d);
+    const [near] = ids.filter((id) => id !== 'gum').flatMap((id) => anchors(id).map((a) => ({ id, d: Math.hypot((a.x - x) * 0.8, a.y - y) }))).sort((a, b) => a.d - b.d);
     if (near?.d < 14) { await open(near.id); $(`[data-area="${near.id}"]`).scrollIntoView({ block: 'nearest' }); }
   });
 
@@ -201,7 +203,10 @@ export function init(root) {
     }
     file.value = '';
   });
-  $('.back').addEventListener('click', () => show(root.dataset.mode === 'portrait' ? 'three' : 'portrait'));
+  $('.back').addEventListener('click', () => {
+    if (turn) turn.angle = 0; // düz bakıştan başlar, geçiş fark edilmez
+    show(root.dataset.mode === 'portrait' ? 'three' : 'portrait').catch((e) => { console.error(e); show('portrait'); });
+  });
 
   // Bağlantıyla gelen bölge: /?bolge=nose
   const asked = new URLSearchParams(location.search).get('bolge');

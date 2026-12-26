@@ -31,7 +31,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
       <div class="frame">
         <div class="oval">
           <img class="poster" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 1100px) 46rem, (min-width: 768px) 30rem, 20rem" width="1200" height="1200" alt={m.alt} fetchpriority="high" />
-          <canvas class="bust" aria-hidden="true"></canvas>
+          <canvas class="turned" aria-hidden="true"></canvas>
           <canvas class="photo" role="img" aria-label={m.altPhoto} ></canvas>
           <canvas class="was" aria-hidden="true"></canvas>
           <i class="beam" aria-hidden="true"></i>
@@ -39,7 +39,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
         </div>
       </div>
       <div class="tools">
-        <label class="turnbox" hidden><span class="small">{m.turn}</span><input class="turn" type="range" min="-1.6" max="1.6" step="0.05" value="0" /></label>
+        <label class="turnbox" hidden><span class="small">{m.turn}</span><input class="turn" type="range" min="-0.45" max="0.45" step="0.02" value="0" /></label>
         <button type="button" class="tool back">{m.three}</button>
         <button type="button" class="tool hold">{m.hold}</button>
       </div>
@@ -109,7 +109,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
   .mirror .glass { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-inline: calc(-1 * var(--gutter)); background: var(--soft); }
   .mirror .frame { display: flex; justify-content: center; width: 100%; height: 38svh; }
   .mirror .oval { flex: none; height: 100%; aspect-ratio: 1; }
-  .mirror:is([data-mode='three'], [data-mode='own']) .oval { aspect-ratio: 4 / 5; }
+  .mirror[data-mode='own'] .oval { aspect-ratio: 4 / 5; }
   .mirror .oval { overflow: visible; border-radius: 0; background: none; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
   .mirror .oval::before { content: ''; position: absolute; inset: 4% -6% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.55), transparent); }
   .mirror .oval > * { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -117,7 +117,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
   .mirror .poster, .mirror canvas { mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent), linear-gradient(#000 82%, transparent); mask-composite: intersect; }
   .mirror .poster { object-fit: contain; }
   .mirror canvas { opacity: 0; }
-  .mirror.live[data-mode='three'] canvas.bust, .mirror.live:is([data-mode='portrait'], [data-mode='own']) canvas.photo { opacity: 1; }
+  .mirror.live[data-mode='three'] canvas.turned, .mirror.live:is([data-mode='portrait'], [data-mode='own']) canvas.photo { opacity: 1; }
   .mirror.live .poster { opacity: 0; }
   .mirror[data-mode='own'] canvas.photo { border-radius: 50%; mask-image: none; }
   .mirror[data-mode='own'] .oval::before { display: none; }
@@ -129,6 +129,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
     --d: radial-gradient(circle, #fff 2.5px, transparent 3px); }
   .mirror .ring::before { content: ''; position: absolute; inset: -5px; background: var(--d) 0 0 / 10px 10px, var(--d) 100% 0 / 10px 10px, var(--d) 0 100% / 10px 10px, var(--d) 100% 100% / 10px 10px, var(--d) 50% 0 / 10px 10px, var(--d) 50% 100% / 10px 10px; background-repeat: no-repeat; }
   .mirror .ring[data-label]::after { content: attr(data-label); position: absolute; right: 100%; top: 50%; width: 5.5rem; padding-bottom: 0.25rem; translate: 0 -100%; border-bottom: 1px solid rgb(255 255 255 / 0.9); font-size: var(--size-small); font-weight: 600; font-style: normal; line-height: 1.2; }
+  .mirror[data-mode='three'] .ring::after { display: none !important; } /* dönerken saçın üstüne biner */
   .mirror .orbits { position: absolute; left: 54%; top: 46%; width: max(100%, 60rem); translate: -50% -50%; fill: none; stroke: rgb(255 255 255 / 0.38); pointer-events: none; mask-image: linear-gradient(90deg, transparent 34%, #000 46%); }
   .mirror .orbits .node { fill: #fff; stroke: none; }
 
