@@ -23,6 +23,8 @@ const name = (id) => treatments[id][lang].name;
 <script>
   const root = document.querySelector<HTMLElement>('.compare')!;
   const view = root.querySelector<HTMLElement>('.view')!;
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { view.classList.add('hint'); o.disconnect(); } }, { threshold: 0.6 }).observe(view);
+  view.addEventListener('pointerdown', () => view.classList.remove('hint'));
   root.querySelector('input')!.addEventListener('input', (e) => view.style.setProperty('--at', `${(e.target as HTMLInputElement).value}%`));
   root.querySelectorAll<HTMLElement>('[data-pair]').forEach((b) => b.addEventListener('click', () => {
     root.querySelectorAll('[data-pair]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
@@ -34,13 +36,17 @@ const name = (id) => treatments[id][lang].name;
   }));
 </script>
 <style>
+  /* İlk görünüşte çizgi bir kez kayar: sürüklenebildiği anlaşılsın. */
+  @property --at { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+  .hint { animation: sweep 2.4s var(--ease); }
+  @keyframes sweep { 0%, 100% { --at: 50%; } 35% { --at: 78%; } 70% { --at: 24%; } }
   .compare { align-items: center; }
   .say { display: grid; gap: var(--s2); justify-items: start; }
   .tabs { display: grid; justify-items: start; margin-block: var(--s1); }
   .tabs button { min-height: 48px; padding: 0; border: 0; background: none; font: 1.375rem/1.2 var(--font-head); color: var(--stone); text-align: left; }
   .tabs button:hover { color: var(--ink); }
   .tabs [aria-pressed='true'] { color: var(--gentian); text-decoration: underline dashed 1.5px; text-underline-offset: 0.35em; }
-  .view { --at: 50%; position: relative; overflow: hidden; border-radius: var(--r-image); background: var(--moss); }
+  .view { --at: 50%; position: relative; overflow: hidden; border-radius: var(--r-image); background: radial-gradient(70% 80% at 30% 30%, var(--fern), var(--moss) 75%); }
   .view img { width: 100%; }
   .before { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
   .tag { position: absolute; top: var(--s2); padding: 0.25rem 0.75rem; border-radius: var(--r-pill); background: var(--pine); color: var(--bone); font-size: var(--size-small); font-weight: 600; }

@@ -26,9 +26,9 @@ export const t = {
     booking: { nav: 'Randevu', title: 'Online randevu | Akıllı Klinik', desc: 'İşlemleri, günü ve saati seçin, muayene randevunuzu oluşturun.', h1: 'Muayene randevusu', lead: 'Üç kısa adım. Kararı muayeneden sonra verirsiniz.' },
     contact: { nav: 'İletişim', title: 'İletişim | Akıllı Klinik', desc: 'Sorunuzu yazın veya kliniğe uğrayın: adres, çalışma saatleri ve iletişim formu.', h1: 'Bize yazın', lead: 'İşlemler, iyileşme süresi ya da aklınıza takılan başka bir şey.' },
     mirror: {
-      h1: 'Karar vermeden önce aynaya bakın', lead: 'Fotoğrafınızı yükleyin ya da büstle başlayın. Seçtiğiniz görünüm aynada hemen belirir.',
+      h1: 'Karar vermeden önce aynaya bakın', lead: 'Fotoğrafınızı yükleyin ya da 3D modelle başlayın. Seçtiğiniz görünüm aynada hemen belirir.',
       upload: 'Fotoğrafımı yükle', another: 'Başka fotoğraf', privacy: 'Fotoğraf cihazınızda işlenir, hiçbir yere gönderilmez.',
-      alt: 'Aynadaki mermer büst', altPhoto: 'Aynadaki fotoğrafınız', hold: 'Basılı tutun: ilk hali', bust: 'Büste dön', turn: 'Büstü çevir',
+      alt: 'Aynada gözleri kapalı, gerçekçi 3D yüz modeli', altPhoto: 'Aynadaki fotoğrafınız', hold: 'Basılı tutun: ilk hali', bust: 'Modele dön', turn: 'Modeli çevir',
       loading: 'Yüzünüz aynaya yerleşiyor…', noface: 'Yüz bulunamadı. Önden çekilmiş, aydınlık bir fotoğraf deneyin.', error: 'Fotoğraf açılamadı. JPG veya PNG bir fotoğraf deneyin.',
       pick: 'Nereye bakalım?', now: 'Şu anki', price: 'Örnek fiyat', more: 'İşlemi incele', noview: 'Bu işlem gülerken belli olur, aynada gösterilmez. Plana ekleyip muayenede konuşabilirsiniz.',
       one: 'işlem', many: 'işlem', go: 'Randevu al', reset: 'Temizle', warn: 'Görüntüler temsilîdir, sonuç vaadi değildir. Uygunluğa hekim karar verir.',
@@ -54,9 +54,9 @@ export const t = {
     booking: { nav: 'Booking', title: 'Online booking | Smart Clinic', desc: 'Choose treatments, a day and a time to book your examination.', h1: 'Book an examination', lead: 'Three short steps. You decide after the examination.' },
     contact: { nav: 'Contact', title: 'Contact | Smart Clinic', desc: 'Send a question or drop by: address, opening hours and contact form.', h1: 'Write to us', lead: 'About treatments, recovery or anything else on your mind.' },
     mirror: {
-      h1: 'Look in the mirror before you decide', lead: 'Upload your photo or start with the bust. The look you choose appears in the mirror right away.',
+      h1: 'Look in the mirror before you decide', lead: 'Upload your photo or start with the 3D model. The look you choose appears in the mirror right away.',
       upload: 'Upload my photo', another: 'Another photo', privacy: 'Your photo is processed on your device and never sent anywhere.',
-      alt: 'Marble bust in the mirror', altPhoto: 'Your photo in the mirror', hold: 'Hold: how it was', bust: 'Back to the bust', turn: 'Turn the bust',
+      alt: 'Realistic 3D face model with closed eyes in the mirror', altPhoto: 'Your photo in the mirror', hold: 'Hold: how it was', bust: 'Back to the model', turn: 'Turn the model',
       loading: 'Placing your face in the mirror…', noface: 'No face found. Try a bright photo taken from the front.', error: 'The photo could not be opened. Try a JPG or PNG.',
       pick: 'Where shall we look?', now: 'Current', price: 'Sample price', more: 'About this treatment', noview: 'This one shows when you smile, so the mirror leaves it out. Add it to your plan and discuss it at the examination.',
       one: 'treatment', many: 'treatments', go: 'Book', reset: 'Clear', warn: 'Images are illustrative and promise no result. A doctor decides what suits you.',

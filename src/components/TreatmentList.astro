@@ -1,5 +1,5 @@
 ---
-// Tedavileri şikâyet cümlesiyle listeler. pictures: yakın plan görselli sürüm.
+// Tedavileri şikâyet cümlesiyle listeler. pictures: büyük görselli, açıklamalı sürüm.
 import { t, routes, ids } from '../content.js';
 import { treatments } from '../treatments.js';
 const { lang, group, pictures } = Astro.props;
@@ -10,7 +10,7 @@ const list = ids.filter((id) => treatments[id].group === group);
     const c = treatments[id][lang];
     return (
       <li><a href={routes[id][lang]}>
-        {pictures && <img src={`/img/${id}.webp`} width="480" height="480" loading="lazy" alt="" />}
+        <img src={`/img/${id}.webp`} width="480" height="480" loading="lazy" alt="" />
         <span class="say"><q>{c.complaint}</q><span class="name">{c.name}</span>{pictures && <span class="quiet">{c.short}</span>}</span>
       </a></li>
     );
@@ -23,5 +23,6 @@ const list = ids.filter((id) => treatments[id].group === group);
   q { font: var(--size-h3)/1.25 var(--font-head); quotes: none; }
   .name { color: var(--gentian); font-weight: 600; }
   a:hover .name { text-decoration: underline dashed 1.5px; text-underline-offset: 0.3em; }
-  .pictures img { flex: none; width: clamp(96px, 26vw, 176px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 50%; background: var(--moss); }
+  img { flex: none; width: 72px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 50%; background: radial-gradient(80% 70% at 35% 25%, var(--fern), var(--moss) 70%); }
+  .pictures img { width: clamp(96px, 26vw, 176px); }
 </style>

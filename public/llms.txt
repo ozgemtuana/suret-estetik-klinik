@@ -1,7 +1,7 @@
 # Akıllı Klinik / Smart Clinic
 > Kurgusal bir estetik kliniği için ders projesi. A course project for a fictional aesthetic clinic.
 
-- [Ayna: görünümü büstte veya fotoğrafta deneme](https://akilli-klinik.example/)
+- [Ayna: görünümü 3D modelde veya fotoğrafta deneme](https://akilli-klinik.example/)
 - [İşlemler](https://akilli-klinik.example/tedaviler/)
 - [Randevu](https://akilli-klinik.example/randevu/)
 - [İletişim](https://akilli-klinik.example/iletisim/)
