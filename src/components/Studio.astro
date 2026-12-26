@@ -1,0 +1,45 @@
+---
+import { t, routes } from '../content.js';
+const { lang } = Astro.props;
+const s = t[lang].studio;
+const areas = t[lang].areas;
+const m = t[lang].map;
+const tools = ['filler', 'nose', 'masseter', 'lift', 'eyelid', 'eyebag', 'botox'];
+---
+<section class="wrap section studio" aria-labelledby="studio" data-lang={lang} data-booking={routes.booking[lang]} data-areas={JSON.stringify(areas)} data-text={JSON.stringify(s)}>
+  <h2 id="studio">{s.title}</h2>
+  <p>{s.lead}</p>
+  <label class="btn upload">{s.upload}<input type="file" accept="image/*" /></label>
+  <p><small>{s.privacy}</small></p>
+  <p class="status" role="status"></p>
+  <div class="work" hidden>
+    <figure>
+      <canvas role="img" aria-label={s.title}></canvas>
+      <figcaption><small>{s.note}</small></figcaption>
+    </figure>
+    <div>
+      {tools.map((id) => (
+        <p><label for={`s-${id}`}>{areas[id][1]}</label><input id={`s-${id}`} type="range" min="0" max="100" value="0" data-id={id} /></p>
+      ))}
+      <p class="actions"><button type="button" class="btn hold">{s.compare}</button> <button type="button" class="btn reset">{s.reset}</button></p>
+      <p aria-live="polite">{m.total}: <strong class="total">-</strong></p>
+      <a class="btn go" href={routes.booking[lang]}>{m.go}</a>
+    </div>
+  </div>
+</section>
+<script>
+  import('../scripts/studio.js').then((m) => m.init(document.querySelector('.studio')));
+</script>
+<style>
+  .upload { position: relative; }
+  .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload:focus-within { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  .work { display: grid; gap: var(--space-3); }
+  .work[hidden] { display: none; }
+  @media (min-width: 1024px) { .work { grid-template-columns: 7fr 5fr; align-items: start; } }
+  figure { margin: 0; }
+  canvas { display: block; max-width: 100%; max-height: 75vh; margin-inline: auto; }
+  label { font-weight: 600; }
+  input[type='range'] { display: block; width: 100%; min-height: 44px; accent-color: var(--color-primary); }
+  .hold { touch-action: none; user-select: none; -webkit-user-select: none; }
+</style>

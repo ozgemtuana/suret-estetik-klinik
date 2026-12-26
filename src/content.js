@@ -12,6 +12,7 @@ export const points = { botox: [0, 0.5], eyelid: [-0.32, 0.17], eyebag: [0.32, 0
 
 export const t = {
   tr: {
+    studio: { title: 'Kendi yüzünüzde deneyin', lead: 'Önden çekilmiş bir fotoğraf yükleyin, sürgüleri oynatın, farkı görün.', upload: 'Fotoğraf yükle', privacy: 'Fotoğraf cihazınızdan çıkmaz, hiçbir yere gönderilmez.', loading: 'Yüz noktaları bulunuyor…', noface: 'Yüz bulunamadı. Önden, aydınlık bir fotoğraf deneyin.', error: 'Fotoğraf işlenemedi. Başka bir tarayıcı veya fotoğraf deneyin.', compare: 'Basılı tut: öncesi', reset: 'Sıfırla', note: 'Basit bir görsel benzetimdir, gerçek sonucu göstermez ve garanti etmez.' },
     brand: 'Akıllı Klinik', skip: 'İçeriğe geç', menu: 'Menü', other: 'English',
     address: 'Örnek Mah. Sağlık Cad. No: 1, İstanbul', note: 'Ders projesi: klinik, fiyatlar ve randevu saatleri kurgusaldır.',
     home: { nav: 'Ana Sayfa', title: 'Akıllı Klinik | Estetik ve Fonksiyon', desc: 'Yüz estetiği, masseter botoksu ve diş eti estetiği: bölgeyi seçin, işlemi inceleyin, randevu isteyin.', h1: 'Aynada siz, biraz daha rahat', lead: 'Görünümünüz için de günlük hayatı zorlaştıran şikâyetler için de açık bir plan.', cta: 'Randevu al' },
@@ -34,6 +35,7 @@ export const t = {
     form: { name: 'Ad Soyad', email: 'E-posta', message: 'Mesajınız', treatment: 'İşlem', date: 'Tarih', choose: 'Seçin', send: 'Gönder', ok: 'Talebiniz alındı. Teşekkürler!', eName: 'Lütfen adınızı yazın.', eEmail: 'Geçerli bir e-posta yazın.', eMessage: 'Mesaj en az 10 karakter olmalı.', eTreatment: 'Bir işlem seçin.', eDate: 'Bugünden sonraki bir tarih seçin.' },
   },
   en: {
+    studio: { title: 'Try it on your own face', lead: 'Upload a front-facing photo, move the sliders and see the difference.', upload: 'Upload photo', privacy: 'Your photo never leaves your device.', loading: 'Finding face points…', noface: 'No face found. Try a well-lit, front-facing photo.', error: 'The photo could not be processed. Try another browser or photo.', compare: 'Hold: before', reset: 'Reset', note: 'A simple visual mock-up. It neither shows nor promises a real result.' },
     brand: 'Smart Clinic', skip: 'Skip to content', menu: 'Menu', other: 'Türkçe',
     address: '1 Health Street, Sample District, Istanbul', note: 'Course project: the clinic, prices and appointment times are fictional.',
     home: { nav: 'Home', title: 'Smart Clinic | Aesthetics and Function', desc: 'Facial aesthetics, masseter botox and gum contouring: pick an area, read about it, request a visit.', h1: 'Still you, just more at ease', lead: 'A clear plan for how you look and for the complaints that make daily life harder.', cta: 'Book a visit' },
