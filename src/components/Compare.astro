@@ -13,14 +13,15 @@ const name = (id) => treatments[id][lang].name;
     <p class="small quiet">{c.note}</p>
   </div>
   <div class="view" style="--span:7">
-    <img class="after" src={`/img/${only[0]}-after.webp`} width="1000" height="800" loading="lazy" alt={`${name(only[0])}, ${c.after}`} />
-    <img class="before" src={`/img/${only[0]}-before.webp`} width="1000" height="800" loading="lazy" alt={`${name(only[0])}, ${c.before}`} />
+    <img class="after" src={`/img/woman/${only[0]}-after.webp`} width="1000" height="800" loading="lazy" alt={`${name(only[0])}, ${c.after}`} />
+    <img class="before" src={`/img/woman/${only[0]}-before.webp`} width="1000" height="800" loading="lazy" alt={`${name(only[0])}, ${c.before}`} />
     <span class="tag l">{c.before}</span><span class="tag r">{c.after}</span>
     <input type="range" min="0" max="100" value="50" aria-label={c.label} />
     <i class="line" aria-hidden="true"></i>
   </div>
 </section>
 <script>
+  import { kind } from '../scripts/kind.js';
   const root = document.querySelector<HTMLElement>('.compare')!;
   const view = root.querySelector<HTMLElement>('.view')!;
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { view.classList.add('hint'); o.disconnect(); } }, { threshold: 0.6 }).observe(view);
@@ -30,7 +31,7 @@ const name = (id) => treatments[id][lang].name;
     root.querySelectorAll('[data-pair]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
     for (const side of ['before', 'after']) {
       const img = view.querySelector<HTMLImageElement>(`.${side}`)!;
-      img.src = `/img/${b.dataset.pair}-${side}.webp`;
+      img.src = `/img/${kind()}/${b.dataset.pair}-${side}.webp`;
       img.alt = `${b.textContent}, ${img.alt.split(', ').pop()}`;
     }
   }));
@@ -45,14 +46,14 @@ const name = (id) => treatments[id][lang].name;
   .tabs { display: grid; justify-items: start; margin-block: var(--s1); }
   .tabs button { min-height: 48px; padding: 0; border: 0; background: none; font: 1.375rem/1.2 var(--font-head); color: var(--stone); text-align: left; }
   .tabs button:hover { color: var(--ink); }
-  .tabs [aria-pressed='true'] { color: var(--gentian); text-decoration: underline dashed 1.5px; text-underline-offset: 0.35em; }
-  .view { --at: 50%; position: relative; overflow: hidden; border-radius: var(--r-image); background: radial-gradient(70% 80% at 30% 30%, var(--fern), var(--moss) 75%); }
+  .tabs [aria-pressed='true'] { color: var(--accent); text-decoration: underline dashed 1.5px; text-underline-offset: 0.35em; }
+  .view { --at: 50%; position: relative; overflow: hidden; border-radius: var(--r-image); background: radial-gradient(80% 80% at 40% 30%, var(--soft), var(--soft-2)); }
   .view img { width: 100%; }
   .before { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
-  .tag { position: absolute; top: var(--s2); padding: 0.25rem 0.75rem; border-radius: var(--r-pill); background: var(--pine); color: var(--bone); font-size: var(--size-small); font-weight: 600; }
+  .tag { position: absolute; top: var(--s2); padding: 0.25rem 0.75rem; border-radius: var(--r-pill); background: var(--deep); color: var(--page); font-size: var(--size-small); font-weight: 600; }
   .l { left: var(--s2); } .r { right: var(--s2); }
   .view input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-  .line { position: absolute; inset-block: 0; left: var(--at); width: 2px; translate: -50%; background: var(--bone); pointer-events: none; }
-  .line::after { content: ''; position: absolute; top: 50%; left: 50%; width: 34px; height: 44px; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--bone); background: var(--gentian); }
-  .view input:focus-visible ~ .line::after { outline: 3px solid var(--lilac); outline-offset: 3px; }
+  .line { position: absolute; inset-block: 0; left: var(--at); width: 2px; translate: -50%; background: var(--page); pointer-events: none; }
+  .line::after { content: ''; position: absolute; top: 50%; left: 50%; width: 34px; height: 44px; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--page); background: var(--accent); }
+  .view input:focus-visible ~ .line::after { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
 </style>

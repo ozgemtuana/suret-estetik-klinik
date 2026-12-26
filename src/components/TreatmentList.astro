@@ -10,19 +10,19 @@ const list = ids.filter((id) => treatments[id].group === group);
     const c = treatments[id][lang];
     return (
       <li><a href={routes[id][lang]}>
-        <img src={`/img/${id}.webp`} width="480" height="480" loading="lazy" alt="" />
+        <img src={`/img/woman/${id}.webp`} width="480" height="480" loading="lazy" alt="" />
         <span class="say"><q>{c.complaint}</q><span class="name">{c.name}</span>{pictures && <span class="quiet">{c.short}</span>}</span>
       </a></li>
     );
   })}
 </ul>
 <style>
-  li { border-top: 1px solid var(--mist); }
+  li { border-top: 1px solid var(--soft); }
   a { display: flex; gap: var(--s3); align-items: center; padding-block: 1.125rem; text-decoration: none; }
   .say { display: grid; gap: 0.3rem; }
   q { font: var(--size-h3)/1.25 var(--font-head); quotes: none; }
-  .name { color: var(--gentian); font-weight: 600; }
+  .name { color: var(--accent); font-weight: 600; }
   a:hover .name { text-decoration: underline dashed 1.5px; text-underline-offset: 0.3em; }
-  img { flex: none; width: 72px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 50%; background: radial-gradient(80% 70% at 35% 25%, var(--fern), var(--moss) 70%); }
+  img { flex: none; width: 72px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 50%; background: radial-gradient(80% 70% at 40% 30%, var(--soft), var(--soft-2)); }
   .pictures img { width: clamp(96px, 26vw, 176px); }
 </style>

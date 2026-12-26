@@ -188,7 +188,7 @@ export async function createBust(canvas, kind = 'woman') {
   let model, soft = 0, current = '';
   const use = async (next) => {
     model = await (models[next] ??= loadModel(next));
-    soft = next === 'woman' ? 0.5 : 0; // kadın modelinde şikâyet hali daha hafif
+    soft = next === 'woman' ? 0.25 : 0; // kadın modelinde şikâyet hali daha hafif
     uniforms.uNostril.value = soft ? 0 : 1;
     uniforms.uBlush.value = soft ? 1 : 0;
     pivot.clear().add(model.group);

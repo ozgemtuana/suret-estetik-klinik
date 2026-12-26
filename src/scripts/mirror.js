@@ -1,3 +1,5 @@
+import { kind, setKind } from './kind.js';
+
 const VIEWS = { nose: -0.85, eyelid: -0.25, masseter: 0, gum: 0, eyebag: -0.25, botox: -0.2, filler: -0.45, lift: -0.55 };
 const REST = -0.4;
 
@@ -39,7 +41,7 @@ export function init(root) {
 
   // 3D motoru sayfa açılışını bekletmesin diye sonradan yüklenir; o ana kadar durağan görsel görünür.
   const boot = () => (booting ??= import('./bust.js').then(async ({ createBust }) => {
-    bust = await createBust(bustCanvas);
+    bust = await createBust(bustCanvas, kind());
     new ResizeObserver(() => { if (!photo) { bust.resize(); drawMarks(); } }).observe(bustCanvas);
     bust.resize();
     bust.angle = calm ? REST : -1.25;
@@ -97,6 +99,20 @@ export function init(root) {
     ids.forEach((id) => { levels[id] = 0; $(`[data-panel="${id}"] input`).checked = true; });
     update();
     if (active) thumbs(active);
+  });
+
+  // Kadın / erkek
+  const kinds = root.querySelectorAll('[name=kind]');
+  kinds.forEach((k) => {
+    k.checked = k.value === kind();
+    k.addEventListener('change', async () => {
+      setKind(k.value);
+      await boot();
+      await bust?.use(k.value);
+      if (photo) { photo = null; mode(); bust?.resize(); }
+      update();
+      if (active) thumbs(active);
+    });
   });
 
   $('.turn').addEventListener('input', (e) => { cancelAnimationFrame(raf); if (bust) { bust.angle = Number(e.target.value); drawMarks(); } });

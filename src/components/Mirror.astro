@@ -7,11 +7,15 @@ const m = t[lang].mirror;
 const looks = t[lang].looks;
 const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fromEntries(ids.map((id) => [id, treatments[id].price])) };
 ---
-<section class="mirror dark" id="ayna" data-props={JSON.stringify(props)}>
+<section class="mirror panel-soft" id="ayna" data-props={JSON.stringify(props)}>
   <div class="wrap stage">
     <div class="intro">
       <h1>{m.h1}</h1>
       <p class="lead">{m.lead}</p>
+      <fieldset class="kinds">
+        <legend class="small">{m.kind}</legend>
+        {['woman', 'man'].map((k) => <label><input type="radio" name="kind" value={k} checked={k === 'woman'} /><span>{m[k]}</span></label>)}
+      </fieldset>
       <label class="btn upload"><span>{m.upload}</span><input type="file" accept="image/*" /></label>
       <p class="small quiet">{m.privacy}</p>
       <p class="status" role="status"></p>
@@ -20,7 +24,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
     <div class="glass">
       <div class="frame">
         <div class="oval">
-          <img class="poster" src="/img/bust.webp" width="800" height="1000" alt={m.alt} fetchpriority="high" />
+          <img class="poster" src="/img/woman/bust.webp" width="800" height="1000" alt={m.alt} fetchpriority="high" />
           <canvas class="bust" aria-hidden="true"></canvas>
           <canvas class="photo" role="img" aria-label={m.altPhoto} hidden></canvas>
           <div class="marks" aria-hidden="true"></div>
@@ -77,61 +81,72 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
   init(document.querySelector('.mirror'));
 </script>
 <style is:global>
-  .mirror .stage { display: grid; gap: var(--s3); padding-block: var(--s3) var(--s4); }
+  .mirror { position: relative; }
+  .mirror .stage { display: grid; gap: var(--s3); padding-block: var(--s4); }
   .mirror .intro { display: grid; gap: var(--s2); justify-items: start; }
-  .mirror .lead { max-width: 38ch; }
+  .mirror .lead { max-width: 34ch; color: var(--stone); font-size: 1.1875rem; line-height: 1.5; }
   .mirror .upload { position: relative; cursor: pointer; }
   .mirror .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
-  .mirror .upload:focus-within { outline: 3px solid var(--lilac); outline-offset: 3px; }
+  .mirror .upload:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
   .mirror .status:empty { display: none; }
-  .mirror .status { color: var(--lilac); }
+  .mirror .status { color: var(--accent); font-weight: 500; }
 
-  .mirror .glass { position: sticky; top: 0; z-index: 3; display: grid; justify-items: center; gap: var(--s1); margin-inline: calc(-1 * var(--gutter)); padding: var(--s1) var(--gutter) var(--s1); background: var(--pine); }
-  .mirror .frame { width: min(100%, 30svh); padding: 5px; border-radius: 50%; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.7); background: linear-gradient(160deg, #f1f4ef, #6d8a7c 30%, #24463a 55%, #c9d6ce 85%, #5b7a6c); }
-  .mirror .oval { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .mirror .kinds { display: inline-flex; padding: 4px; border-radius: var(--r-pill); background: var(--page); }
+  .mirror .kinds legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mirror .kinds label { position: relative; cursor: pointer; }
+  .mirror .kinds input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .mirror .kinds span { display: grid; place-items: center; min-width: 6.5rem; min-height: 44px; padding-inline: 1.25rem; border-radius: var(--r-pill); font-weight: 500; color: var(--stone); transition: background-color 0.4s, color 0.3s; }
+  .mirror .kinds :checked + span { background: var(--accent); color: var(--page); }
+  .mirror .kinds :focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  .mirror .glass { position: sticky; top: 0; z-index: 3; display: grid; justify-items: center; margin-inline: calc(-1 * var(--gutter)); background: var(--soft); }
+  .mirror .frame { width: min(100%, 34svh); }
+  .mirror .oval { overflow: visible; border-radius: 0; background: none; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .mirror .oval::before { content: ''; position: absolute; inset: 4% -6% 0; border-radius: 50%; background: radial-gradient(closest-side, var(--page), transparent); opacity: 0.85; }
   .mirror .oval > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Omuzlar panonun rengine karışır. */
+  .mirror .poster, .mirror canvas.bust { mask-image: linear-gradient(90deg, transparent, #000 16% 84%, transparent), linear-gradient(#000 80%, transparent); mask-composite: intersect; }
   .mirror canvas.bust { opacity: 0; transition: opacity 0.4s; }
   .mirror.live canvas.bust { opacity: 1; }
   .mirror.live .poster { opacity: 0; transition: opacity 0.4s; }
+  .mirror.has-photo canvas.bust, .mirror.has-photo .poster { opacity: 0; }
+  .mirror canvas.photo { border-radius: 50%; }
   .mirror .marks { pointer-events: none; }
   .mirror .marks i { position: absolute; translate: -50% -50%; border-radius: 50%; }
-  .mirror .dot { width: 9px; height: 9px; background: var(--gentian); box-shadow: 0 0 0 3px rgb(241 244 239 / 0.75); }
-  .mirror .ring { border: 2px dashed var(--gentian); }
-  .mirror .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--s3); }
+  .mirror .dot { width: 8px; height: 8px; background: var(--page); box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px rgb(255 255 255 / 0.35); }
+  .mirror .ring { border: 1.5px dashed var(--accent); }
+  .mirror .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--s2); }
   .mirror .turnbox { display: flex; align-items: center; gap: var(--s1); min-height: 44px; }
-  .mirror .turn { width: 7rem; height: 44px; accent-color: var(--lilac); }
+  .mirror .turn { width: 6rem; height: 44px; accent-color: var(--accent); }
   .mirror .tool { min-height: 44px; padding: 0 var(--s1); border: 0; background: none; font-size: var(--size-small); text-decoration: underline; text-underline-offset: 0.25em; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .mirror .tool:hover { color: var(--lilac); }
+  .mirror .tool:hover { color: var(--accent); }
 
   .mirror .panel { display: grid; gap: var(--s2); align-content: start; }
-  .mirror .panel h2 { font-size: 1.625rem; }
-  .mirror .panel h3 { font: inherit; }
-  .mirror .panel li { border-bottom: 1px solid var(--fern); }
-  .mirror [data-area] { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: 50px; padding: 0; border: 0; background: none; font-weight: 500; text-align: left; transition: color 0.2s; }
-  .mirror [data-area]:hover, .mirror [data-area][aria-expanded='true'] { color: var(--lilac); }
-  .mirror .picked { font-size: var(--size-small); color: var(--lilac); }
+  .mirror .panel h2 { font-size: 1.5rem; }
+  .mirror .panel h3 { font: inherit; letter-spacing: normal; }
+  .mirror .panel li { border-top: 1px solid var(--line); }
+  .mirror [data-area] { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: 48px; padding: 0; border: 0; background: none; font-weight: 500; text-align: left; transition: color 0.2s; }
+  .mirror [data-area]:hover, .mirror [data-area][aria-expanded='true'] { color: var(--accent); }
+  .mirror .picked { font-size: var(--size-small); color: var(--accent); }
   .mirror .body { display: grid; gap: var(--s2); padding-bottom: var(--s2); }
-  .mirror legend { margin-bottom: 0.75rem; }
-  .mirror .looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+  .mirror .body legend { margin-bottom: 0.75rem; }
+  .mirror .looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; }
   .mirror .look { position: relative; display: grid; gap: 0.4rem; align-content: start; font-size: var(--size-small); line-height: 1.25; cursor: pointer; }
   .mirror .look input { position: absolute; opacity: 0; inset: 0; }
-  .mirror .pic { display: block; aspect-ratio: 1; border-radius: var(--r-image); overflow: hidden; background: var(--moss); }
+  .mirror .pic { display: block; aspect-ratio: 1; border-radius: var(--r-image); overflow: hidden; background: var(--soft-2); }
   .mirror .pic canvas { width: 100%; height: 100%; }
-  .mirror .look.plain { grid-column: span 1; place-items: center; min-height: 48px; align-content: center; border: 1px solid var(--fern); border-radius: var(--r-pill); }
-  .mirror .look:hover .pic { box-shadow: 0 0 0 2px var(--fern); }
-  .mirror .look :checked ~ .pic { box-shadow: 0 0 0 3px var(--lilac); }
-  .mirror .look :checked ~ .name { color: var(--lilac); }
-  .mirror .look.plain:has(:checked) { border-color: var(--lilac); }
-  .mirror .look:has(:focus-visible) { outline: 3px solid var(--bone); outline-offset: 4px; border-radius: var(--r-image); }
+  .mirror .look.plain { grid-column: span 1; place-items: center; min-height: 48px; align-content: center; border: 1px solid var(--stone); border-radius: var(--r-pill); }
+  .mirror .look:hover .pic { box-shadow: 0 0 0 2px var(--line); }
+  .mirror .look :checked ~ .pic { box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--accent); }
+  .mirror .look :checked ~ .name { color: var(--accent); font-weight: 600; }
+  .mirror .look.plain:has(:checked) { border-color: var(--accent); }
+  .mirror .look:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 5px; border-radius: var(--r-image); }
 
-  .mirror .bar { position: sticky; bottom: var(--s2); z-index: 4; padding: 0 var(--gutter) var(--s2); color: var(--ink); --focus: var(--gentian); }
-  .mirror .bar .wrap { display: flex; align-items: center; gap: var(--s1); max-width: 40rem; padding: 0.5rem 0.5rem 0.5rem 1.75rem; border-radius: var(--r-pill); background: var(--bone); box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.55); }
+  .mirror .bar { position: sticky; bottom: var(--s2); z-index: 4; padding: 0 var(--s2) var(--s2); }
+  .mirror .bar .wrap { display: flex; align-items: center; gap: var(--s1); max-width: 36rem; padding: 0.5rem 0.5rem 0.5rem 1.75rem; border-radius: var(--r-pill); background: var(--page); box-shadow: 0 16px 40px -16px rgb(40 20 20 / 0.35); }
   .mirror .bar p { flex: 1 1 auto; max-width: none; line-height: 1.3; }
-  .mirror .bar strong { display: block; }
+  .mirror .bar strong { display: block; font-weight: 600; }
   .mirror .bar .btn, .mirror .bar .sum { white-space: nowrap; }
-  .mirror .bar .btn { background: var(--gentian); color: var(--bone); }
-  .mirror .bar .btn:hover { background: var(--pine); }
-  .mirror .bar .tool:hover { color: var(--gentian); }
 
   @media (max-width: 767px) {
     .mirror .bar .wrap { padding-left: 1.25rem; }
@@ -139,18 +154,20 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
     .mirror .bar p, .mirror .bar .btn { font-size: var(--size-small); }
   }
   @media (min-width: 768px) {
-    .mirror { background: radial-gradient(52rem 26rem at 54% 27rem, #24493b, transparent 95%) var(--pine); }
     .mirror .stage { grid-template-columns: 1fr 1fr; column-gap: var(--s4); align-items: start; }
     .mirror .intro { grid-column: 1 / -1; }
-    .mirror .glass { top: var(--s2); margin: 0; padding: 0; background: none; }
+    .mirror .glass { top: var(--s2); margin: 0; background: none; }
     .mirror .frame { width: min(100%, 62svh); }
   }
   @media (min-width: 1100px) {
-    .mirror .stage { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s3); min-height: calc(100svh - 76px); padding-block: var(--s2) var(--s3); align-items: center; }
-    .mirror .intro { grid-column: span 4; gap: var(--s3); }
-    .mirror .glass { grid-column: span 5; }
-    .mirror .panel { grid-column: span 3; align-self: start; padding-top: var(--s3); }
-    .mirror .frame { width: min(94%, 51svh); }
-    .mirror h1 { font-size: min(var(--size-h1), 3.375rem); text-wrap: wrap; }
+    .mirror .stage { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s3); min-height: calc(100svh - 92px); padding-block: 0; align-items: center; }
+    .mirror .intro { grid-column: span 4; gap: var(--s3); position: relative; z-index: 4; }
+    .mirror .glass { grid-column: span 5; align-self: end; position: relative; top: auto; }
+    .mirror .frame { width: min(112%, 68svh); }
+    .mirror .tools { position: absolute; bottom: var(--s2); padding-inline: var(--s2); border-radius: var(--r-pill); background: var(--page); }
+    .mirror:has(.bar:not([hidden])) .tools { bottom: 6.5rem; }
+    .mirror .bar { position: absolute; inset-inline: 0; bottom: 0; }
+    .mirror .panel { grid-column: span 3; padding-block: var(--s3); }
+    .mirror h1 { font-size: min(var(--size-h1), 3.75rem); text-wrap: wrap; }
   }
 </style>

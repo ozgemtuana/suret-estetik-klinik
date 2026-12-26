@@ -13,7 +13,7 @@ const c = t[lang];
     {Object.entries(c.groups).map(([g, title]) => <div style="--span:6"><h3>{title}</h3><TreatmentList lang={lang} group={g} /></div>)}
   </div>
 </section>
-<div class="tint"><Compare lang={lang} /></div>
+<div class="panel-soft"><Compare lang={lang} /></div>
 <section class="wrap section cols" aria-labelledby="visit">
   <h2 id="visit" style="--span:4">{c.visit.h2}</h2>
   <ol style="--span:8">{c.visit.steps.map(([title, text], i) => <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
@@ -21,9 +21,8 @@ const c = t[lang];
 <style>
   .intro { display: grid; gap: var(--s2); margin-bottom: var(--s4); }
   .cols h3 { margin-bottom: var(--s2); color: var(--stone); }
-  .tint { background: var(--mist); }
   ol { display: grid; gap: var(--s4); }
   ol li { display: grid; grid-template-columns: 3.5rem 1fr; }
   ol h3.h3, ol li h3 { color: var(--ink); margin-bottom: 0.4rem; }
-  .n { font: 2.75rem/0.9 var(--font-head); color: var(--gentian); }
+  .n { font: 2.75rem/0.9 var(--font-head); color: var(--accent); }
 </style>

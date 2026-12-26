@@ -8,14 +8,14 @@ const d = t[lang].detail;
 const c = treatments[page][lang];
 const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recovery, c.recovery], [d.price, money(lang, treatments[page].price)]];
 ---
-<section class="dark">
+<section class="panel-soft">
   <div class="wrap cols top">
     <div class="say" style="--span:7">
       <h1>{c.name}</h1>
       <p class="lead">{c.short}</p>
       <p class="acts"><Button href={`${routes.booking[lang]}?islem=${page}`}>{d.book}</Button>{page !== 'gum' && <Button ghost href={`${routes.home[lang]}?bolge=${page}`}>{d.mirror}</Button>}</p>
     </div>
-    <div class="oval" style="--span:4"><img src={`/img/${page}.webp`} width="480" height="480" alt={`${c.area}, 3D`} /></div>
+    <div class="oval" style="--span:4"><img src={`/img/woman/${page}.webp`} width="480" height="480" alt={`${c.area}, 3D`} /></div>
   </div>
 </section>
 <div class="wrap">
@@ -27,7 +27,7 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
   <section style="--span:5"><h2>{d.forWhom}</h2><ul>{c.forWhom.map((s) => <li>{s}</li>)}</ul>
     <div class="caution"><h2>{d.caution}</h2><p>{c.caution}</p></div></section>
 </div>
-{page !== 'gum' && <div class="tint"><Compare lang={lang} only={[page]} /></div>}
+{page !== 'gum' && <div class="panel-soft"><Compare lang={lang} only={[page]} /></div>}
 <nav class="wrap section others" aria-labelledby="others">
   <h2 id="others">{d.others}</h2>
   <ul>{ids.filter((id) => id !== page).map((id) => <li><a href={routes[id][lang]}>{treatments[id][lang].name}</a></li>)}</ul>
@@ -39,7 +39,7 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
   .acts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .oval { width: min(70%, 22rem); }
   @media (min-width: 1024px) { .oval { grid-column: 9 / span 4 !important; width: 100%; } }
-  dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: 0; padding-block: var(--s4); border-bottom: 1px solid var(--mist); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: 0; padding-block: var(--s4); border-bottom: 1px solid var(--soft); }
   dt { color: var(--stone); font-size: var(--size-small); }
   dd { margin: 0; font: var(--size-h3)/1.25 var(--font-head); }
   @media (min-width: 768px) { dl { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
@@ -47,13 +47,12 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
   .text p + h2 { margin-top: var(--s4); }
   .text ol { display: grid; gap: 0.9rem; }
   .text ol li { display: grid; grid-template-columns: 2.25rem 1fr; align-items: baseline; }
-  .text ol span { font: 1.5rem/1 var(--font-head); color: var(--gentian); }
+  .text ol span { font: 1.5rem/1 var(--font-head); color: var(--accent); }
   .text ul { display: grid; gap: 0.6rem; padding-left: 1.1rem; list-style: disc; }
-  .text ul ::marker { color: var(--gentian); }
-  .caution { margin-top: var(--s4); padding: var(--s3); border: 2px dashed var(--gentian); border-radius: var(--r-image); }
+  .text ul ::marker { color: var(--accent); }
+  .caution { margin-top: var(--s4); padding: var(--s3); border: 2px dashed var(--accent); border-radius: var(--r-image); }
   .caution h2 { font-size: var(--size-h3); margin-bottom: var(--s1); }
-  .tint { background: var(--mist); }
   .others ul { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin-top: var(--s2); }
   .others a { display: inline-flex; align-items: center; min-height: 48px; font: var(--size-h3)/1.2 var(--font-head); }
-  .others a:hover { color: var(--gentian); }
+  .others a:hover { color: var(--accent); }
 </style>

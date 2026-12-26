@@ -113,10 +113,10 @@ const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
   .chip, .day { position: relative; cursor: pointer; border: 1px solid var(--stone); background: #fff; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
   .chip { display: inline-flex; align-items: center; min-height: 48px; padding: 0.4rem 1.15rem; border-radius: var(--r-pill); }
   .chip input, .day input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .chip:hover, .day:hover { border-color: var(--gentian); }
-  .chip:has(:checked), .day:has(:checked) { background: var(--gentian); border-color: var(--gentian); color: #fff; }
-  .chip:has(:focus-visible), .day:has(:focus-visible) { outline: 3px solid var(--gentian); outline-offset: 3px; }
-  .chip:has(:disabled) { border-color: var(--mist); background: none; color: var(--stone); cursor: not-allowed; }
+  .chip:hover, .day:hover { border-color: var(--accent); }
+  .chip:has(:checked), .day:has(:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip:has(:focus-visible), .day:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .chip:has(:disabled) { border-color: var(--soft); background: none; color: var(--stone); cursor: not-allowed; }
   .days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
   .day { display: grid; justify-items: center; gap: 0.1rem; padding: 0.8rem 0.25rem; border-radius: var(--r-image); font-size: var(--size-small); line-height: 1.3; }
   .day strong { font: 400 1.75rem/1.1 var(--font-head); }
@@ -125,12 +125,12 @@ const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
   .steps fieldset > .err:not(:empty) { margin-top: 0.75rem; }
   .who { display: grid; gap: var(--s3); max-width: 34rem; }
   .who h2 { margin: 0; }
-  aside { align-self: start; display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-image); background: var(--mist); }
+  aside { align-self: start; display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-image); background: var(--soft); }
   aside h2 { font-size: 1.625rem; }
   aside .when:empty { display: none; }
   @media (min-width: 1024px) { aside { position: sticky; top: var(--s3); } }
-  .done { display: grid; gap: var(--s2); max-width: 44rem; padding: var(--s4) var(--s3); border-radius: var(--r-image); background: var(--mist); }
+  .done { display: grid; gap: var(--s2); max-width: 44rem; padding: var(--s4) var(--s3); border-radius: var(--r-image); background: var(--soft); }
   .done .recap { font-weight: 600; }
-  .pain { display: grid; gap: var(--s1); margin-top: var(--s5); padding-top: var(--s3); border-top: 2px dashed var(--gentian); }
+  .pain { display: grid; gap: var(--s1); margin-top: var(--s5); padding-top: var(--s3); border-top: 2px dashed var(--accent); }
   .pain h2 { font-size: var(--size-h3); }
 </style>

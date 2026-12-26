@@ -1,6 +1,4 @@
 ---
-import '@fontsource/marcellus/latin-400.css';
-import '@fontsource/marcellus/latin-ext-400.css';
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
@@ -25,7 +23,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t
   <meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
   <meta property="og:image" content={abs('/img/og.jpg')} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#10261d" />
+  <meta name="theme-color" content="#fbf8f6" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   {routes[page] && <>
     <link rel="canonical" href={abs(routes[page][lang])} />
@@ -33,6 +31,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t
     <link rel="alternate" hreflang="tr" href={abs(routes[page].tr)} />
     <link rel="alternate" hreflang="en" href={abs(routes[page].en)} />
   </>}
+  <script is:inline>try { document.documentElement.dataset.kind = localStorage.getItem('kind') === 'man' ? 'man' : 'woman'; } catch { document.documentElement.dataset.kind = 'woman'; }</script>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
 </head>
 <body>
@@ -40,5 +39,6 @@ const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t
   <Header lang={lang} page={page} />
   <main id="main"><slot /></main>
   <Footer lang={lang} page={page} />
+  <script>import '../scripts/kind.js';</script>
 </body>
 </html>
