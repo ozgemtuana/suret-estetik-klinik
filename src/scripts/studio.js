@@ -71,7 +71,7 @@ export function init(root) {
     const ops = [];
     if (v.filler) ops.push({ ...mid(13, 14), r: Math.abs(p(291).x - p(61).x) * 0.72, scale: 0.22 * v.filler });
     if (v.nose) ops.push({ ...mid(1, 4), r: face * 0.2, narrow: 0.28 * v.nose, dy: -face * 0.012 * v.nose });
-    if (v.masseter) for (const i of [172, 397]) ops.push({ ...p(i), r: face * 0.3, dx: (p(1).x - p(i).x) * 0.11 * v.masseter });
+    if (v.masseter) for (const i of [172, 397]) ops.push({ ...p(i), r: face * 0.3, dx: (p(1).x - p(i).x) * 0.07 * v.masseter });
     if (v.lift) for (const i of [205, 425]) ops.push({ ...p(i), r: face * 0.25, dy: -face * 0.035 * v.lift, dx: (p(i).x - p(1).x) * 0.04 * v.lift });
     if (v.eyelid) for (const [a, b] of [[159, 145], [386, 374]]) ops.push({ ...mid(a, b), r: face * 0.11, scale: 0.16 * v.eyelid });
     ctx.putImageData(warp(original, ops), 0, 0);
