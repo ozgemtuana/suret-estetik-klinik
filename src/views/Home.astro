@@ -1,4 +1,5 @@
 ---
+import Hero from '../components/Hero.astro';
 import Mirror from '../components/Mirror.astro';
 import Compare from '../components/Compare.astro';
 import TreatmentList from '../components/TreatmentList.astro';
@@ -6,6 +7,7 @@ import { t } from '../content.js';
 const { lang } = Astro.props;
 const c = t[lang];
 ---
+<Hero lang={lang} />
 <Mirror lang={lang} />
 <section class="wrap section cols familiar" aria-labelledby="familiar">
   <div class="look" style="--span:5"><div class="pic"><img src="/img/woman/nose.webp" width="720" height="900" loading="lazy" alt="" /></div></div>

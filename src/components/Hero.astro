@@ -1,0 +1,107 @@
+---
+import Button from './Button.astro';
+import { t, routes } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].hero;
+---
+<section class="hero" aria-labelledby="hero">
+  <div class="folds" aria-hidden="true"><i></i><i></i><i></i></div>
+  <img class="face" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 768px) 60rem, 22rem" width="1200" height="1200" alt={t[lang].mirror.alt} fetchpriority="high" />
+  <canvas aria-hidden="true"></canvas>
+  <div class="wrap inner">
+    <h1 id="hero"><span><b>{c.h1[0]}</b></span> <span><b><em>{c.h1[1]}</em></b></span></h1>
+    <p class="lead">{c.lead}</p>
+    <Button class="go-visit" href={routes.booking[lang]}>{t[lang].mirror.go}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></Button>
+  </div>
+  <a class="try" href="#ayna"><img src="/img/woman/nose-s.webp" width="320" height="400" alt="" /><span><strong>{c.tryTitle}</strong><span>{c.tryText}</span></span></a>
+  <button type="button" class="still" aria-pressed="false" aria-label={t[lang].mirror.still}><i aria-hidden="true"></i></button>
+</section>
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const still = hero.querySelector<HTMLButtonElement>('.still')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let silk: Awaited<ReturnType<typeof import('../scripts/silk.js')['createSilk']>> | undefined, seen = true;
+  const run = () => (seen && !document.hidden && still.getAttribute('aria-pressed') !== 'true' ? silk?.play() : silk?.stop());
+
+  // Ağır sahne yalnızca geniş ekranda ve sayfa açıldıktan sonra yüklenir; telefonda CSS ipeği kalır.
+  if (!calm && matchMedia('(min-width: 1024px) and (hover: hover)').matches) {
+    const start = async () => {
+      const face = hero.querySelector<HTMLImageElement>('.face')!;
+      try {
+        const [{ createSilk }] = await Promise.all([import('../scripts/silk.js'), face.decode()]);
+        silk = await createSilk(hero.querySelector('canvas')!, face);
+        run();
+        requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('live')));
+      } catch (e) { console.warn(e); } // WebGL yoksa görsel ve CSS ipeği yeterli
+    };
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); silk?.point(e.clientX - r.left, e.clientY - r.top); }, { passive: true });
+    hero.addEventListener('pointerleave', () => silk?.point(null, 0));
+
+    // Düğme, imleç yaklaşınca ona doğru hafifçe kayar.
+    const go = hero.querySelector<HTMLElement>('.go-visit')!;
+    hero.addEventListener('pointermove', (e) => {
+      const x = e.clientX - go.offsetLeft - go.offsetWidth / 2 - hero.getBoundingClientRect().left, y = e.clientY - go.offsetTop - go.offsetHeight / 2 - hero.getBoundingClientRect().top;
+      const pull = Math.max(0, 1 - Math.hypot(x, y) / 190) * 0.22;
+      go.style.translate = pull ? `${(x * pull).toFixed(1)}px ${(y * pull).toFixed(1)}px` : '';
+    }, { passive: true });
+  }
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(hero);
+  document.addEventListener('visibilitychange', run);
+  still.addEventListener('click', () => { still.setAttribute('aria-pressed', String(still.getAttribute('aria-pressed') !== 'true')); run(); });
+</script>
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: start; min-height: calc(100svh - 1rem); margin: 0.5rem; border-radius: var(--r-panel); background: radial-gradient(70% 90% at 72% 40%, #5b4680, transparent 70%), var(--deep); color: var(--page); --focus: #fff; }
+  .hero > canvas, .folds { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero > canvas { opacity: 0; transition: opacity 1.2s; }
+  .hero.live > canvas { opacity: 1; }
+  .face { position: absolute; bottom: 0; left: 50%; height: min(48svh, 108vw); width: auto; max-width: none; aspect-ratio: 1; translate: -50% 0; filter: saturate(0.92) brightness(0.94); mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent), linear-gradient(#000 70%, rgb(0 0 0 / 0.35)); mask-composite: intersect; animation: near 1.8s var(--ease); }
+
+  /* Telefon ve WebGL olmayan tarayıcı için hafif ipek */
+  .folds { overflow: hidden; }
+  .folds i { position: absolute; inset: -30% -60%; background: linear-gradient(115deg, transparent 38%, rgb(185 163 217 / 0.32) 47%, rgb(241 236 248 / 0.2) 50%, transparent 60%); border-radius: 45%; animation: drift 19s ease-in-out infinite alternate; }
+  .folds i:nth-child(2) { rotate: 24deg; animation-duration: 27s; animation-direction: alternate-reverse; opacity: 0.75; }
+  .folds i:nth-child(3) { rotate: -18deg; animation-duration: 34s; opacity: 0.6; }
+  .live .folds i, .hero:has(.still[aria-pressed='true']) .folds i { animation-play-state: paused; }
+
+  .inner { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--s3); padding-block: 6.5rem var(--s4); }
+  h1 { font-size: clamp(3.1rem, 1.8rem + 5.1vw, 6.5rem); line-height: 0.98; letter-spacing: -0.025em; text-wrap: nowrap; }
+  h1 span { display: block; overflow: hidden; padding: 0.06em 0.08em 0.14em 0; margin-bottom: -0.12em; }
+  h1 b { display: block; font-weight: 400; animation: line 1.15s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  h1 span + span b { animation-delay: 0.13s; }
+  .lead { max-width: 25rem; font-size: 1.125rem; color: #e6dcf3; animation: rise 0.9s 0.35s var(--ease) backwards; }
+  .hero :global(.go-visit) { gap: 1.25rem; min-height: 60px; padding: 0.4rem 0.4rem 0.4rem 1.75rem; background: var(--page); color: var(--ink); font-weight: 500; overflow: hidden; position: relative; transition: translate 0.5s var(--ease), box-shadow 0.4s; animation: rise 0.9s 0.45s var(--ease) backwards; }
+  .hero :global(.go-visit svg) { box-sizing: content-box; padding: 14px; border-radius: 50%; background: var(--deep); color: var(--page); transition: transform 0.5s var(--ease), background-color 0.3s; }
+  .hero :global(.go-visit::before) { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(185 163 217 / 0.75) 50%, transparent 70%); transform: translateX(-100%); }
+  .hero :global(.go-visit:hover) { transform: none; box-shadow: 0 18px 50px -12px rgb(185 163 217 / 0.7); }
+  .hero :global(.go-visit:hover::before) { transform: translateX(100%); transition: transform 0.9s var(--ease); }
+  .hero :global(.go-visit:hover svg) { transform: scale(1.06) rotate(-45deg); }
+
+  .try { position: absolute; z-index: 1; left: var(--s2); right: var(--s2); bottom: var(--s2); display: flex; align-items: center; gap: var(--s2); padding: 0.6rem; border: 1px solid rgb(255 255 255 / 0.28); border-radius: 22px; background: rgb(42 31 61 / 0.55); backdrop-filter: blur(18px) saturate(1.3); text-decoration: none; transition: background-color 0.3s, transform 0.5s var(--ease); }
+  .try:hover { background: rgb(42 31 61 / 0.75); transform: translateY(-4px); }
+  .try img { width: 64px; height: 64px; object-fit: cover; border-radius: 14px; }
+  .try > span { display: grid; gap: 0.1rem; line-height: 1.35; }
+  .try strong { font: 400 1.375rem/1.15 var(--font-head); }
+  .try span span { font-size: var(--size-small); color: #e6dcf3; }
+
+  .still { position: absolute; z-index: 2; right: var(--s2); top: 5.25rem; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 50%; background: rgb(42 31 61 / 0.5); color: inherit; }
+  .still i { width: 10px; height: 12px; border: solid currentColor; border-width: 0 3px; }
+  .still[aria-pressed='true'] i { width: 0; height: 0; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
+
+  @media (min-width: 768px) {
+    .inner { padding-top: 8rem; }
+    .try { left: auto; right: var(--s3); bottom: var(--s3); width: 21rem; }
+    .still { top: auto; right: auto; left: var(--s3); bottom: var(--s3); }
+    .face { height: 62svh; left: 58%; }
+  }
+  @media (min-width: 1024px) {
+    .hero { min-height: max(38rem, calc(100svh - 1rem)); align-content: center; }
+    .inner { padding-block: 6rem 4rem; }
+    .face { left: 72%; height: 95%; }
+    .live .face { opacity: 0; animation: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .still { display: none; } }
+  @keyframes line { from { transform: translateY(115%) rotate(2deg); } }
+  @keyframes near { from { transform: scale(1.06); } }
+  @keyframes drift { from { transform: translate(-9%, -5%) skewX(-7deg); } to { transform: translate(9%, 6%) skewX(8deg); } }
+</style>

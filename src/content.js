@@ -25,8 +25,9 @@ export const t = {
     treatments: { nav: 'İşlemler', title: 'İşlemler | Akıllı Klinik', desc: 'Burun, göz kapağı, masseter botoksu, diş eti, göz altı, alın botoksu, dudak dolgusu ve yüz germe.', h1: 'İşlemler', lead: 'Kimi günü kolaylaştırır, kimi aynadaki yorgunluğu alır. Şikâyetinizden başlayın.' },
     booking: { nav: 'Randevu', title: 'Online randevu | Akıllı Klinik', desc: 'İşlemleri, günü ve saati seçin, muayene randevunuzu oluşturun.', h1: 'Muayene randevusu', lead: 'Üç kısa adım. Kararı muayeneden sonra verirsiniz.' },
     contact: { nav: 'İletişim', title: 'İletişim | Akıllı Klinik', desc: 'Sorunuzu yazın veya kliniğe uğrayın: adres, çalışma saatleri ve iletişim formu.', h1: 'Bize yazın', lead: 'İşlemler, iyileşme süresi ya da aklınıza takılan başka bir şey.' },
+    hero: { h1: ['Karar vermeden', 'önce aynaya bakın'], lead: 'Burun, göz çevresi, dudak ve yüz hattı için muayene. Önce görünümü deneyin, sonra gününüzü seçin.', tryTitle: 'Aynada deneyin', tryText: 'Portreyle ya da kendi fotoğrafınızla' },
     mirror: {
-      h1: 'Karar vermeden önce aynaya bakın', lead: 'Fotoğrafınızı yükleyin ya da hazır yüzle başlayın. Seçtiğiniz görünüm aynada hemen belirir.',
+      h1: 'Yeni görünümünüzü deneyin', lead: 'Fotoğrafınızı yükleyin ya da hazır yüzle başlayın. Seçtiğiniz görünüm aynada hemen belirir.',
       kind: 'Model', woman: 'Kadın', man: 'Erkek',
       upload: 'Fotoğrafımı yükle', another: 'Başka fotoğraf', privacy: 'Fotoğraf cihazınızda işlenir, hiçbir yere gönderilmez.',
       alt: 'Karşıya bakan yüz portresi', altPhoto: 'Aynadaki fotoğrafınız', hold: 'Basılı tutun: ilk hali', three: '360° çevir', spinning: 'Dönüş hazırlanıyor…', back: 'Portreye dön', turn: 'Çevir', still: 'Hareketi durdur',
@@ -54,8 +55,9 @@ export const t = {
     treatments: { nav: 'Treatments', title: 'Treatments | Smart Clinic', desc: 'Rhinoplasty, eyelid surgery, masseter botox, gum contouring, under-eye bags, forehead botox, lip filler and face lift.', h1: 'Treatments', lead: 'Some make the day easier, some take the tiredness out of the mirror. Start from what bothers you.' },
     booking: { nav: 'Booking', title: 'Online booking | Smart Clinic', desc: 'Choose treatments, a day and a time to book your examination.', h1: 'Book an examination', lead: 'Three short steps. You decide after the examination.' },
     contact: { nav: 'Contact', title: 'Contact | Smart Clinic', desc: 'Send a question or drop by: address, opening hours and contact form.', h1: 'Write to us', lead: 'About treatments, recovery or anything else on your mind.' },
+    hero: { h1: ['Look in the mirror', 'before you decide'], lead: 'Examinations for the nose, eye area, lips and facial contour. Try the look first, then pick your day.', tryTitle: 'Try it in the mirror', tryText: 'With our portrait or your own photo' },
     mirror: {
-      h1: 'Look in the mirror before you decide', lead: 'Upload your photo or start with ours. The look you choose appears in the mirror right away.',
+      h1: 'Try your new look', lead: 'Upload your photo or start with ours. The look you choose appears in the mirror right away.',
       kind: 'Model', woman: 'Woman', man: 'Man',
       upload: 'Upload my photo', another: 'Another photo', privacy: 'Your photo is processed on your device and never sent anywhere.',
       alt: 'Portrait of a face looking straight ahead', altPhoto: 'Your photo in the mirror', hold: 'Hold: how it was', three: 'Turn 360°', spinning: 'Preparing the turn…', back: 'Back to the portrait', turn: 'Turn', still: 'Pause motion',

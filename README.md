@@ -5,7 +5,7 @@ Grafik Animasyon 1 finali: Türkçe/İngilizce, mobile-first estetik kliniği we
 
 **Fikir:** Ziyaretçi kadın ya da erkek portresini seçer (arayüz rengi de değişir) ya da kendi fotoğrafını yükler, bir görünüm dener, planıyla randevu alır. Fotoğraf tarayıcıda işlenir.
 
-**Kaynaklar:** Kadın ve erkek portreleri: yapay zekâ üretimi, gerçek kişiler değil (GPT Image 2.6, vidIQ üzerinden). Erkeğin 360 derece dönüşü: aynı portreden yapay zekâ videosu (MiniMax H3, vidIQ üzerinden), 90 kareye bölündü. Parlak büst görselleri: kadın MakeHuman (CC0), erkek "Infinite", Lee Perry-Smith (CC BY 3.0, www.triplegangers.com), malzemesi değiştirildi. MediaPipe (Apache 2.0). Yazı tipleri: Hanken Grotesk (SIL OFL). Diğer public/img görselleri portrelerden bu projenin kendi koduyla üretildi.
+**Kaynaklar:** Kadın ve erkek portreleri: yapay zekâ üretimi, gerçek kişiler değil (GPT Image 2.6, vidIQ üzerinden). Erkeğin 360 derece dönüşü: aynı portreden yapay zekâ videosu (MiniMax H3, vidIQ üzerinden), 90 kareye bölündü. Parlak büst görselleri: kadın MakeHuman (CC0), erkek "Infinite", Lee Perry-Smith (CC BY 3.0, www.triplegangers.com), malzemesi değiştirildi. MediaPipe (Apache 2.0). Yazı tipleri: Instrument Serif ve Inter (SIL OFL). Diğer public/img görselleri portrelerden bu projenin kendi koduyla üretildi.
 **Canlı link:** (yayınlanınca eklenecek)
 
 ## Kurulum

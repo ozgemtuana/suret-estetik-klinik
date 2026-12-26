@@ -1,0 +1,135 @@
+// Hero sahnesi: dalgalanan ipek, portre ve portreyi kıran cam küreler tek bir Three.js yüzeyinde çizilir.
+import { WebGLRenderer, Camera, Scene, Mesh, PlaneGeometry, ShaderMaterial, Texture, Vector2, Vector4, LinearFilter } from 'three';
+
+// x, y: sahneye oran (0-1) · r: yüksekliğe oran · front: portrenin önünde mi · depth: fareyle kayma payı
+const BALLS = [
+  { x: 0.965, y: 0.56, r: 0.17, front: 1, depth: 34 },
+  { x: 0.5, y: 0.17, r: 0.105, front: 1, depth: 52 },
+  { x: 0.545, y: 0.83, r: 0.07, front: 0, depth: 14 },
+  { x: 0.83, y: 0.9, r: 0.045, front: 0, depth: 10 },
+  { x: 0.41, y: 0.27, r: 0.03, front: 1, depth: 64 },
+];
+
+const fragmentShader = /* glsl */ `
+#define N ${BALLS.length}
+uniform vec2 uSize, uFrame, uMouse; uniform float uTime; uniform vec4 uFace, uBalls[N]; uniform sampler2D uMap;
+
+float fold(vec2 p) {
+  float t = uTime * 0.13;
+  vec2 m = p - uMouse; p += m * 0.2 * exp(-5.0 * dot(m, m));               // imleç kumaşı hafifçe iter
+  p = mat2(0.86, 0.5, -0.5, 0.86) * p;
+  p.y += 0.22 * sin(p.x * 1.5 + t) + 0.09 * sin(p.x * 3.7 - t * 1.6);
+  p.x += 0.16 * sin(p.y * 2.3 - t * 0.8);
+  float a = p.y * 6.2 + 1.3 * sin(p.x * 1.9 + t * 1.2), c = p.y * 14.0 + 2.1 * sin(p.x * 2.6 - t) + a;
+  return 0.6 * sin(a) + 0.2 * sin(c) + 0.06 * sin(p.y * 31.0 + 2.6 * sin(p.x * 3.1 + t * 1.4));
+}
+vec3 silk(vec2 p) {
+  float e = 0.004, h = fold(p);
+  vec3 n = normalize(vec3(h - fold(p + vec2(e, 0.0)), h - fold(p + vec2(0.0, e)), e * 5.0));
+  vec3 l = normalize(vec3(-0.45 + uMouse.x * 0.2, 0.8, 0.7));
+  float d = max(dot(n, l), 0.0), s = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 14.0);
+  vec3 c = mix(vec3(0.1, 0.07, 0.15), vec3(0.42, 0.34, 0.54), d);
+  c = mix(c, vec3(0.8, 0.73, 0.89), s * 0.62);
+  return c * mix(0.62, 1.0, smoothstep(-0.8, 0.5, h));                      // kıvrım dipleri gölgede
+}
+vec2 bend(vec2 d, float size) { float r = dot(d, d); return -d * size * r * r * 0.62; }
+vec3 shine(vec3 c, vec2 d) {
+  float z = sqrt(1.0 - dot(d, d)), rim = pow(1.0 - z, 2.6), l = length(d); vec2 to = d / max(l, 1e-4);
+  vec3 film = 0.5 + 0.5 * cos(6.283 * (vec3(0.02, 0.3, 0.56) + z * 1.15 + d.x * 0.2 + uTime * 0.02));
+  c = c * 1.05 + 0.025 + mix(vec3(0.73, 0.64, 0.86), film, 0.42) * rim * 0.62;
+  c += vec3(1.0, 0.97, 1.0) * smoothstep(0.1, 0.0, abs(l - 0.86)) * smoothstep(0.35, 0.95, dot(to, vec2(-0.6, 0.8))) * 0.5;   // stüdyo ışığı
+  c += vec3(0.8, 0.72, 0.95) * smoothstep(0.07, 0.0, abs(l - 0.92)) * smoothstep(0.6, 1.0, dot(to, vec2(0.707, -0.707))) * 0.45;
+  return c;
+}
+vec3 scene(vec2 q) {
+  vec2 uv = q / uSize;
+  vec3 c = silk(q / uSize.y);
+  c *= mix(0.42, 1.0, smoothstep(0.0, 0.62, uv.x));                         // yazının arkası sakin kalır
+  float beam = smoothstep(0.22, 0.0, abs(fract((uv.x * 0.9 + uv.y * 0.55) * 1.0 - 0.18) - 0.62)) * smoothstep(0.1, 1.0, uv.y);
+  c += vec3(0.5, 0.42, 0.62) * beam * 0.22;                                 // pencereden gelen ışık
+  for (int i = 0; i < N; i++) if (uBalls[i].w < 0.5) {                      // portrenin arkasındaki küreler
+    vec2 d = (q - uBalls[i].xy) / uBalls[i].z; float r = dot(d, d);
+    if (r < 1.0) c = mix(c, shine(silk((q + bend(d, uBalls[i].z)) / uSize.y) * 0.9, d), smoothstep(0.0, 2.5 / uBalls[i].z, 1.0 - r));
+  }
+  vec2 f = (q - uFace.xy) / uFace.zw;
+  if (f.x > 0.0 && f.x < 1.0 && f.y > 0.0 && f.y < 1.0) {
+    vec4 t = texture2D(uMap, f);
+    float side = smoothstep(0.0, 0.1, f.x) * smoothstep(1.0, 0.9, f.x);
+    vec3 skin = pow(t.rgb, vec3(1.08)) * vec3(1.0, 0.95, 1.03);
+    float cool = clamp((t.b - max(t.r, t.g * 0.92)) * 2.4, 0.0, 1.0);
+    skin = mix(skin, dot(t.rgb, vec3(0.3, 0.45, 0.45)) * vec3(1.12, 0.94, 1.3), cool);   // mavi kenar ışığını lilaya çevir
+    skin *= mix(0.74, 1.12, clamp(beam + smoothstep(0.95, 0.25, f.x) * 0.55, 0.0, 1.0)) * mix(0.5, 1.0, smoothstep(0.0, 0.34, f.y));
+    c = mix(c, skin, t.a * side);
+  }
+  return c;
+}
+void main() {
+  vec2 q = gl_FragCoord.xy * uSize / uFrame;
+  vec3 c = scene(q);
+  for (int i = 0; i < N; i++) if (uBalls[i].w > 0.5) {
+    vec2 d = (q - uBalls[i].xy) / uBalls[i].z; float r = dot(d, d);
+    if (r < 1.0) {
+      vec2 k = bend(d, uBalls[i].z);
+      vec3 g = vec3(scene(q + k * 0.97).r, scene(q + k).g, scene(q + k * 1.03).b);   // camda hafif renk ayrışması
+      c = mix(c, shine(g, d), smoothstep(0.0, 2.5 / uBalls[i].z, 1.0 - r));
+    }
+  }
+  gl_FragColor = vec4(c + (fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.23))) * 43758.5) - 0.5) / 255.0, 1.0);
+}`;
+
+export async function createSilk(canvas, face) {
+  const renderer = new WebGLRenderer({ canvas, antialias: false });
+  const map = new Texture();
+  map.minFilter = map.magFilter = LinearFilter;
+  map.generateMipmaps = false;
+  const u = { uSize: { value: new Vector2() }, uFrame: { value: new Vector2() }, uMouse: { value: new Vector2(1.3, 0.6) }, uTime: { value: 4 }, uFace: { value: new Vector4() }, uBalls: { value: BALLS.map(() => new Vector4()) }, uMap: { value: map } };
+  const scene = new Scene(), camera = new Camera();
+  scene.add(new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: u, fragmentShader, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', depthTest: false })));
+
+  const push = BALLS.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })), mouse = { x: 1.3, y: 0.6 };
+  let w = 1, h = 1, pointer = null, raf = 0, last = 0;
+
+  const resize = () => {
+    ({ width: w, height: h } = canvas.getBoundingClientRect());
+    // shortcut: en çok 1.5 piksel oranı; daha keskin istenirse zayıf ekran kartlarında kare hızı düşer
+    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio));
+    renderer.setSize(w, h, false);
+    renderer.getDrawingBufferSize(u.uFrame.value);
+    u.uSize.value.set(w, h);
+    const box = canvas.getBoundingClientRect(), f = face.getBoundingClientRect();
+    u.uFace.value.set(f.left - box.left, box.bottom - f.bottom, f.width, f.height);
+  };
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    u.uTime.value += dt;
+    const goal = pointer ?? { x: w / h * 0.75, y: 0.6 };
+    mouse.x += (goal.x - mouse.x) * Math.min(1, dt * 3);
+    mouse.y += (goal.y - mouse.y) * Math.min(1, dt * 3);
+    u.uMouse.value.set(mouse.x, mouse.y);
+    BALLS.forEach((b, i) => {
+      const p = push[i], t = u.uTime.value, size = b.r * h;
+      const x = b.x * w + Math.sin(t * 0.32 + i * 2.1) * h * 0.014 - (mouse.x / (w / h) - 0.5) * b.depth;
+      const y = b.y * h + Math.cos(t * 0.41 + i * 1.7) * h * 0.02 - (mouse.y - 0.5) * b.depth;
+      // İmleç yaklaşınca küre yumuşakça kaçar, sonra yerine döner.
+      const dx = x + p.x - mouse.x * h, dy = y + p.y - mouse.y * h, near = pointer ? Math.max(0, 1 - Math.hypot(dx, dy) / (size * 1.7 + 40)) : 0, len = Math.hypot(dx, dy) || 1;
+      p.vx += (dx / len * near * 520 - p.x * 9 - p.vx * 3.2) * dt;
+      p.vy += (dy / len * near * 520 - p.y * 9 - p.vy * 3.2) * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      u.uBalls.value[i].set(x + p.x, y + p.y, size, b.front);
+    });
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(frame);
+  };
+  // Sayfadaki görsel ekran boyuyla ölçülür; doku için dosyanın kendisi yeniden açılır.
+  const refresh = async () => { const img = new Image(); img.src = face.currentSrc; await img.decode(); map.image = img; map.needsUpdate = true; };
+  face.addEventListener('load', refresh); // kadın / erkek değişince
+  await refresh();
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  return {
+    play() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    stop() { cancelAnimationFrame(raf); raf = 0; },
+    point(x, y) { pointer = x === null ? null : { x: x / h, y: 1 - y / h }; },
+  };
+}

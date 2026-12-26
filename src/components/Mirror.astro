@@ -16,7 +16,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
   </svg>
   <div class="wrap stage">
     <div class="intro">
-      <h1>{m.h1}</h1>
+      <h2 class="title">{m.h1}</h2>
       <p class="lead">{m.lead}</p>
       <fieldset class="kinds">
         <legend class="small">{m.kind}</legend>
@@ -30,7 +30,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
     <div class="glass">
       <div class="frame">
         <div class="oval">
-          <img class="poster" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 1100px) 46rem, (min-width: 768px) 30rem, 20rem" width="1200" height="1200" alt={m.alt} fetchpriority="high" />
+          <img class="poster" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 1100px) 46rem, (min-width: 768px) 30rem, 20rem" width="1200" height="1200" alt={m.alt} loading="lazy" />
           <canvas class="turned" aria-hidden="true"></canvas>
           <canvas class="photo" role="img" aria-label={m.altPhoto} ></canvas>
           <canvas class="was" aria-hidden="true"></canvas>
@@ -236,6 +236,6 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
     .mirror .bar .wrap { translate: 0 calc(-100% - 1rem); }
     .mirror .panel { grid-column: span 3; margin-block: var(--s2); position: relative; z-index: 4; }
     .mirror .still { top: auto; right: auto; bottom: var(--s2); left: var(--s2); }
-    .mirror h1 { font-size: clamp(2.5rem, 3.5vw, 3.75rem); text-wrap: wrap; }
+    .mirror .title { font-size: clamp(2.5rem, 3.5vw, 3.75rem); text-wrap: wrap; }
   }
 </style>

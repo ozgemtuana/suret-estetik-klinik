@@ -1,30 +1,30 @@
 /* Stil rehberi: sitedeki bütün renk, yazı, boşluk ve köşe değerleri burada. */
 :root {
-  /* Renk: kadın teması, lavanta mavisi */
-  --page: #bcc5e4;
-  --soft: #a9b4da;
-  --soft-2: #96a2cf;
-  --line: #dbe1f4;
-  --deep: #2b3266;
-  --ink: #161b3a;
-  --stone: #343b66;
-  --accent: #3a3d8f;
-  --accent-soft: #e3e7f8;
+  /* Renk: lila, lavanta, koyu mor */
+  --page: #f1ecf8;
+  --soft: #d9cbee;
+  --soft-2: #b9a3d9;
+  --line: #e6dcf3;
+  --deep: #2a1f3d;
+  --ink: #2a1f3d;
+  --stone: #54456d;
+  --accent: #5b3d8f;
+  --accent-soft: #f1ecf8;
   --glass: rgb(255 255 255 / 0.3);
   --glass-line: rgb(255 255 255 / 0.6);
   --error: #8c1414;
 
   /* Yazı */
-  --font-head: var(--font-body);
-  --font-body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-head: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
   --size-small: 0.875rem;
-  --size-body: 1.0625rem;
-  --size-h3: 1.375rem;
-  --size-h2: clamp(2.125rem, 1.4rem + 2.9vw, 4rem);
+  --size-body: 1rem;
+  --size-h3: 1.625rem;
+  --size-h2: clamp(2.6rem, 1.7rem + 3.4vw, 5rem);
   --size-h1: clamp(2.75rem, 1.9rem + 3.6vw, 5.25rem);
   --line-body: 1.6;
   --line-head: 1.04;
-  --weight-head: 300;
+  --weight-head: 400;
 
   /* Boşluk */
   --s1: 0.5rem;
@@ -42,17 +42,4 @@
   --max: 1280px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* Renk: erkek teması, çelik mavisi */
-:root[data-kind='man'] {
-  --page: #c0ccd6;
-  --soft: #aabbc8;
-  --soft-2: #94a8b8;
-  --line: #dce5ec;
-  --deep: #1d3a4b;
-  --ink: #0f2029;
-  --stone: #2f4653;
-  --accent: #164a61;
-  --accent-soft: #dfebf2;
 }

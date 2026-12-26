@@ -2,10 +2,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--page); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 var(--size-body)/var(--line-body) var(--font-body); }
-h1, h2, h3 { margin: 0; font-family: var(--font-head); font-weight: var(--weight-head); letter-spacing: -0.045em; line-height: var(--line-head); text-wrap: balance; }
+h1, h2, h3 { margin: 0; font-family: var(--font-head); font-weight: var(--weight-head); letter-spacing: -0.02em; line-height: var(--line-head); text-wrap: balance; }
 h1 { font-size: var(--size-h1); }
 h2 { font-size: var(--size-h2); }
-h3 { font-size: var(--size-h3); font-weight: 400; letter-spacing: -0.02em; }
+h3 { font-size: var(--size-h3); font-weight: 400; letter-spacing: -0.01em; }
 p { margin: 0; max-width: 60ch; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 img, canvas { display: block; max-width: 100%; height: auto; }
@@ -54,8 +54,6 @@ small, .small { font-size: var(--size-small); }
   ::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--ease); }
   header.top { view-transition-name: header; }
 
-  /* Kadın / erkek geçişinde renkler akarak değişir. */
-  :root { transition: --page 0.8s, --soft 0.8s, --soft-2 0.8s, --line 0.8s, --deep 0.8s, --accent 0.8s; }
   .btn { transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.3s var(--ease); }
   .btn:hover { transform: translateY(-2px); }
   .btn:active { transform: scale(0.97); }
@@ -79,9 +77,8 @@ small, .small { font-size: var(--size-small); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-@property --page { syntax: '<color>'; inherits: true; initial-value: #bcc5e4; }
-@property --soft { syntax: '<color>'; inherits: true; initial-value: #a9b4da; }
-@property --soft-2 { syntax: '<color>'; inherits: true; initial-value: #96a2cf; }
-@property --line { syntax: '<color>'; inherits: true; initial-value: #dbe1f4; }
-@property --deep { syntax: '<color>'; inherits: true; initial-value: #2b3266; }
-@property --accent { syntax: '<color>'; inherits: true; initial-value: #3a3d8f; }
+/* Ana sayfada menü, koyu hero'nun üstünde durur. */
+body:has(.hero) > header:not(:has(nav.open)) { color: var(--page); --focus: #fff; }
+body:has(.hero) > header { position: absolute; inset: 0.75rem 0 auto; }
+@media (max-width: 767px) { header nav { color: var(--ink); } }
+@media (min-width: 768px) { body:has(.hero) > header nav { background: none !important; } body:has(.hero) > header nav a:hover { color: var(--soft-2) !important; } body:has(.hero) > header nav a[aria-current] { border-bottom-color: currentColor !important; } }

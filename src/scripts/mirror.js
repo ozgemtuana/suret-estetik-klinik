@@ -215,8 +215,6 @@ export function init(root) {
   const asked = new URLSearchParams(location.search).get('bolge');
   if (ids.includes(asked)) open(asked);
   else {
-    const wake = () => { boot(); for (const ev of ['pointermove', 'touchstart', 'scroll', 'keydown']) removeEventListener(ev, wake); };
-    for (const ev of ['pointermove', 'touchstart', 'scroll', 'keydown']) addEventListener(ev, wake, { passive: true });
-    if (matchMedia('(min-width: 1024px)').matches) setTimeout(wake, 600);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); boot(); } }, { rootMargin: '-15% 0px' }).observe(root);
   }
 }
