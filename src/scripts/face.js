@@ -140,7 +140,7 @@ export function init(root) {
         const arc = Math.max(0, 1 - (x / 0.2) ** 2);
         const top = -0.455 + full * (0.058 * arc - 0.014 * Math.exp(-((x / 0.035) ** 2)));
         const bottom = -0.455 - full * 0.075 * arc;
-        c.lerp(rose, 0.85 * THREE.MathUtils.smoothstep(Math.min(top - y, y - bottom), -0.008, 0.008));
+        if (arc > 0) c.lerp(rose, 0.85 * THREE.MathUtils.smoothstep(Math.min(top - y, y - bottom), -0.008, 0.008));
         c.lerp(ink, arc * line(y + 0.455, 0.006));
         const e = eye(x, y);
         c.lerp(ink, clamp(pair(x, y, 0.31, 0.27 + 0.01 * pair(x, y, 0.33, 0.27, 0.1, 1), 0.14, 0.018), 0, 0.75));
