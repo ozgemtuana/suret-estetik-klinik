@@ -1,0 +1,19 @@
+/* GEÇİCİ değerler: PSD stil rehberi gelince yalnızca bu dosya değişecek. */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f2f7f8;
+  --color-text: #132a33;
+  --color-primary: #0b6e7a;
+  --color-primary-dark: #084f58;
+  --color-error: #b3261e;
+  --font-body: system-ui, sans-serif;
+  --font-head: system-ui, sans-serif;
+  --size-body: 1rem;
+  --line-body: 1.6;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 2rem;
+  --space-4: 4rem;
+  --radius: 12px;
+  --max: 1200px;
+}
