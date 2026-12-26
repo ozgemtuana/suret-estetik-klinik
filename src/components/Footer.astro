@@ -1,0 +1,8 @@
+---
+import { t } from '../content.js';
+const c = t[Astro.props.lang];
+---
+<footer class="section">
+  <div class="wrap"><p><strong>{c.brand}</strong></p><address>{c.address}</address><p><small>{c.note}</small></p></div>
+</footer>
+<style>footer { background: var(--color-surface); }</style>

@@ -1,0 +1,35 @@
+---
+import { routes, nav, t } from '../content.js';
+const { lang, page } = Astro.props;
+const c = t[lang];
+const other = lang === 'tr' ? 'en' : 'tr';
+---
+<header>
+  <div class="wrap bar">
+    <a class="brand" href={routes.home[lang]}>{c.brand}</a>
+    <button class="btn toggle" aria-expanded="false" aria-controls="menu">{c.menu}</button>
+    <nav id="menu" aria-label={c.menu}>
+      {nav.map((k) => <a href={routes[k][lang]} aria-current={page === k || (k === 'treatments' && page === 'detail') ? 'page' : undefined}>{c[k].nav}</a>)}
+      <a href={routes[page]?.[other] ?? routes.home[other]} lang={other} hreflang={other}>{c.other}</a>
+    </nav>
+  </div>
+</header>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.toggle')!;
+  const menu = document.getElementById('menu')!;
+  const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); menu.classList.toggle('open', open); };
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); btn.focus(); } });
+</script>
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: var(--space-2); }
+  .brand, nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .brand { font-weight: 700; font-size: 1.25rem; }
+  nav { display: none; flex-basis: 100%; flex-direction: column; }
+  nav.open { display: flex; }
+  nav a[aria-current] { font-weight: 700; text-decoration: underline; }
+  @media (min-width: 768px) {
+    .toggle { display: none; }
+    nav { display: flex; flex-basis: auto; flex-direction: row; gap: var(--space-3); }
+  }
+</style>

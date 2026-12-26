@@ -1,0 +1,34 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { routes, t } from '../content.js';
+const { lang, page, title, desc } = Astro.props;
+const abs = (p) => new URL(p, Astro.site).href;
+const ld = { '@context': 'https://schema.org', '@type': 'Dentist', name: t[lang].brand, url: abs(routes.home[lang]), address: t[lang].address };
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={desc} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:type" content="website" />
+  {routes[page] && <>
+    <link rel="canonical" href={abs(routes[page][lang])} />
+    <meta property="og:url" content={abs(routes[page][lang])} />
+    <link rel="alternate" hreflang="tr" href={abs(routes[page].tr)} />
+    <link rel="alternate" hreflang="en" href={abs(routes[page].en)} />
+  </>}
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body>
+  <a class="skip" href="#main">{t[lang].skip}</a>
+  <Header lang={lang} page={page} />
+  <main id="main"><slot /></main>
+  <Footer lang={lang} />
+</body>
+</html>

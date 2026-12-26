@@ -1,0 +1,49 @@
+---
+import { t } from '../content.js';
+const f = t[Astro.props.lang].form;
+const fields = [
+  { id: 'name', label: f.name, err: f.eName, attrs: { type: 'text', autocomplete: 'name' } },
+  { id: 'email', label: f.email, err: f.eEmail, attrs: { type: 'email', autocomplete: 'email' } },
+  { id: 'message', label: f.message, err: f.eMessage, attrs: { minlength: 10, rows: 5 } },
+];
+---
+<form novalidate data-ok={f.ok}>
+  {fields.map(({ id, label, err, attrs }) => {
+    const Tag = id === 'message' ? 'textarea' : 'input';
+    return (
+      <p>
+        <label for={id}>{label}</label>
+        <Tag id={id} name={id} required aria-describedby={`${id}-err`} {...attrs} />
+        <span class="err" id={`${id}-err`} data-msg={err}></span>
+      </p>
+    );
+  })}
+  <button class="btn">{f.send}</button>
+  <p role="status"></p>
+</form>
+<script>
+  // Ödev gereği gerçek gönderim yok; başarı durumu tarayıcıda gösterilir.
+  const form = document.querySelector('form')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bad: HTMLInputElement[] = [];
+    form.querySelectorAll<HTMLInputElement>('input, textarea').forEach((el) => {
+      const value = el.value.trim();
+      const ok = el.validity.valid && value.length >= (el.name === 'message' ? 10 : 1);
+      const err = document.getElementById(`${el.id}-err`)!;
+      err.textContent = ok ? '' : err.dataset.msg!;
+      el.setAttribute('aria-invalid', String(!ok));
+      if (!ok) bad.push(el);
+    });
+    const status = form.querySelector('[role=status]')!;
+    status.textContent = bad.length ? '' : form.dataset.ok!;
+    if (bad.length) bad[0].focus(); else form.reset();
+  });
+</script>
+<style>
+  form { max-width: 36rem; }
+  label { display: block; font-weight: 600; }
+  input, textarea { width: 100%; min-height: 44px; padding: var(--space-1); font: inherit; border: 1px solid #5f7a83; border-radius: var(--radius); }
+  [aria-invalid='true'] { border-color: var(--color-error); }
+  .err { color: var(--color-error); }
+</style>
