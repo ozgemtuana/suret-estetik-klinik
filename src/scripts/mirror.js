@@ -2,8 +2,6 @@ import { kind, setKind } from './kind.js';
 
 const VIEWS = { nose: -0.85, eyelid: -0.25, masseter: 0, gum: 0, eyebag: -0.25, botox: -0.2, filler: -0.45, lift: -0.55 };
 const REST = 0;
-const PORTRAITS = ['woman']; // hazır fotoğraf portresi olanlar; diğerleri 3D modelle açılır
-
 export function init(root) {
   const $ = (s) => root.querySelector(s);
   const { text, prices, lang, booking } = JSON.parse(root.dataset.props);
@@ -11,7 +9,7 @@ export function init(root) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ids = Object.keys(prices);
   const levels = {};
-  let bust, photo, active = null, booting, loading3d;
+  let bust, photo, active = 'nose', booting, loading3d;
   const view = () => photo || bust;
   const amounts = () => Object.fromEntries(ids.map((id) => [id, (levels[id] || 0) / 2]));
 
@@ -58,15 +56,14 @@ export function init(root) {
     $('.upload span').textContent = next === 'own' ? text.another : text.upload;
     $('.turnbox').hidden = next !== 'three';
     const back = $('.back');
-    back.hidden = next === 'three' && home() === 'three';
+    
     back.textContent = next === 'portrait' ? text.three : text.back;
     if (next === 'three') { bust.resize(); bust.angle = active ? VIEWS[active] : REST; $('.turn').value = bust.angle; }
     root.classList.add('live');
     update();
     if (active) thumbs(active);
   };
-  const home = () => (PORTRAITS.includes(kind()) ? 'portrait' : 'three');
-  const boot = () => (booting ??= show(home()).catch((e) => { console.error(e); root.classList.add('flat'); }));
+  const boot = () => (booting ??= show('portrait').catch((e) => { console.error(e); root.classList.add('flat'); }));
 
   const thumbs = (id) => {
     if (id === 'gum' || !view()) return;
@@ -180,7 +177,7 @@ export function init(root) {
     }
     file.value = '';
   });
-  $('.back').addEventListener('click', () => show(root.dataset.mode === 'portrait' ? 'three' : home()));
+  $('.back').addEventListener('click', () => show(root.dataset.mode === 'portrait' ? 'three' : 'portrait'));
 
   // Bağlantıyla gelen bölge: /?bolge=nose
   const asked = new URLSearchParams(location.search).get('bolge');

@@ -24,7 +24,7 @@
 - [ ] OgrenciNo-WEB-FINAL.zip (node_modules/dist yok, <300 MB, Türkçe karakter yok) -> uzantı .pdf
 
 ## Kullanılan yapay zekâ görseli (rapor için)
-- Kadın portresi: GPT Image 2.6, vidIQ üzerinden. Gerçek bir kişi değil; işlem ve öncesi/sonrası görselleri bu portreden sitenin kendi koduyla üretildi.
+- Kadın ve erkek portreleri: GPT Image 2.6, vidIQ üzerinden. Gerçek kişiler değil; işlem ve öncesi/sonrası görselleri bu portrelerden sitenin kendi koduyla üretildi.
 
 ## Kullanılan skill'ler (rapor için)
 - website-design:web-review

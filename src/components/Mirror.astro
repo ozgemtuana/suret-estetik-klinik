@@ -18,7 +18,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
       <p class="lead">{m.lead}</p>
       <fieldset class="kinds">
         <legend class="small">{m.kind}</legend>
-        {['woman', 'man'].map((k) => <label><input type="radio" name="kind" value={k} checked={k === 'woman'} /><span>{m[k]}</span></label>)}
+        {['woman', 'man'].map((k) => <label><input type="radio" name="kind" value={k} checked={k === 'woman'} /><span><img src={`/img/yuz-${k}.webp`} width="96" height="96" alt="" />{m[k]}</span></label>)}
       </fieldset>
       <label class="btn upload"><span>{m.upload}</span><input type="file" accept="image/*" /></label>
       <p class="small quiet">{m.privacy}</p>
@@ -44,31 +44,28 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
     <div class="panel glassy">
       <h2>{m.pick}</h2>
       <ul>
-        {ids.map((id) => {
-          const c = treatments[id][lang];
-          const options = [m.now, ...looks[id]];
-          return (
-            <li>
-              <h3><button type="button" data-area={id} aria-expanded="false" aria-controls={`p-${id}`}><img src={`/img/woman/${id}.webp`} srcset={`/img/woman/${id}-s.webp 320w, /img/woman/${id}.webp 720w`} sizes="9rem" width="480" height="480" loading="lazy" alt="" /><span>{c.area}</span><span class="picked"></span></button></h3>
-              <div class="body" id={`p-${id}`} data-panel={id} hidden>
-                <fieldset>
-                  <legend class="small">{id === 'gum' ? m.noview : c.name}</legend>
-                  <div class="looks">
-                    {options.map((name, i) => (
-                      <label class:list={['look', { plain: id === 'gum' }]}>
-                        <input type="radio" name={`look-${id}`} value={i} data-look={id} data-label={name} checked={i === 0} />
-                        {id !== 'gum' && <span class="pic"></span>}
-                        <span class="name">{id === 'gum' && i === 0 ? '-' : name}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <p class="small quiet">{m.price}: {money(lang, treatments[id].price)}. <a href={routes[id][lang]}>{m.more}</a></p>
-              </div>
-            </li>
-          );
-        })}
+        {ids.map((id) => (
+          <li><button type="button" data-area={id} aria-expanded={String(id === 'nose')} aria-controls={`p-${id}`}><img src={`/img/woman/${id}.webp`} srcset={`/img/woman/${id}-s.webp 320w, /img/woman/${id}.webp 720w`} sizes="5rem" width="480" height="480" loading="lazy" alt="" /><span>{treatments[id][lang].area}</span><span class="picked"></span></button></li>
+        ))}
       </ul>
+      {ids.map((id) => (
+        <div class="body" id={`p-${id}`} data-panel={id} hidden={id !== 'nose'}>
+          <fieldset>
+            <legend>{treatments[id][lang].name}</legend>
+            {id === 'gum' && <p class="small quiet">{m.noview}</p>}
+            <div class="looks">
+              {[m.now, ...looks[id]].map((name, i) => (
+                <label class:list={['look', { plain: id === 'gum' }]}>
+                  <input type="radio" name={`look-${id}`} value={i} data-look={id} data-label={name} checked={i === 0} />
+                  {id !== 'gum' && <span class="pic"><img src={`/img/woman/${id}-s.webp`} width="320" height="400" loading="lazy" alt="" /></span>}
+                  <span class="name">{id === 'gum' && i === 0 ? '-' : name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p class="price"><span class="small quiet">{m.price}</span><strong>{money(lang, treatments[id].price)}</strong><a class="small" href={routes[id][lang]}>{m.more}</a></p>
+        </div>
+      ))}
       <p class="small quiet">{m.warn}</p>
     </div>
   </div>
@@ -99,14 +96,15 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
   .mirror .kinds legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .mirror .kinds label { position: relative; cursor: pointer; }
   .mirror .kinds input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .mirror .kinds span { display: grid; place-items: center; min-width: 6.5rem; min-height: 44px; padding-inline: 1.25rem; border-radius: var(--r-pill); font-weight: 500; color: var(--stone); transition: background-color 0.4s, color 0.3s; }
+  .mirror .kinds span { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 1.25rem 0 4px; border-radius: var(--r-pill); font-weight: 500; color: var(--stone); transition: background-color 0.4s, color 0.3s; }
+  .mirror .kinds img { width: 36px; height: 36px; border-radius: 50%; background: var(--line); }
   .mirror .kinds :checked + span { background: var(--accent); color: var(--accent-soft); }
   .mirror .kinds :focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
 
   .mirror .glass { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-inline: calc(-1 * var(--gutter)); background: var(--soft); }
   .mirror .frame { display: flex; justify-content: center; width: 100%; height: 38svh; }
   .mirror .oval { flex: none; height: 100%; aspect-ratio: 1; }
-  :root[data-kind='man'] .mirror .oval, .mirror:is([data-mode='three'], [data-mode='own']) .oval { aspect-ratio: 4 / 5; }
+  .mirror:is([data-mode='three'], [data-mode='own']) .oval { aspect-ratio: 4 / 5; }
   .mirror .oval { overflow: visible; border-radius: 0; background: none; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
   .mirror .oval::before { content: ''; position: absolute; inset: 4% -6% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.55), transparent); }
   .mirror .oval > * { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -137,18 +135,20 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
 
   .mirror .panel { display: grid; gap: var(--s2); align-content: start; padding: var(--s2); }
   .mirror .panel h2 { font-size: 1.625rem; font-weight: 400; letter-spacing: -0.03em; }
-  .mirror .panel h3 { font: inherit; letter-spacing: normal; }
-  .mirror .panel ul { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 0.75rem 0.625rem; }
-  .mirror .panel li:has([aria-expanded='true']) { grid-column: 1 / -1; }
-  .mirror [data-area] { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.5rem; align-items: center; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; font-size: var(--size-small); font-weight: 600; text-align: left; }
-  .mirror [data-area] img { grid-column: 1 / -1; width: 100%; height: 4.25rem; object-fit: cover; border-radius: 8px; background: var(--soft-2); box-shadow: 0 0 0 1px var(--glass-line); transition: box-shadow 0.2s; }
+  .mirror .panel ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem 0.5rem; }
+  .mirror [data-area] { position: relative; display: grid; gap: 0.4rem; align-content: start; width: 100%; height: 100%; padding: 0; border: 0; background: none; font-size: 0.8125rem; font-weight: 500; line-height: 1.15; text-align: center; }
+  .mirror [data-area] img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--soft-2); box-shadow: 0 0 0 1px var(--glass-line); transition: box-shadow 0.2s; }
   .mirror [data-area]:hover img { box-shadow: 0 0 0 2px var(--accent); }
-  .mirror [data-area][aria-expanded='true'] { font-size: 1.125rem; }
-  .mirror [data-area][aria-expanded='true'] img { display: none; }
-  .mirror .picked { font-size: var(--size-small); color: var(--accent); }
-  .mirror [data-area]:not([aria-expanded='true']) .picked:not(:empty) { grid-column: 1 / -1; }
-  .mirror .body { display: grid; gap: var(--s2); padding-bottom: var(--s2); }
-  .mirror .body legend { margin-bottom: 0.75rem; }
+  .mirror [data-area][aria-expanded='true'] { color: var(--accent); font-weight: 600; }
+  .mirror [data-area][aria-expanded='true'] img { box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--accent); }
+  .mirror .picked:not(:empty) { position: absolute; top: -0.3rem; right: -0.3rem; width: 1rem; height: 1rem; overflow: hidden; border: 3px solid var(--accent-soft); border-radius: 50%; background: var(--accent); font-size: 0; }
+  .mirror .body { display: grid; gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--glass-line); }
+  .mirror .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
+  .mirror .price strong { font-weight: 500; }
+  .mirror .price span { flex-basis: 100%; }
+  .mirror .price a { margin-left: auto; padding-block: 0.7rem; }
+  .mirror .body legend { margin-bottom: 0.75rem; font-size: 1.125rem; font-weight: 500; }
+  .mirror .pic img { width: 100%; height: 100%; object-fit: cover; }
   .mirror .looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; }
   .mirror .look { position: relative; display: grid; gap: 0.4rem; align-content: start; font-size: var(--size-small); line-height: 1.25; cursor: pointer; }
   .mirror .look input { position: absolute; opacity: 0; inset: 0; }
@@ -167,8 +167,6 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
   .mirror .bar strong { display: block; font-weight: 600; }
   .mirror .bar .btn, .mirror .bar .sum { white-space: nowrap; }
 
-  .mirror .panel ul:has([aria-expanded='true']) { grid-template-columns: repeat(3, 1fr); }
-  .mirror .panel ul:has([aria-expanded='true']) [data-area] img { height: 3rem; }
 
   @media (max-width: 1099px) { .mirror .ring[data-label]::after { display: none; } }
   @media (max-width: 767px) {
@@ -197,6 +195,6 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
     .mirror .bar { height: 0; bottom: 0; padding: 0; }
     .mirror .bar .wrap { translate: 0 calc(-100% - 1rem); }
     .mirror .panel { grid-column: span 3; margin-block: var(--s2); position: relative; z-index: 4; }
-    .mirror h1 { font-size: min(var(--size-h1), 3.5rem); text-wrap: wrap; }
+    .mirror h1 { font-size: clamp(2.5rem, 3.5vw, 3.75rem); text-wrap: wrap; }
   }
 </style>

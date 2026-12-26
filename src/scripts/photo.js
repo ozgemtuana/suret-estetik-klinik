@@ -25,7 +25,7 @@ function warp(src, ops) {
         const sx = Math.min(w - 1.001, Math.max(0, x + (px - x) * (1 - scale * f + narrow * f) - dx * f));
         const sy = Math.min(h - 1.001, Math.max(0, y + (py - y) * (1 - scale * f) - dy * f));
         const x0 = sx | 0, y0 = sy | 0, tx = sx - x0, ty = sy - y0, i = (y0 * w + x0) * 4, o = (py * w + px) * 4;
-        for (let c = 0; c < 3; c++) {
+        for (let c = 0; c < 4; c++) {
           const top = from[i + c] * (1 - tx) + from[i + 4 + c] * tx;
           const bot = from[i + w * 4 + c] * (1 - tx) + from[i + w * 4 + 4 + c] * tx;
           out.data[o + c] = top * (1 - ty) + bot * ty;
