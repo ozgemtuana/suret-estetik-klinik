@@ -1,0 +1,144 @@
+---
+// "Hangisi sizsiniz?": aynı yüz aynada, selfie'de ve başkalarının gözünde.
+import Button from './Button.astro';
+import { t, routes } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].which, m = t[lang].mirror;
+const src = '/img/woman/portrait-640.webp';
+---
+<section class="wrap section which" aria-labelledby="which" data-text={JSON.stringify({ loading: m.loading, noface: m.noface, error: m.error, bigger: c.bigger, same: c.same, away: c.away, closer: c.closer })}>
+  <div class="top">
+    <div><h2 id="which" data-lines>{c.h2}</h2><p>{c.lead}</p></div>
+    <div class="own"><label class="btn ghost"><span>{c.upload}</span><input type="file" accept="image/*" /></label><p role="status"></p></div>
+  </div>
+  <fieldset>
+    <legend class="sr">{c.legend}</legend>
+    {['mirror', 'selfie', 'others'].map((k) => (
+      <div class={`view as-${k}`}>
+        <label>
+          <span class="frame">{k === 'selfie' ? <canvas width="640" height="640" role="img" aria-label={c.alt.selfie}></canvas> : <img src={src} width="640" height="640" loading="lazy" alt={c.alt[k]} />}</span>
+          <span class="name"><input type="radio" name="which" value={k} checked={k === 'selfie'} />{c[k][0]}</span>
+        </label>
+        {k === 'selfie'
+          ? <div class="range"><label for="cm">{c.distance}</label><output for="cm">30 cm</output><input id="cm" type="range" min="30" max="150" step="5" value="30" /></div>
+          : <p>{c[k][1]}</p>}
+      </div>
+    ))}
+  </fieldset>
+  <div class="answer" aria-live="polite">
+    {['mirror', 'selfie', 'others'].map((k) => (
+      <div data-answer={k} hidden={k !== 'selfie'}>
+        <p>{c[k][2]}</p>
+        {k === 'selfie' ? <><p class="much"></p><button type="button" class="btn away">{c.away}</button></> : k === 'others' && <Button href={routes.booking[lang]}>{c.book}</Button>}
+      </div>
+    ))}
+  </div>
+  <p class="note">{c.note}</p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.which')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const text = JSON.parse(root.dataset.text!), canvas = $<HTMLCanvasElement>('canvas'), range = $<HTMLInputElement>('#cm');
+  const status = $('[role=status]'), file = $<HTMLInputElement>('input[type=file]'), imgs = root.querySelectorAll('img');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let draw: ((cm: number) => void) | undefined, growth: (r: number, cm: number) => number, raf = 0;
+
+  const show = (cm: number) => {
+    draw?.(cm);
+    $('output').textContent = `${Math.round(cm)} cm`;
+    const more = Math.round((growth(0, cm) - 1) * 100);
+    $('.away').textContent = cm > 90 ? text.closer : text.away;
+    $('.much').textContent = more ? text.bigger.replace('{n}', more) : text.same;
+  };
+  const move = (to: number) => {
+    cancelAnimationFrame(raf);
+    const from = Number(range.value), start = performance.now(), ms = calm.matches ? 1 : 1400;
+    const step = (now: number) => {
+      const x = Math.min(1, Math.max(0, (now - start) / ms)), cm = from + (to - from) * x * x * (3 - 2 * x);
+      range.value = String(cm); show(cm);
+      if (x < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const place = async (image: HTMLImageElement | HTMLCanvasElement, at: (i: number) => { x: number; y: number }) => {
+    const s = await import('../scripts/selfie.js');
+    growth = s.growth;
+    const nose = at(4), width = Math.hypot(at(454).x - at(234).x, at(454).y - at(234).y), tall = Math.hypot(at(152).x - at(10).x, at(152).y - at(10).y);
+    draw = s.createSelfie(canvas, image, { ...nose, rx: width * 0.62, ry: tall * 0.66 });
+  };
+
+  new IntersectionObserver(async ([e], o) => {
+    if (!e.isIntersecting) return;
+    o.disconnect();
+    const points = await (await fetch('/model/woman-face.json')).json();
+    const img = new Image(); img.src = imgs[0].src; await img.decode();
+    if (draw) return; // bu arada fotoğraf yüklendi
+    await place(img, (i) => ({ x: points[i][0] * img.width, y: points[i][1] * img.height }));
+    range.value = '150'; show(150); move(30);
+  }, { threshold: 0.25 }).observe($('fieldset'));
+
+  range.addEventListener('input', () => { cancelAnimationFrame(raf); if (draw) show(Number(range.value)); $<HTMLInputElement>('[value=selfie]').click(); range.focus(); });
+  $('.away').addEventListener('click', () => { if (draw) move(Number(range.value) > 90 ? 30 : 150); });
+  root.addEventListener('change', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (el.name === 'which') root.querySelectorAll<HTMLElement>('[data-answer]').forEach((a) => { a.hidden = a.dataset.answer !== el.value; });
+  });
+  file.addEventListener('change', async () => {
+    if (!file.files![0]) return;
+    status.textContent = text.loading;
+    try {
+      const own = document.createElement('canvas');
+      const photo = await (await import('../scripts/photo.js')).createPhoto(own, file.files![0]);
+      status.textContent = photo ? '' : text.noface;
+      if (photo) {
+        cancelAnimationFrame(raf);
+        imgs.forEach((i) => { i.src = own.toDataURL('image/jpeg', 0.9); });
+        await place(own, photo.point);
+        range.value = '150'; show(150); move(30);
+      }
+    } catch (err) { console.error(err); status.textContent = text.error; }
+    file.value = '';
+  });
+</script>
+<style>
+  .which { display: grid; gap: var(--s4); }
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3); }
+  .top > div:first-child { display: grid; gap: var(--s2); }
+  .top p { font-size: 1.125rem; color: var(--stone); }
+  .own { display: grid; gap: 0.5rem; justify-items: start; }
+  .own p { font-size: var(--size-small); }
+  .own p:empty { display: none; }
+  .own .btn { position: relative; cursor: pointer; }
+  .own input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  .own .btn:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+  fieldset { display: grid; gap: var(--s4) var(--s3); min-width: 0; margin: 0; padding: 0; border: 0; }
+  .view { display: grid; align-content: start; gap: 0.35rem; }
+  .view > label { display: grid; gap: var(--s2); cursor: pointer; }
+  .frame { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: radial-gradient(75% 60% at 50% 38%, #8d76b8, var(--deep)); transition: outline-color 0.3s, box-shadow 0.5s var(--ease); outline: 2px solid transparent; outline-offset: 6px; }
+  .view:has(input:checked) .frame { outline-color: var(--accent); box-shadow: 0 40px 70px -40px rgb(42 31 61 / 0.8); }
+  .view:has(input:focus-visible) .frame { outline-width: 4px; }
+  .frame img, .frame canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .as-mirror .frame { border-radius: 50% / 42%; }
+  .as-mirror img { scale: -1 1; }
+  .as-mirror .frame::after { content: ''; position: absolute; inset: 0; border: 9px solid #fff; border-radius: inherit; background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.2) 39% 47%, transparent 48% 52%, rgb(255 255 255 / 0.12) 53% 56%, transparent 57%); }
+  .as-selfie .frame { border: 9px solid var(--deep); border-radius: 44px; }
+  .as-selfie .frame::after { content: ''; position: absolute; top: 12px; left: 50%; width: 76px; height: 20px; translate: -50%; border-radius: 10px; background: var(--deep); }
+  .as-others .frame { border-radius: var(--r-image); }
+  .name { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; font: var(--size-h3)/1.15 var(--font-head); }
+  .name input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+  .view > p { color: var(--stone); }
+  .range { display: grid; grid-template-columns: 1fr auto; color: var(--stone); }
+  .range output { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  .range input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--accent); cursor: ew-resize; }
+  .answer [data-answer]:not([hidden]) { display: grid; justify-items: start; gap: var(--s2); }
+  .answer p:first-child { max-width: 30ch; font: clamp(1.6rem, 1.2rem + 1.3vw, 2.4rem)/1.18 var(--font-head); text-wrap: balance; }
+  .much { color: var(--stone); }
+  .note { max-width: 70ch; font-size: var(--size-small); color: var(--stone); }
+  @media (max-width: 767px) { .frame { width: min(100%, 19rem); margin-inline: auto; } }
+  @media (min-width: 768px) {
+    fieldset { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .answer [data-answer]:not([hidden]) { grid-template-columns: 1fr auto; align-items: center; gap: 0.5rem var(--s4); }
+    .answer .much { grid-row: 2; }
+    .answer :global(.btn) { grid-area: 1 / 2 / span 2; }
+  }
+</style>

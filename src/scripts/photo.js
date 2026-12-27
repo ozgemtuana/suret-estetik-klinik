@@ -151,6 +151,7 @@ function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false, fade = 1)
 
   let amounts = {};
   return {
+    point: p,
     set(next) { amounts = next; paint(amounts); },
     resize() {},
     anchors: (id) => spots[id].map(([c, rx, ry]) => ({ x: (c.x / W) * 100, y: (c.y / H) * 100, rx: ((rx * width) / W) * 100, ry: ((ry * width) / H) * 100 })),

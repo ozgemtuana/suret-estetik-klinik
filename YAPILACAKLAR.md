@@ -12,6 +12,7 @@
 - [x] Ayna tasarımı (lavanta / çelik mavisi tema, yapay zekâ kadın portresi, 360 derece dönüş), fotoğraf denemesi, randevu, 8 işlem sayfası
 - [x] Yeniden tasarım (27.12): ad "Suret", lila/koyu mor palet, ipek hero ve ışık seçimi, açılış sahnesi, plan kartı, kayan kartlar, 3D anlatım, yolculuk, iyileşme takvimi, yeni iç sayfalar
 - [x] Klinik ve mağaza (27.12): açık/kapalı durumu, hızlı randevu çubuğu, klinik turu, çalışma saatleri, en yakın boş saat, hazırlık listesi, danışma penceresi; 9 bakım ürünü, süzgeç, sepet çekmecesi ve sepet sayfası (tarayıcıda saklanır, ödeme alınmaz)
+- [x] "Hangisi sizsiniz?": aynı yüz aynada, selfie'de (telefon uzaklığı sürgüsü) ve başkalarının gözünde; kendi fotoğrafıyla da çalışır
 - [x] Hareketli arayüz: tarama geçişi, kayan çerçeve, derinlik, kaydırma ve sayfa geçişi animasyonları (hareketi azalt ayarına uyar)
 - [x] Görseller WebP, OG görseli
 - [x] Yüz haritası, öncesi/sonrası sürgüsü, randevu sayfası
