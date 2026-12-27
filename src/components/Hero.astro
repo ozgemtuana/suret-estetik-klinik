@@ -169,6 +169,7 @@ const arrow = 'M5 12h14M13 6l6 6-6 6';
   .corner { display: contents; }
   .corner .light { position: absolute; z-index: 2; right: 0.75rem; bottom: 17.25rem; flex-direction: column; }
   .corner .still { right: 1rem; top: auto; bottom: 13.75rem; }
+  @media (max-width: 350px) { .inner { padding-bottom: 28.75rem; } .corner .light { bottom: 19rem; } .corner .still { bottom: 15.5rem; } }
   .still { position: absolute; z-index: 2; right: 1.25rem; top: 14.6rem; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 50%; background: rgb(42 31 61 / 0.5); color: inherit; }
   .still i { width: 10px; height: 12px; border: solid currentColor; border-width: 0 3px; }
   .still[aria-pressed='true'] i { width: 0; height: 0; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
