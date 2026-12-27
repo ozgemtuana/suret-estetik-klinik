@@ -1,13 +1,13 @@
 ---
-// Açılış sahnesi: klinik adı cam kürenin içinde belirir, küre açılıp hero'yu gösterir. Oturumda bir kez oynar.
+// Açılış sahnesi: klinik adı cam kürenin içinde belirir, küre açılıp hero'yu gösterir. Oturumda bir kez oynar; /?acilis adresi her seferinde oynatır.
 import { t } from '../content.js';
 ---
 <div class="opening" aria-hidden="true"><div class="orb"><span>{t.tr.brand}</span></div></div>
 <script is:inline>
   (() => {
     const el = document.querySelector('.opening');
-    let seen = matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || location.search;
-    try { seen ||= sessionStorage.getItem('opened'); sessionStorage.setItem('opened', '1'); } catch { /* depolama kapalıysa her girişte oynar */ }
+    let seen = matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || (location.search && location.search !== '?acilis');
+    if (location.search !== '?acilis') try { seen ||= sessionStorage.getItem('opened'); sessionStorage.setItem('opened', '1'); } catch { /* depolama kapalıysa her girişte oynar */ }
     if (seen) return el.remove();
     document.documentElement.classList.add('opening-on');
     el.addEventListener('animationend', (e) => { if (e.target === el) el.remove(); });
@@ -15,7 +15,7 @@ import { t } from '../content.js';
 </script>
 <style>
   @property --hole { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-  .opening { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--deep); color: var(--page); pointer-events: none; mask-image: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 6%)); animation: hole 0.75s 0.85s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+  .opening { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--deep); color: var(--page); pointer-events: none; mask-image: radial-gradient(circle at center, transparent calc(var(--hole) - 6%), #000 var(--hole)); animation: hole 0.75s 0.85s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
   .orb { animation: orb 1.6s cubic-bezier(0.3, 0, 0.2, 1) both; }
   span { font: 400 clamp(3.5rem, 14vw, 5.5rem)/1 var(--font-head); letter-spacing: -0.02em; animation: name 1.5s var(--ease) both; }
   @keyframes hole { to { --hole: 110%; } }
