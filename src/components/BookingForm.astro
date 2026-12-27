@@ -95,7 +95,8 @@ const groups = t[lang].groups;
     done.querySelector('.recap')!.textContent = `${when()}. ${picked('op').map((o) => o.dataset.name).join(', ')}.`;
     form.hidden = true;
     done.hidden = false;
-    done.focus();
+    done.focus({ preventScroll: true });
+    done.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
 </script>
 <style is:global>
