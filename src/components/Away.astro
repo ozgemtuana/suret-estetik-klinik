@@ -9,7 +9,7 @@ const span = ([a, b]) => (b ? `${a}-${b} ${c.days}` : c.same);
 <section class="wrap section away" aria-labelledby="away">
   <h2 id="away" data-lines>{c.h2}</h2><p class="lead">{c.lead}</p>
   <ol>{c.steps.map(([k, v]) => <li><h3>{k}</h3><p>{v}</p></li>)}</ol>
-  <div class="trip">
+  <div class="trip slab">
     <label><span>{c.pick}</span><select>{ids.map((id) => <option value={treatments[id].days.join()} data-text={span(treatments[id].days)}>{treatments[id][lang].name}</option>)}</select></label>
     <p class="stay" aria-live="polite">{c.stay}<strong>{span(treatments[ids[0]].days)}</strong></p>
     <div class="line" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i class:list={{ on: i <= treatments[ids[0]].days[1], back: i >= treatments[ids[0]].days[0] }}><b>{i % 7 ? '' : i}</b></i>)}</div>

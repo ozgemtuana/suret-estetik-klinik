@@ -15,7 +15,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
     <g><circle class="node" cx="-125" cy="-463" r="4" /><circle class="node" cx="339" cy="339" r="5" /></g>
   </svg>
   <div class="wrap stage">
-    <div class="intro">
+    <div class="intro slab">
       <h2 class="title">{m.h1}</h2>
       <p class="lead">{m.lead}</p>
       <fieldset class="kinds">
@@ -46,7 +46,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
       </div>
     </div>
 
-    <div class="panel glassy">
+    <div class="panel slab">
       <div><h2>{m.pick}</h2><p class="small tip">{m.tip}</p></div>
       <ul>
         {ids.map((id) => (
@@ -168,6 +168,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
   .mirror .tool:hover { color: var(--accent); }
 
   .mirror .panel { display: grid; gap: var(--s2); align-content: start; padding: var(--s2); }
+  .mirror .intro { padding: clamp(1.25rem, 2.2vw, 2rem); }
   .mirror .panel h2 { font-size: 1.625rem; font-weight: 400; letter-spacing: -0.03em; }
   /* Deneme çağrısı: nokta nokta gezen balon. İlk dokunuşta kaybolur. */
   .mirror .oval > .coach { position: absolute; z-index: 5; inset: var(--cy) auto auto var(--cx); width: auto; height: auto; display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.35rem 1.1rem 0.35rem 0.4rem; border: 0; border-radius: var(--r-pill); background: var(--accent); color: #fff; white-space: nowrap; box-shadow: 0 16px 40px -10px rgb(42 31 61 / 0.75); translate: -1.5rem calc(-100% - 20px); transition: left 0.8s var(--ease), top 0.8s var(--ease), background-color 0.2s; }

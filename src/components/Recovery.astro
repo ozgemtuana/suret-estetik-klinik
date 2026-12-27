@@ -13,7 +13,7 @@ const frames = Array.from({ length: to + 1 }, (_, n) => {
 }).concat({ cell: '✓', day: c.check, title: c.check, text: x.steps[3] });
 ---
 <section class="wrap section" aria-labelledby="calm">
-  <div class="recovery" data-frames={JSON.stringify(frames)}>
+  <div class="recovery slab" data-frames={JSON.stringify(frames)}>
     <div class="top"><h2 id="calm" data-lines>{c.h2}</h2><p>{c.lead}</p></div>
     <div class="now"><p class="when">{frames[0].day}</p><div><h3>{frames[0].title}</h3><p class="text">{frames[0].text}</p></div></div>
     <div class="strip" style={`--n:${frames.length}`}>

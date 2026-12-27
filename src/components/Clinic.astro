@@ -22,13 +22,13 @@ const spots = { karsilama: [[51, 62], [14, 72], [89, 50]], muayene: [[44, 52], [
       </div>
       <div class="say" aria-live="polite"><h3>{c.karsilama.spots[0][0]}</h3><p>{c.karsilama.spots[0][1]}</p></div>
     </div>
-    <div class="tile hours">
+    <div class="tile slab hours">
       <h3>{c.week}</h3><p><Status lang={lang} /></p>
       <ul>{c.days.map((d, i) => <li data-day={(i + 1) % 7} class:list={{ off: i > 4 }}><i aria-hidden="true"></i><b aria-hidden="true">{short(i)}</b><span class="sr">{d}: {i < 5 ? '09.00 - 18.00' : c.closed}</span></li>)}</ul>
       <p class="span" aria-hidden="true"><span>09.00 - 18.00</span><span>{c.closed}</span></p>
     </div>
-    <div class="tile next"><h3>{c.soon}</h3><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" />{Array.from({ length: 12 }, (_, i) => <path d="M50 6v6" transform={`rotate(${i * 30} 50 50)`} />)}<path class="h" d="M50 50V28" /><path class="m" d="M50 50V16" /><circle class="pin" cx="50" cy="50" r="2.5" /></svg><p class="slot" data-lang={lang}>{t[lang].hours}</p><Button href={routes.booking[lang]}>{c.take}</Button></div>
-    <fieldset class="tile ready"><legend>{c.ready}</legend><p class="ring" data-all={c.all}><b>0/3</b></p>{c.list.map((x, i) => <label><input type="checkbox" value={i} /><span>{x}</span></label>)}<p class="small quiet">{c.readyNote}</p></fieldset>
+    <div class="tile slab smoke next"><h3>{c.soon}</h3><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" />{Array.from({ length: 12 }, (_, i) => <path d="M50 6v6" transform={`rotate(${i * 30} 50 50)`} />)}<path class="h" d="M50 50V28" /><path class="m" d="M50 50V16" /><circle class="pin" cx="50" cy="50" r="2.5" /></svg><p class="slot" data-lang={lang}>{t[lang].hours}</p><Button href={routes.booking[lang]}>{c.take}</Button></div>
+    <fieldset class="tile slab ready"><legend>{c.ready}</legend><p class="ring" data-all={c.all}><b>0/3</b></p>{c.list.map((x, i) => <label><input type="checkbox" value={i} /><span>{x}</span></label>)}<p class="small quiet">{c.readyNote}</p></fieldset>
   </div>
 </section>
 <script>
@@ -85,6 +85,7 @@ const spots = { karsilama: [[51, 62], [14, 72], [89, 50]], muayene: [[44, 52], [
   .room button[aria-pressed='true']::before { inset: 5px; border-color: var(--accent); background: #fff; }
   .say { display: grid; align-content: start; gap: 0.3rem; min-height: 8rem; padding: var(--s3); }
   .say p { color: var(--stone); }
+  .next { --fog: 0.86; }
   .tile { display: grid; align-content: start; gap: var(--s2); padding: var(--s3); border-radius: var(--r-panel); background: #fff; }
   .hours ul { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.45rem; margin-top: var(--s1); }
   .hours li { display: grid; gap: 0.5rem; justify-items: center; font-size: 0.8125rem; color: var(--stone); }

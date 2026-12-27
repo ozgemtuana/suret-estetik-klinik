@@ -7,13 +7,13 @@ const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c
 ---
 <section class="wrap section cols faq" aria-labelledby="faq">
   <div class="intro" style="--span:4"><h2 id="faq" data-lines>{c.h2}</h2><p>{c.lead}</p></div>
-  <div style="--span:8">{c.list.map(([q, a], i) => <details name="sorular" open={!i}><summary><h3>{q}</h3></summary><p>{a}</p></details>)}</div>
+  <div class="list slab" style="--span:8">{c.list.map(([q, a], i) => <details name="sorular" open={!i}><summary><h3>{q}</h3></summary><p>{a}</p></details>)}</div>
 </section>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
 <style>
   .intro { display: grid; gap: var(--s2); align-content: start; }
-  details { border-top: 1px solid var(--soft-2); }
-  details:last-child { border-bottom: 1px solid var(--soft-2); }
+  .list { padding: 0.5rem clamp(1.25rem, 3vw, 2.5rem); }
+  details + details { border-top: 1px solid var(--soft-2); }
   summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 5rem; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: ''; flex: none; width: 18px; height: 18px; background: linear-gradient(var(--accent) 0 0) center / 18px 1.6px no-repeat, linear-gradient(var(--accent) 0 0) center / 1.6px 18px no-repeat; transition: rotate 0.4s var(--ease); }

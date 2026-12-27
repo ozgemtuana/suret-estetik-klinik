@@ -8,7 +8,7 @@ const c = t[lang].doctor;
   <figure style="--span:5"><img src="/img/klinik/muayene.webp" srcset="/img/klinik/muayene-s.webp 800w, /img/klinik/muayene.webp 1800w" sizes="(min-width: 1024px) 60rem, 100vw" width="1800" height="1013" loading="lazy" alt={t[lang].clinic.muayene.alt} />
     <figcaption><strong>{c.name}</strong><span>{c.tag}</span><p class="small">{c.role}</p></figcaption>
   </figure>
-  <div style="--span:7">
+  <div class="words slab" style="--span:7">
     <h2 id="doctor" data-lines>{c.h2}</h2>
     <blockquote>{c.say}</blockquote>
     <dl>{c.rules.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -22,6 +22,7 @@ const c = t[lang].doctor;
   figcaption { display: grid; gap: 0.35rem; justify-items: start; padding: var(--s3); }
   figcaption strong { font: 2.25rem/1.05 var(--font-head); }
   figcaption span { padding: 0.2rem 0.8rem; border: 1px solid rgb(241 236 248 / 0.6); border-radius: var(--r-pill); font-size: var(--size-small); }
+  .words { padding: clamp(1.5rem, 3vw, 3rem); }
   h2 { max-width: 13ch; }
   blockquote { max-width: 24ch; margin: var(--s3) 0 var(--s4); font: italic clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)/1.2 var(--font-head); color: var(--accent); }
   dl { display: grid; gap: var(--s3); margin: 0; }
@@ -29,5 +30,5 @@ const c = t[lang].doctor;
   dt { font-weight: 600; font-size: 1.125rem; }
   dd { margin: 0.25rem 0 0; color: var(--stone); }
   @media (min-width: 600px) { dl { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 1024px) { .doctor > div { padding-left: var(--s4); align-self: center; } }
+  @media (min-width: 1024px) { .doctor { gap: var(--s3); } }
 </style>

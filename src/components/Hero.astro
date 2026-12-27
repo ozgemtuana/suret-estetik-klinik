@@ -14,14 +14,14 @@ const arrow = 'M5 12h14M13 6l6 6-6 6';
   <div class="folds" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="figure"><img class="face" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 768px) 60rem, 22rem" width="1200" height="1200" alt={t[lang].mirror.alt} fetchpriority="high" /><i class="lens" aria-hidden="true"></i></div>
   <canvas aria-hidden="true"></canvas>
-  <div class="wrap inner">
+  <div class="wrap inner"><div class="plate slab smoke">
     <h1 id="hero"><span><b>{c.h1[0]}</b></span> <span><b><em>{c.h1[1]}</em></b></span></h1>
     <p class="lead">{c.lead}</p>
     <div class="row">
     <Button class="go-visit" href={routes.booking[lang]}>{t[lang].mirror.go}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></Button>
     <a class="btn ghost" href="#ayna">{c.tryTitle}</a>
     </div>
-  </div>
+  </div></div>
   <div class="guide">
     {Object.keys(areas).map((id, i) => (
       <a class="now" data-info={id} href={routes[id][lang]} hidden={i > 0}><span><strong>{treatments[id][lang].name}</strong><q>{treatments[id][lang].complaint}</q></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={arrow} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
@@ -127,6 +127,8 @@ const arrow = 'M5 12h14M13 6l6 6-6 6';
   h1 span { display: block; overflow: hidden; padding: 0.06em 0.08em 0.14em 0; margin-bottom: -0.12em; }
   h1 b { display: block; font-weight: 400; animation: line 1.15s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   h1 span + span b { animation-delay: 0.13s; }
+  @media (max-width: 767px) { h1 { font-size: clamp(2.2rem, 11.6vw, 3.1rem) !important; } .row { gap: 0.4rem !important; } .row .ghost { min-height: 52px !important; padding-inline: 0.6rem !important; font-size: 0.9375rem; } .row :global(.btn.go-visit) { min-height: 52px; gap: 0.4rem !important; padding-left: 0.95rem !important; font-size: 0.9375rem; } .row :global(.go-visit svg) { padding: 10px !important; } }
+  .plate { display: grid; gap: var(--s3); justify-items: start; width: fit-content; padding: clamp(1rem, 2.6vw, 2.5rem); }
   .lead { max-width: 25rem; font-size: 1.125rem; color: #e6dcf3; animation: rise 0.9s 0.35s var(--ease) backwards; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
   .row { gap: 0.6rem; }

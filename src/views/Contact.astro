@@ -10,14 +10,15 @@ const c = t[lang];
 ---
 <PageHead h1={c.contact.h1} lead={c.contact.lead} look="door" img="/img/klinik/karsilama.webp" small="/img/klinik/karsilama-s.webp" w={[800, 1800]} alt={t[lang].clinic.karsilama.alt} />
 <div class="wrap section cols">
-  <div style="--span:7"><ContactForm lang={lang} /></div>
-  <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p><p>{c.phone[1]} ({c.phone[2]})</p><Chat lang={lang} /><p class="small fine">{c.chat.note}</p></div>
+  <div class="write slab" style="--span:7"><ContactForm lang={lang} /></div>
+  <div class="place slab smoke" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p><p>{c.phone[1]} ({c.phone[2]})</p><Chat lang={lang} /><p class="small fine">{c.chat.note}</p></div>
 </div>
 <Away lang={lang} />
 <Map lang={lang} />
 <style>
-  .place { display: grid; gap: var(--s1); align-content: end; min-height: 18rem; padding: var(--s4); border-radius: var(--r-panel); background: radial-gradient(90% 70% at 80% 0%, #5b4680, transparent), var(--deep); color: var(--page); }
+  .place { --fog: 0.86; display: grid; gap: var(--s1); align-content: end; min-height: 18rem; padding: var(--s4); border-radius: var(--r-panel); background: radial-gradient(90% 70% at 80% 0%, #5b4680, transparent), var(--deep); color: var(--page); }
   .place h2 { margin-bottom: auto; }
+  .write { padding: clamp(1.25rem, 3vw, 2.5rem); }
   .fine { color: #d9cbee; }
   .cols { align-items: start; }
   @media (min-width: 1024px) { .place { grid-column: 9 / span 4 !important; min-height: 26rem; } }
