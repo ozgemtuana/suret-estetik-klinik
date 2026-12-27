@@ -1,4 +1,5 @@
 // Hero sahnesi: dalgalanan ipek, portre ve portreyi kıran cam küreler tek bir Three.js yüzeyinde çizilir.
+import { SHARDS } from '../shards.js';
 import { Vector3, WebGLRenderer, Camera, Scene, Mesh, PlaneGeometry, ShaderMaterial, Texture, Vector2, Vector4, LinearFilter } from 'three';
 
 // x, y: sahneye oran (0-1) · r: yüksekliğe oran · front: portrenin önünde mi · depth: fareyle kayma payı
@@ -14,7 +15,6 @@ const BALLS = [
 const LIGHTS = { studio: [[1, 1, 1], [1, 1, 1]], day: [[1.06, 1.03, 0.96], [1.42, 1.22, 1.12]], night: [[0.62, 0.55, 0.76], [0.58, 0.46, 0.76]] };
 
 // Ana kürenin cam parçaları: küre içindeki merkezleri (-1..1) ve dönme hızları
-const SHARDS = [[0.05, 0.08, 0.5], [-0.62, 0.42, -1.1], [-0.12, 0.72, 0.9], [0.55, 0.6, -0.7], [0.78, 0.02, 1.3], [0.5, -0.55, -0.9], [-0.05, -0.62, 0.6], [-0.6, -0.5, 1.1], [-0.72, -0.05, -0.6]];
 
 const fragmentShader = /* glsl */ `
 #define S ${SHARDS.length}

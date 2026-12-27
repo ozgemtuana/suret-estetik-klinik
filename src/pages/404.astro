@@ -1,11 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Orb from '../components/Orb.astro';
 import Button from '../components/Button.astro';
 import { t, routes } from '../content.js';
 ---
 <Layout lang="tr" page="404" title={t.tr.lost.title} desc={t.tr.lost.lead}>
   <section class="night"><div class="folds" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">
-    <div class="orb" aria-hidden="true"></div>
+    <button type="button" class="break" aria-label="Küreyi kır ya da topla / Break or join the sphere" aria-pressed="false"><Orb /></button>
     {['tr', 'en'].map((lang) => (
       <div class="say" lang={lang}>
         {lang === 'tr' ? <h1>{t[lang].lost.h1}</h1> : <h2>{t[lang].lost.h1}</h2>}
@@ -14,9 +15,13 @@ import { t, routes } from '../content.js';
     ))}
   </div></section>
 </Layout>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('.break')!;
+  b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.firstElementChild!.classList.toggle('apart'))));
+</script>
 <style>
   .wrap { display: grid; gap: var(--s4); align-items: center; min-height: 80svh; padding-block: var(--s4); }
-  .oval::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgb(241 244 239 / 0.16) 39% 47%, transparent 48% 52%, rgb(241 244 239 / 0.1) 53% 56%, transparent 57%); }
-  .say { display: grid; gap: var(--s2); }
-  @media (min-width: 1024px) { .wrap { grid-template-columns: 3.5fr 5fr 3.5fr; column-gap: var(--s4); } .oval { width: 100%; } }
+  .break { --orb: min(56vw, 17rem); justify-self: center; padding: 2rem; border: 0; border-radius: 50%; background: none; }
+  .say { position: relative; z-index: 1; display: grid; gap: var(--s2); }
+  @media (min-width: 1024px) { .wrap { grid-template-columns: 3.5fr 5fr 3.5fr; column-gap: var(--s4); } }
 </style>

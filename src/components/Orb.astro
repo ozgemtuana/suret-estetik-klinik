@@ -1,0 +1,24 @@
+---
+// Hero'daki kürenin sayfada gezen hafif hali: aynı dokuz parça, yalnızca CSS ile. mode: burst (kaydırınca dağılır), join (birleşir), still (bütün durur).
+import { SHARDS, cells } from '../shards.js';
+const { mode = 'still', class: cls } = Astro.props;
+const clip = cells();
+// animation-timeline satır içinde: derleyici stil dosyasında onu kısaltmaya katıp geçersiz kılıyor.
+---
+<div class:list={['sphere', mode, cls]} aria-hidden="true">{SHARDS.map(([x, y, r], i) => <i style={`clip-path:${clip[i]};--x:${(x * 90).toFixed()}%;--y:${(-y * 90).toFixed()}%;--r:${(r * 60).toFixed()}deg${mode === 'still' ? '' : ';animation-timeline:--orb'}`}></i>)}</div>
+<style is:global>
+  .sphere { position: relative; width: var(--orb, 11rem); aspect-ratio: 1; pointer-events: none; }
+  .sphere i { position: absolute; inset: 0; background: radial-gradient(60% 45% at 32% 22%, rgb(255 255 255 / 0.95), transparent 70%), radial-gradient(55% 35% at 70% 84%, rgb(255 255 255 / 0.6), transparent 70%), radial-gradient(circle, rgb(185 163 217 / 0.35) 30%, var(--soft-2) 62%, var(--accent) 71%); }
+  .sphere.apart i { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sphere i { transition: transform 0.9s var(--ease); }
+    .sphere.still { animation: float 7s ease-in-out infinite alternate; }
+    @supports (animation-timeline: view()) {
+      .sphere.burst, .sphere.join { view-timeline: --orb; }
+      .sphere.burst i { animation: apart linear both; animation-range: cover 35% cover 90%; }
+      .sphere.join i { animation: apart linear both reverse; animation-range: entry 0% cover 48%; }
+    }
+  }
+  @keyframes apart { to { transform: translate(calc(var(--x) * 1.4), calc(var(--y) * 1.4)) rotate(var(--r)) scale(0.8); } }
+  @keyframes float { to { transform: translateY(-14px) rotate(8deg); } }
+</style>
