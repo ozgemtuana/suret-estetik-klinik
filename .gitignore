@@ -7,3 +7,7 @@ dist/
 skills-lock.json
 # PSD dosyalari teslim zip inde; depoda onizlemeleri var
 tasarim/*.psd
+
+# Kisisel calisma notlari
+KONTROL.md
+YAPILACAKLAR.md
