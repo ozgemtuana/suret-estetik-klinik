@@ -5,11 +5,10 @@ import Away from '../components/Away.astro';
 import Map from '../components/Map.astro';
 import Chat from '../components/Chat.astro';
 import { t } from '../content.js';
-import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 const c = t[lang];
 ---
-<PageHead h1={c.contact.h1} lead={c.contact.lead} face="filler" alt={t[lang].closeup(treatments.filler[lang].area)} />
+<PageHead h1={c.contact.h1} lead={c.contact.lead} look="door" img="/img/klinik/karsilama.webp" small="/img/klinik/karsilama-s.webp" w={[800, 1800]} alt={t[lang].clinic.karsilama.alt} />
 <div class="wrap section cols">
   <div style="--span:7"><ContactForm lang={lang} /></div>
   <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p><p>{c.phone[1]} ({c.phone[2]})</p><Chat lang={lang} /><p class="small fine">{c.chat.note}</p></div>

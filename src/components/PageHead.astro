@@ -1,12 +1,14 @@
 ---
 import Orb from './Orb.astro';
-// İç sayfa başlığı: hero ile aynı koyu ipek pano. face: sağda duran portre kırpımı.
-const { h1, lead, face, name, alt = '', img = `/img/woman/${face}.webp`, small = `/img/woman/${face}-s.webp`, w = [400, 800] } = Astro.props;
+import { who, t } from '../content.js';
+// İç sayfa başlığı: hero ile aynı koyu ipek pano. face: işlemin portre kırpımı. look: girişin açılışı (duo: iki kişi yan yana gelir, light: ışık yanar, door: kapı gibi açılır).
+const { h1, lead, face, name, alt = '', look, lang, img = face && `/img/${who(face)}/${face}.webp`, small = face && `/img/${who(face)}/${face}-s.webp`, w = [400, 800] } = Astro.props;
 ---
 <section class="head night">
   <div class="folds" aria-hidden="true"><i></i><i></i><i></i></div>
-  <img class="face" src={img} srcset={face ? `${small} 320w, /img/woman/${face}-m.webp 560w, ${img} 720w` : `${small} ${w[0]}w, ${img} ${w[1]}w`} sizes="(min-width: 768px) 40vw, 60vw" width="720" height="900" alt={alt} style={name && `view-transition-name: ${name}`} fetchpriority="high" />
-  <Orb class="mini" />
+  {look === 'duo' && <div class="duo">{['man', 'woman'].map((k) => <img data-fixed src={`/img/${k}/portrait-640.webp`} width="640" height="640" alt={`${t[lang].mirror[k]}, ${t[lang].hero.model}`} fetchpriority="high" />)}</div>}
+  {img && <img data-fixed class:list={['face', look]} src={img} srcset={face ? `${small} 320w, /img/${who(face)}/${face}-m.webp 560w, ${img} 720w` : `${small} ${w[0]}w, ${img} ${w[1]}w`} sizes={look ? '(min-width: 768px) 62vw, 100vw' : '(min-width: 768px) 40vw, 60vw'} width="720" height="900" alt={alt} style={name && `view-transition-name: ${name}`} fetchpriority="high" />}
+  <Orb class={img || look ? 'mini' : 'mini solo'} />
   <div class="wrap"><h1><span><b>{h1}</b></span></h1><p>{lead}</p><slot /></div>
 </section>
 <style>
@@ -19,7 +21,28 @@ const { h1, lead, face, name, alt = '', img = `/img/woman/${face}.webp`, small =
   .head :global(.mini) { --orb: clamp(5.5rem, 10vw, 9.5rem); position: absolute; right: 47%; top: 22%; view-transition-name: orb; }
   @media (max-width: 767px) { .head :global(.mini) { right: auto; left: var(--gutter); top: 6.5rem; } }
   .face { position: absolute; z-index: -1; right: 0; top: 0; width: 62%; height: 62%; object-fit: cover; object-position: 50% 30%; opacity: 0.9; mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 55%, transparent); mask-composite: intersect; }
+  .duo { position: absolute; z-index: -1; right: -6%; top: 4.5rem; width: 92%; height: 52%; mask-image: linear-gradient(#000 62%, transparent); }
+  .duo img { position: absolute; bottom: 0; height: 100%; width: auto; max-width: none; }
+  .duo img:first-child { left: 6%; }
+  .duo img:last-child { right: 0; height: 96%; }
+  .face.light, .face.door { width: 100%; mask-image: linear-gradient(#000 45%, transparent); mask-composite: add; }
+  .head :global(.mini.solo) { --orb: clamp(9rem, 24vw, 22rem); right: 12%; top: 18%; left: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    .duo img { animation: from-left 1.3s var(--ease) backwards; }
+    .duo img:last-child { animation-name: from-right; }
+    .light { animation: lamp 1.8s 0.15s ease-out backwards; }
+    .door { animation: door 1.5s cubic-bezier(0.7, 0, 0.2, 1) backwards; }
+  }
+  @keyframes from-left { from { transform: translateX(-28%); opacity: 0.2; } }
+  @keyframes from-right { from { transform: translateX(28%); opacity: 0.2; } }
+  @keyframes lamp { from { filter: brightness(0.18) saturate(0.6); } }
+  @keyframes door { from { clip-path: inset(0 47% 0 47%); } to { clip-path: inset(0); } }
+  .head:has(.light, .door)::after { content: ''; position: absolute; inset: 0 0 auto; height: 9rem; z-index: -1; background: linear-gradient(rgb(42 31 61 / 0.88), rgb(42 31 61 / 0.6) 50%, transparent); }
   @media (min-width: 768px) {
+    .duo { right: 0; top: auto; bottom: 0; width: 58%; height: 94%; mask-image: linear-gradient(90deg, transparent, #000 14%); }
+    .duo img:first-child { left: 0; }
+    .duo img:last-child { right: -4%; }
+    .face.light, .face.door { width: 62% !important; mask-image: linear-gradient(90deg, transparent, #000 40%); }
     .head { min-height: min(40rem, 78svh); }
     .wrap { padding-block: 9rem var(--s5); }
     .head :global(.mini) { --orb: clamp(5.5rem, 10vw, 9.5rem); position: absolute; right: 47%; top: 22%; view-transition-name: orb; }

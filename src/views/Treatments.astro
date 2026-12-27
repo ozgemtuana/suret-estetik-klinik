@@ -6,7 +6,7 @@ import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 const c = t[lang];
 ---
-<PageHead h1={c.treatments.h1} lead={c.treatments.lead} face="lift" alt={t[lang].closeup(treatments.lift[lang].area)} />
+<PageHead h1={c.treatments.h1} lead={c.treatments.lead} look="duo" lang={lang} />
 {Object.entries(c.groups).map(([g, title]) => (
   <section class="wrap section" aria-labelledby={g}>
     <h2 id={g} data-lines>{title}</h2>

@@ -4,7 +4,7 @@ import { t } from '../content.js';
 const { lang } = Astro.props;
 const c = t[lang].privacy;
 ---
-<PageHead h1={c.h1} lead={c.lead} img="/img/klinik/karsilama.webp" small="/img/klinik/karsilama-s.webp" w={[800, 1800]} alt={t[lang].clinic.karsilama.alt} />
+<PageHead h1={c.h1} lead={c.lead} />
 <div class="wrap section parts">
   {c.parts.map(([k, v]) => <section class="cols"><h2 style="--span:5">{k}</h2><p style="--span:7">{v}</p></section>)}
   <p class="small quiet">{t[lang].updated}</p>

@@ -2,8 +2,7 @@
 import PageHead from '../components/PageHead.astro';
 import BookingForm from '../components/BookingForm.astro';
 import { t } from '../content.js';
-import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 ---
-<PageHead h1={t[lang].booking.h1} lead={t[lang].booking.lead} face="eyebag" alt={t[lang].closeup(treatments.eyebag[lang].area)} />
+<PageHead h1={t[lang].booking.h1} lead={t[lang].booking.lead} look="light" img="/img/klinik/muayene.webp" small="/img/klinik/muayene-s.webp" w={[800, 1800]} alt={t[lang].clinic.muayene.alt} />
 <div class="wrap section"><BookingForm lang={lang} /></div>

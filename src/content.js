@@ -11,6 +11,8 @@ export const routes = {
   contact: { tr: '/iletisim/', en: '/en/contact/' },
   privacy: { tr: '/gizlilik/', en: '/en/privacy/' },
 };
+// İşlem kartı ve sayfasında kimin yüzü durur: kadın ve erkek karışık.
+export const who = (id) => (['eyelid', 'masseter', 'botox', 'lift'].includes(id) ? 'man' : 'woman');
 export const nav = ['home', 'treatments', 'shop', 'booking', 'contact'];
 
 export const t = {
