@@ -2,30 +2,43 @@
 import Opening from './Opening.astro';
 import Button from './Button.astro';
 import { t, routes } from '../content.js';
+import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 const c = t[lang].hero;
+// Merceğin durakları: portredeki yeri (0-1)
+const areas = { nose: [0.5, 0.475], eyelid: [0.397, 0.385], filler: [0.5, 0.612], botox: [0.498, 0.25], eyebag: [0.6, 0.44], masseter: [0.664, 0.636] };
+const arrow = 'M5 12h14M13 6l6 6-6 6';
 ---
 <Opening />
 <section class="hero night" aria-labelledby="hero">
   <div class="folds" aria-hidden="true"><i></i><i></i><i></i></div>
-  <img class="face" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 768px) 60rem, 22rem" width="1200" height="1200" alt={t[lang].mirror.alt} fetchpriority="high" />
+  <div class="figure"><img class="face" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 768px) 60rem, 22rem" width="1200" height="1200" alt={t[lang].mirror.alt} fetchpriority="high" /><i class="lens" aria-hidden="true"></i></div>
   <canvas aria-hidden="true"></canvas>
-  <span class="ball" aria-hidden="true"></span>
   <div class="wrap inner">
     <h1 id="hero"><span><b>{c.h1[0]}</b></span> <span><b><em>{c.h1[1]}</em></b></span></h1>
     <p class="lead">{c.lead}</p>
     <div class="row">
     <Button class="go-visit" href={routes.booking[lang]}>{t[lang].mirror.go}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></Button>
+    <a class="btn ghost" href="#ayna">{c.tryTitle}</a>
+    </div>
+  </div>
+  <div class="guide">
+    {Object.keys(areas).map((id, i) => (
+      <a class="now" data-info={id} href={routes[id][lang]} hidden={i > 0}><span><strong>{treatments[id][lang].name}</strong><q>{treatments[id][lang].complaint}</q></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={arrow} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+    ))}
+    <fieldset class="areas"><legend class="sr">{c.lens}</legend>
+      {Object.entries(areas).map(([id, [x, y]], i) => <label><input type="radio" name="bolge" value={id} data-x={x} data-y={y} checked={!i} aria-label={treatments[id][lang].area} /><img src={`/img/woman/${id}-s.webp`} width="320" height="400" loading="lazy" alt={t[lang].closeup(treatments[id][lang].area)} /></label>)}
+    </fieldset>
+    <p class="model">{c.model}</p>
+  </div>
+  <div class="corner">
     <fieldset class="light"><legend class="sr">{t[lang].light.label}</legend>
       {[['studio', 'M7 3h10l3 9H4zM12 12v6M8 21h8'], ['day', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5'], ['night', 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5']].map(([id, d], i) => (
         <label><input type="radio" name="light" value={id} checked={!i} /><span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg><b>{t[lang].light[id]}</b></span></label>
       ))}
     </fieldset>
-    </div>
-  </div>
-  <p class="model">{c.model}</p>
-  <a class="try" href="#ayna"><img src="/img/woman/nose-s.webp" width="320" height="400" alt={t[lang].mirror.alt} /><span><strong>{c.tryTitle}</strong><span>{c.tryText}</span></span></a>
   <button type="button" class="still" aria-pressed="false" aria-label={t[lang].mirror.still}><i aria-hidden="true"></i></button>
+  </div>
 </section>
 <script>
   const hero = document.querySelector<HTMLElement>('.hero')!;
@@ -37,6 +50,26 @@ const c = t[lang].hero;
   const lit = () => { hero.dataset.light = light(); silk?.light(light()); };
   hero.querySelector('.light')!.addEventListener('change', lit);
   lit(); // tarayıcı geri dönüşte seçimi hatırlar
+  // Mercek: imleç yüzdeyken onu izler, değilse seçili bölgede durur; kimse dokunmazsa kendi gezer.
+  const figure = hero.querySelector<HTMLElement>('.figure')!, guide = hero.querySelector<HTMLElement>('.guide')!, stops = [...hero.querySelectorAll<HTMLInputElement>('[name=bolge]')];
+  let touched = 0, over = false;
+  const chosen = () => stops.find((s) => s.checked)!;
+  const aim = () => {
+    if (scrollY > 24) return silk?.aim(null, 0);
+    const s = chosen(), f = figure.getBoundingClientRect(), r = hero.getBoundingClientRect();
+    silk?.aim(f.left - r.left + Number(s.dataset.x) * f.width, f.top - r.top + Number(s.dataset.y) * f.height);
+  };
+  const visit = (s: HTMLInputElement) => {
+    s.checked = true;
+    figure.style.setProperty('--x', s.dataset.x!); figure.style.setProperty('--y', s.dataset.y!);
+    guide.querySelectorAll<HTMLElement>('.now').forEach((a) => { a.hidden = a.dataset.info !== s.value; });
+  };
+  visit(chosen());
+  guide.addEventListener('change', () => { touched = performance.now(); visit(chosen()); aim(); });
+  if (!calm) setInterval(() => {
+    if (!seen || document.hidden || over || still.getAttribute('aria-pressed') === 'true' || guide.matches(':hover, :focus-within') || (touched && performance.now() - touched < 9000)) return;
+    visit(stops[(stops.indexOf(chosen()) + 1) % stops.length]); aim();
+  }, 3800);
   const run = () => (seen && !document.hidden && still.getAttribute('aria-pressed') !== 'true' ? silk?.play() : silk?.stop());
 
   // Ağır sahne yalnızca geniş ekranda ve sayfa açıldıktan sonra yüklenir; telefonda CSS ipeği kalır.
@@ -47,7 +80,8 @@ const c = t[lang].hero;
         const [{ createSilk }] = await Promise.all([import('../scripts/silk.js'), face.decode()]);
         silk = await createSilk(hero.querySelector('canvas')!, face);
         silk.light(light());
-        const roll = () => silk!.burst(Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.75) - 0.04)));
+        const roll = () => { silk!.burst(Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.75) - 0.1))); if (!over || scrollY > 24) aim(); };
+        addEventListener('resize', aim);
         addEventListener('scroll', roll, { passive: true });
         roll();
         run();
@@ -55,8 +89,13 @@ const c = t[lang].hero;
       } catch (e) { console.warn(e); } // WebGL yoksa görsel ve CSS ipeği yeterli
     };
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
-    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); silk?.point(e.clientX - r.left, e.clientY - r.top); }, { passive: true });
-    hero.addEventListener('pointerleave', () => silk?.point(null, 0));
+    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); silk?.point(e.clientX - r.left, e.clientY - r.top);
+      const f = figure.getBoundingClientRect(), x = (e.clientX - f.left) / f.width, y = (e.clientY - f.top) / f.height;
+      const was = over; over = scrollY <= 24 && x > 0.28 && x < 0.72 && y > 0.22 && y < 0.74 && !(e.target as Element).closest('.guide, .corner, a, button');
+      if (over) { silk?.aim(e.clientX - r.left, e.clientY - r.top); touched = performance.now(); visit(stops.reduce((a, b) => (Math.hypot(Number(b.dataset.x) - x, Number(b.dataset.y) - y) < Math.hypot(Number(a.dataset.x) - x, Number(a.dataset.y) - y) ? b : a))); }
+      else if (was) aim();
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => { silk?.point(null, 0); over = false; aim(); });
 
     // Düğme, imleç yaklaşınca ona doğru hafifçe kayar.
     const go = hero.querySelector<HTMLElement>('.go-visit')!;
@@ -75,19 +114,25 @@ const c = t[lang].hero;
   .hero > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero > canvas { opacity: 0; transition: opacity 1.2s; }
   .hero.live > canvas { opacity: 1; }
-  .face { position: absolute; bottom: 0; left: 50%; height: min(48svh, 108vw); width: auto; max-width: none; aspect-ratio: 1; translate: -50% 0; filter: saturate(0.92) brightness(0.94); mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent), linear-gradient(#000 70%, rgb(0 0 0 / 0.35)); mask-composite: intersect; animation: near 1.8s var(--ease); }
+  .figure { --x: 0.5; --y: 0.475; position: absolute; bottom: 9.5rem; left: 50%; height: min(38svh, 92vw); aspect-ratio: 1; translate: -50% 0; }
+  .face { width: 100%; height: 100%; filter: saturate(0.92) brightness(0.94); mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent), linear-gradient(#000 70%, transparent); mask-composite: intersect; animation: near 1.8s var(--ease); }
+  /* Telefonda ve 3D'siz ekranda mercek: portrenin 1.5 kat büyütülmüş hali, saf CSS. */
+  .lens { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(40% 26% at 34% 16%, rgb(255 255 255 / 0.5), transparent), radial-gradient(circle, transparent 58%, rgb(185 163 217 / 0.35) 66%, rgb(241 236 248 / 0.75) 71%), url('/img/woman/portrait-640.webp') calc((var(--x) * 1.5 - 0.13) / 1.24 * 100%) calc((var(--y) * 1.5 - 0.13) / 1.24 * 100%) / 577% 577% no-repeat, #6b5594; box-shadow: 0 0 0 1.5px rgb(241 236 248 / 0.7), 0 22px 44px -14px rgb(42 31 61 / 0.75); transition: left 1s var(--ease), top 1s var(--ease), background-position 1s var(--ease); }
+  .live .lens { display: none; }
 
   .live .folds i, .hero:has(.still[aria-pressed='true']) .folds i { animation-play-state: paused; }
 
-  .inner { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--s3); padding-block: 6.5rem var(--s4); }
+  .inner { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--s3); padding-block: 6rem calc(min(38svh, 92vw) + 7.5rem); }
   h1 { font-size: clamp(3.1rem, 1.8rem + 5.1vw, 6.5rem); line-height: 0.98; letter-spacing: -0.025em; text-wrap: nowrap; }
   h1 span { display: block; overflow: hidden; padding: 0.06em 0.08em 0.14em 0; margin-bottom: -0.12em; }
   h1 b { display: block; font-weight: 400; animation: line 1.15s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
   h1 span + span b { animation-delay: 0.13s; }
   .lead { max-width: 25rem; font-size: 1.125rem; color: #e6dcf3; animation: rise 0.9s 0.35s var(--ease) backwards; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-  @media (max-width: 767px) { .row :global(.btn.go-visit) { gap: 0.9rem; padding-left: 1.4rem; } }
-  @media (min-width: 1024px) { .row { flex-direction: column; align-items: start; gap: var(--s3); } }
+  .row { gap: 0.6rem; }
+  .row :global(.btn.go-visit) { gap: 0.6rem; padding-left: 1.15rem; }
+  .row .ghost { min-height: 60px; padding-inline: 1rem; }
+  @media (max-width: 420px) { .row .ghost { padding-inline: 0.8rem; font-size: 0.9375rem; } }
   .light { display: inline-flex; padding: 4px; border: 1px solid rgb(255 255 255 / 0.28); border-radius: var(--r-pill); background: rgb(42 31 61 / 0.5); animation: rise 0.9s 0.55s var(--ease) backwards; }
   .light label { position: relative; }
   .light input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -96,43 +141,47 @@ const c = t[lang].hero;
   .light input:hover + span { background: rgb(255 255 255 / 0.12); }
   .light :checked + span, .light input:checked:hover + span { background: var(--page); color: var(--ink); }
   .light :focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
-  @media (max-width: 1023px) { .light b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  .light b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .face, .folds i { transition: filter 0.9s, opacity 0.9s; }
   [data-light='day'] .face { filter: brightness(1.03) sepia(0.16) saturate(1.12); }
   [data-light='night'] .face { filter: brightness(0.6) saturate(0.75) hue-rotate(-8deg); }
   [data-light='day'] .folds { filter: sepia(0.35) brightness(1.12); }
   [data-light='night'] .folds { filter: brightness(0.62); }
 
-  .model { position: absolute; z-index: 1; right: 1.1rem; bottom: 7.1rem; max-width: none; padding: 0.3rem 0.7rem; border-radius: var(--r-pill); background: rgb(42 31 61 / 0.6); font-size: 0.75rem; color: #e6dcf3; }
-  /* Telefonda ana küre: hafif CSS camı. Geniş ekranda sahnenin kendi küresi görünür. */
-  .ball { position: absolute; right: -9%; bottom: 31%; width: 38vw; max-width: 15rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(38% 30% at 32% 22%, rgb(255 255 255 / 0.75), transparent 70%), radial-gradient(45% 45% at 62% 66%, rgb(241 236 248 / 0.45), transparent), radial-gradient(circle, transparent 52%, rgb(185 163 217 / 0.55) 68%, rgb(241 236 248 / 0.8)); box-shadow: inset 0 0 34px rgb(241 236 248 / 0.35), 0 26px 60px -20px rgb(42 31 61 / 0.7); animation: breathe 6s ease-in-out infinite alternate; }
-  .live .ball { display: none; }
-  .hero:has(.still[aria-pressed='true']) .ball { animation-play-state: paused; }
-  @keyframes breathe { from { scale: 0.96; } to { scale: 1.04; translate: 0 -10px; } }
-
-  .try { position: absolute; z-index: 1; left: var(--s2); right: var(--s2); bottom: var(--s2); display: flex; align-items: center; gap: var(--s2); padding: 0.6rem; border: 1px solid rgb(255 255 255 / 0.28); border-radius: 22px; background: rgb(42 31 61 / 0.55); backdrop-filter: blur(18px) saturate(1.3); text-decoration: none; transition: background-color 0.3s, transform 0.5s var(--ease); }
-  .try:hover { background: rgb(42 31 61 / 0.75); transform: translateY(-4px); }
-  .try img { width: 64px; height: 64px; object-fit: cover; border-radius: 14px; }
-  .try > span { display: grid; gap: 0.1rem; line-height: 1.35; }
-  .try strong { font: 400 1.375rem/1.15 var(--font-head); }
-  .try span span { font-size: var(--size-small); color: #e6dcf3; }
-
-  .still { position: absolute; z-index: 2; right: var(--s2); top: 5.25rem; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 50%; background: rgb(42 31 61 / 0.5); color: inherit; }
+  .guide { position: absolute; z-index: 1; inset: auto 0.75rem 0.75rem; display: grid; gap: 0.75rem; padding: 0.85rem; border: 1px solid rgb(255 255 255 / 0.24); border-radius: 22px; background: linear-gradient(140deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03)), rgb(42 31 61 / 0.62); backdrop-filter: blur(20px) saturate(1.3); }
+  .now { display: grid; grid-template-columns: 1fr 48px; align-items: center; gap: 0.75rem; text-decoration: none; }
+  .now[hidden] { display: none; }
+  .now span { display: grid; gap: 0.2rem; animation: rise 0.6s var(--ease); }
+  .now strong { font: 400 1.625rem/1.05 var(--font-head); }
+  .now q { quotes: none; font-size: var(--size-small); color: #e6dcf3; }
+  .now svg { box-sizing: border-box; width: 48px; height: 48px; padding: 13px; border-radius: 50%; background: var(--page); color: var(--ink); transition: transform 0.4s var(--ease); }
+  .now:hover svg { transform: translateX(4px); }
+  .areas { display: flex; justify-content: space-between; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .areas label { position: relative; width: 46px; height: 46px; }
+  .areas input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .areas img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; outline: 1.5px solid rgb(255 255 255 / 0.25); outline-offset: 0; opacity: 0.72; transition: opacity 0.3s, outline 0.3s; }
+  .areas input:hover + img { opacity: 1; }
+  .areas :checked + img { opacity: 1; outline: 2px solid #fff; outline-offset: 3px; }
+  .areas :focus-visible + img { outline: 3px solid #fff; outline-offset: 5px; }
+  .model { max-width: none; font-size: 0.75rem; color: #d9cbee; }
+  .corner { display: contents; }
+  .corner .light { position: absolute; z-index: 2; right: 0.75rem; bottom: 17.25rem; flex-direction: column; }
+  .corner .still { right: 1rem; top: auto; bottom: 13.75rem; }
+  .still { position: absolute; z-index: 2; right: 1.25rem; top: 14.6rem; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 50%; background: rgb(42 31 61 / 0.5); color: inherit; }
   .still i { width: 10px; height: 12px; border: solid currentColor; border-width: 0 3px; }
   .still[aria-pressed='true'] i { width: 0; height: 0; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
 
   @media (min-width: 768px) {
-    .inner { padding-top: 8rem; }
-    .model { right: var(--s3); bottom: 8.4rem; }
-    .try { left: auto; right: var(--s3); bottom: var(--s3); width: 21rem; }
-    .still { top: auto; right: auto; left: var(--s3); bottom: var(--s3); }
-    .face { height: 62svh; left: 58%; }
+    .inner { padding-block: 8rem 34rem; }
+    .guide { inset: auto var(--s3) var(--s3) auto; width: 22rem; padding: 1rem; }
+    .corner { position: absolute; z-index: 2; left: var(--s3); bottom: var(--s3); display: flex; align-items: center; gap: 0.75rem; }
+    .corner .light, .corner .still { position: static; flex-direction: row; }
+    .figure { bottom: 0; left: 50%; height: 60svh; }
   }
   @media (min-width: 1024px) {
-    .hero { min-height: max(38rem, calc(100svh - 1rem)); align-content: center; }
-    .inner { padding-block: 6rem 4rem; }
-    .light span { padding: 0 1rem 0 0.75rem; }
-    .face { left: 72%; height: 95%; }
+    .hero { min-height: max(40rem, calc(100svh - 1rem)); align-content: center; }
+    .inner { padding-block: 6rem 5rem; }
+    .figure { left: 69%; height: 95%; }
     .live .face { opacity: 0; animation: none; }
   }
   @media (prefers-reduced-motion: reduce) { .still { display: none; } }

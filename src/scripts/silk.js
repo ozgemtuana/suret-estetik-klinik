@@ -19,7 +19,7 @@ const SHARDS = [[0.05, 0.08, 0.5], [-0.62, 0.42, -1.1], [-0.12, 0.72, 0.9], [0.5
 const fragmentShader = /* glsl */ `
 #define S ${SHARDS.length}
 #define N ${BALLS.length}
-uniform vec2 uSize, uFrame, uMouse; uniform vec3 uSkin, uCloth; uniform float uTime, uBurst; uniform vec3 uShards[S]; uniform vec4 uFace, uBalls[N]; uniform sampler2D uMap;
+uniform vec2 uSize, uFrame, uMouse; uniform vec3 uSkin, uCloth; uniform float uTime, uBurst, uLens; uniform vec3 uShards[S]; uniform vec4 uFace, uBalls[N]; uniform sampler2D uMap;
 
 float fold(vec2 p) {
   float t = uTime * 0.13;
@@ -77,6 +77,13 @@ vec3 glow(vec2 d) {
   float core = exp(-3.2 * dot(p, p)), veil = pow(0.5 + 0.25 * (a + b), 3.0);
   return (vec3(0.73, 0.64, 0.85) * veil * 0.5 + vec3(0.95, 0.92, 0.97) * core * (0.24 + 0.05 * sin(uTime * 0.9))) * smoothstep(1.0, 0.3, length(d));
 }
+// Merceğin ölçü halkası ve üstünden geçen tarama çizgisi
+vec3 reticle(vec2 d) {
+  float l = length(d), a = atan(d.y, d.x) / 6.283 + uTime * 0.006;
+  float ring = smoothstep(0.012, 0.0, abs(l - 0.74)) * 0.22 + step(0.9, fract(a * 48.0)) * smoothstep(0.02, 0.0, abs(l - 0.79)) * 0.5;
+  float y = d.y - sin(uTime * 0.9) * 0.7, scan = smoothstep(0.014, 0.0, abs(y)) * 0.32 + smoothstep(0.3, 0.0, y) * step(0.0, y) * 0.07;
+  return vec3(0.9, 0.84, 0.98) * (ring + scan * step(l, 0.74));
+}
 vec3 shatter(vec3 c, vec2 q) {
   vec2 d = (q - uBalls[0].xy) / uBalls[0].z; float fade = 1.0 - smoothstep(0.7, 1.0, uBurst);
   if (dot(d, d) > pow(1.1 + 4.0 * uBurst, 2.0)) return c;
@@ -105,9 +112,10 @@ void main() {
     vec2 d = (q - uBalls[i].xy) / uBalls[i].z; float r = dot(d, d);
     if (r < 1.0) {
       vec2 k = bend(d, uBalls[i].z);
+      if (i == 0) k = mix(k, -d * uBalls[i].z * 0.32 * (1.0 - r * r * 0.7), uLens);   // mercek: ortada 1.5 kat büyütür, kenarda yüze karışır
       vec3 g = vec3(scene(q + k * 0.97).r, scene(q + k).g, scene(q + k * 1.03).b);   // camda hafif renk ayrışması
-      if (i == 0) g += glow(d);
-      c = mix(c, shine(g, d), smoothstep(0.0, 2.5 / uBalls[i].z, 1.0 - r));
+      if (i == 0) g = mix(g + glow(d), g + reticle(d), uLens);
+      c = mix(c, mix(g, shine(g, d), i == 0 ? 1.0 - 0.5 * uLens : 1.0), smoothstep(0.0, 2.5 / uBalls[i].z, 1.0 - r));
     }
   }
   gl_FragColor = vec4(c + (fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.23))) * 43758.5) - 0.5) / 255.0, 1.0);
@@ -118,13 +126,14 @@ export async function createSilk(canvas, face) {
   const map = new Texture();
   map.minFilter = map.magFilter = LinearFilter;
   map.generateMipmaps = false;
-  const u = { uSkin: { value: new Vector3(1, 1, 1) }, uCloth: { value: new Vector3(1, 1, 1) }, uSize: { value: new Vector2() }, uFrame: { value: new Vector2() }, uMouse: { value: new Vector2(1.3, 0.6) }, uTime: { value: 4 }, uBurst: { value: 0 }, uShards: { value: SHARDS.map((s) => new Vector3(...s)) }, uFace: { value: new Vector4() }, uBalls: { value: BALLS.map(() => new Vector4()) }, uMap: { value: map } };
+  const u = { uSkin: { value: new Vector3(1, 1, 1) }, uCloth: { value: new Vector3(1, 1, 1) }, uSize: { value: new Vector2() }, uFrame: { value: new Vector2() }, uMouse: { value: new Vector2(1.3, 0.6) }, uTime: { value: 4 }, uBurst: { value: 0 }, uLens: { value: 0 }, uShards: { value: SHARDS.map((s) => new Vector3(...s)) }, uFace: { value: new Vector4() }, uBalls: { value: BALLS.map(() => new Vector4()) }, uMap: { value: map } };
   const scene = new Scene(), camera = new Camera();
   scene.add(new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: u, fragmentShader, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', depthTest: false })));
 
   const push = BALLS.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })), mouse = { x: 1.3, y: 0.6 };
   let mood = LIGHTS.studio.map((c) => new Vector3(...c));
-  let w = 1, h = 1, pointer = null, raf = 0, last = 0, burst = 0;
+  let w = 1, h = 1, pointer = null, raf = 0, last = 0, burst = 0, aim = null;
+  const lens = { x: BALLS[0].x, y: BALLS[0].y }; // ana kürenin yumuşatılmış yeri (sahneye oran)
 
   const resize = () => {
     ({ width: w, height: h } = canvas.getBoundingClientRect());
@@ -143,18 +152,23 @@ export async function createSilk(canvas, face) {
     u.uSkin.value.lerp(mood[0], Math.min(1, dt * 2.4));
     u.uCloth.value.lerp(mood[1], Math.min(1, dt * 2.4));
     u.uBurst.value += (burst - u.uBurst.value) * Math.min(1, dt * 7);
+    const to = aim ?? BALLS[0];
+    lens.x += (to.x - lens.x) * Math.min(1, dt * 4.5);
+    lens.y += (to.y - lens.y) * Math.min(1, dt * 4.5);
+    u.uLens.value += ((aim ? 1 : 0) - u.uLens.value) * Math.min(1, dt * 5);
     const goal = pointer ?? { x: w / h * 0.75, y: 0.6 };
     mouse.x += (goal.x - mouse.x) * Math.min(1, dt * 3);
     mouse.y += (goal.y - mouse.y) * Math.min(1, dt * 3);
     u.uMouse.value.set(mouse.x, mouse.y);
     BALLS.forEach((b, i) => {
-      const p = push[i], t = u.uTime.value, size = b.r * h * (i ? 1 : 1 + 0.025 * Math.sin(t * 0.8)); // ana küre nefes alır
-      const x = b.x * w + Math.sin(t * 0.32 + i * 2.1) * h * 0.014 - (mouse.x / (w / h) - 0.5) * b.depth;
-      const y = b.y * h + Math.cos(t * 0.41 + i * 1.7) * h * 0.02 - (mouse.y - 0.5) * b.depth;
+      const p = push[i], t = u.uTime.value, size = b.r * h * (i ? 1 : (1 + 0.025 * Math.sin(t * 0.8)) * (1 - 0.4 * u.uLens.value)); // ana küre nefes alır
+      const free = i ? 1 : 1 - u.uLens.value, at = i ? b : lens; // mercek yüzdeyken kaymaz
+      const x = at.x * w + (Math.sin(t * 0.32 + i * 2.1) * h * 0.014 - (mouse.x / (w / h) - 0.5) * b.depth) * free;
+      const y = at.y * h + (Math.cos(t * 0.41 + i * 1.7) * h * 0.02 - (mouse.y - 0.5) * b.depth) * free;
       // İmleç yaklaşınca küre yumuşakça kaçar, sonra yerine döner.
       const dx = x + p.x - mouse.x * h, dy = y + p.y - mouse.y * h, near = pointer ? Math.max(0, 1 - Math.hypot(dx, dy) / (size * 1.7 + 40)) : 0, len = Math.hypot(dx, dy) || 1;
-      p.vx += (dx / len * near * (i ? 520 : 150) - p.x * 9 - p.vx * 3.2) * dt;
-      p.vy += (dy / len * near * (i ? 520 : 150) - p.y * 9 - p.vy * 3.2) * dt;
+      p.vx += (dx / len * near * (i ? 520 : 0) - p.x * 9 - p.vx * 3.2) * dt;
+      p.vy += (dy / len * near * (i ? 520 : 0) - p.y * 9 - p.vy * 3.2) * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       u.uBalls.value[i].set(x + p.x, y + p.y, size, b.front);
     });
@@ -170,6 +184,7 @@ export async function createSilk(canvas, face) {
   return {
     play() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
     light(name) { mood = LIGHTS[name].map((c) => new Vector3(...c)); },
+    aim(x, y) { aim = x === null ? null : { x: x / w, y: 1 - y / h }; }, // merceğin gideceği yer; null: kendi yeri
     burst(v) { burst = v; }, // 0: bütün küre, 1: dağılmış parçalar
     stop() { cancelAnimationFrame(raf); raf = 0; },
     point(x, y) { pointer = x === null ? null : { x: x / h, y: 1 - y / h }; },

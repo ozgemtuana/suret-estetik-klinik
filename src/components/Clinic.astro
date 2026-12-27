@@ -5,6 +5,7 @@ import Status from './Status.astro';
 import { t, routes } from '../content.js';
 const { lang } = Astro.props;
 const c = t[lang].clinic;
+const short = (i) => new Date(2024, 0, i + 1).toLocaleDateString(lang, { weekday: 'short' }); // 1 Ocak 2024 pazartesi
 const spots = { karsilama: [[51, 62], [14, 72], [89, 50]], muayene: [[44, 52], [48, 13], [82, 22]] };
 ---
 <section class="wrap section clinic" aria-labelledby="clinic">
@@ -23,14 +24,15 @@ const spots = { karsilama: [[51, 62], [14, 72], [89, 50]], muayene: [[44, 52], [
     </div>
     <div class="tile hours">
       <h3>{c.week}</h3><p><Status lang={lang} /></p>
-      <ul>{c.days.map((d, i) => <li data-day={(i + 1) % 7}><span>{d}</span><span>{i < 5 ? '09.00 - 18.00' : c.closed}</span></li>)}</ul>
+      <ul>{c.days.map((d, i) => <li data-day={(i + 1) % 7} class:list={{ off: i > 4 }}><i aria-hidden="true"></i><b aria-hidden="true">{short(i)}</b><span class="sr">{d}: {i < 5 ? '09.00 - 18.00' : c.closed}</span></li>)}</ul>
+      <p class="span" aria-hidden="true"><span>09.00 - 18.00</span><span>{c.closed}</span></p>
     </div>
-    <div class="tile next"><h3>{c.soon}</h3><p class="slot" data-lang={lang}>{t[lang].hours}</p><Button href={routes.booking[lang]}>{c.take}</Button></div>
-    <fieldset class="tile ready"><legend>{c.ready}</legend>{c.list.map((x, i) => <label><input type="checkbox" value={i} /><span>{x}</span></label>)}<p class="small quiet">{c.readyNote}</p></fieldset>
+    <div class="tile next"><h3>{c.soon}</h3><svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" />{Array.from({ length: 12 }, (_, i) => <path d="M50 6v6" transform={`rotate(${i * 30} 50 50)`} />)}<path class="h" d="M50 50V28" /><path class="m" d="M50 50V16" /><circle class="pin" cx="50" cy="50" r="2.5" /></svg><p class="slot" data-lang={lang}>{t[lang].hours}</p><Button href={routes.booking[lang]}>{c.take}</Button></div>
+    <fieldset class="tile ready"><legend>{c.ready}</legend><p class="ring" data-all={c.all}><b>0/3</b></p>{c.list.map((x, i) => <label><input type="checkbox" value={i} /><span>{x}</span></label>)}<p class="small quiet">{c.readyNote}</p></fieldset>
   </div>
 </section>
 <script>
-  import { istanbul, firstFree } from '../scripts/clinic.js';
+  import { istanbul, firstFree, isOpen } from '../scripts/clinic.js';
   const root = document.querySelector<HTMLElement>('.clinic')!, tour = root.querySelector<HTMLElement>('.tour')!;
   const [title, text] = tour.querySelector('.say')!.children;
   const pick = (b: HTMLElement) => { tour.querySelectorAll('.room button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); title.textContent = b.dataset.title!; text.textContent = b.dataset.text!; };
@@ -48,10 +50,20 @@ const spots = { karsilama: [[51, 62], [14, 72], [89, 50]], muayene: [[44, 52], [
   slot.replaceChildren(d.toLocaleDateString(slot.dataset.lang, { weekday: 'long', day: 'numeric', month: 'long' }), Object.assign(document.createElement('strong'), { textContent: time }));
   (slot.nextElementSibling as HTMLAnchorElement).href += `?gun=${d.getDate()}&saat=${time}`;
 
+  const [hour, minute] = time.split(':').map(Number);
+  root.querySelector<SVGElement>('.h')!.style.rotate = `${(hour % 12) * 30 + minute / 2}deg`;
+  root.querySelector<SVGElement>('.m')!.style.rotate = `${minute * 6}deg`;
+  const clock = istanbul(), part = (clock.getHours() + clock.getMinutes() / 60 - 9) / 9;
+  if (isOpen() && part < 1) root.querySelector<HTMLElement>('.hours [aria-current]')!.style.setProperty('--now', String(part));
+
   // Hazırlık listesi bu tarayıcıda hatırlanır.
   const boxes = [...root.querySelectorAll<HTMLInputElement>('.ready input')];
   try { const done = (localStorage.getItem('hazirlik') ?? '').split(','); boxes.forEach((b) => { b.checked = done.includes(b.value); }); } catch { /* depolama kapalı */ }
   boxes.forEach((b) => b.addEventListener('change', () => { try { localStorage.setItem('hazirlik', boxes.filter((x) => x.checked).map((x) => x.value).join()); } catch { /* depolama kapalı */ } }));
+  const ring = root.querySelector<HTMLElement>('.ring')!;
+  const count = () => { const n = boxes.filter((b) => b.checked).length; ring.style.setProperty('--part', String(n / boxes.length)); ring.classList.toggle('full', n === boxes.length); ring.firstElementChild!.textContent = n === boxes.length ? ring.dataset.all! : `${n}/${boxes.length}`; };
+  root.querySelector('.ready')!.addEventListener('change', count);
+  count();
 </script>
 <style>
   .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
@@ -74,16 +86,40 @@ const spots = { karsilama: [[51, 62], [14, 72], [89, 50]], muayene: [[44, 52], [
   .say { display: grid; align-content: start; gap: 0.3rem; min-height: 8rem; padding: var(--s3); }
   .say p { color: var(--stone); }
   .tile { display: grid; align-content: start; gap: var(--s2); padding: var(--s3); border-radius: var(--r-panel); background: #fff; }
-  .hours li { display: flex; justify-content: space-between; padding-block: 0.42rem; border-top: 1px solid var(--line); color: var(--stone); }
-  .hours [aria-current] { color: var(--accent); font-weight: 600; }
+  .hours ul { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.45rem; margin-top: var(--s1); }
+  .hours li { display: grid; gap: 0.5rem; justify-items: center; font-size: 0.8125rem; color: var(--stone); }
+  .hours li b { font-weight: 500; }
+  .hours li i { position: relative; width: 100%; height: 6.5rem; border-radius: 12px; background: linear-gradient(var(--soft), var(--soft-2)); }
+  .hours .off i { background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 8px); }
+  .hours [aria-current] { color: var(--accent); }
+  .hours [aria-current] b { font-weight: 700; }
+  .hours [aria-current] i { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .hours [aria-current]:not(.off) i { background: linear-gradient(#7d5cb8, var(--accent)); }
+  .hours [style*='--now'] i::after { content: ''; position: absolute; left: -3px; right: -3px; top: calc(var(--now) * 100%); height: 3px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px var(--accent); }
+  .span { display: flex; gap: var(--s3); font-size: var(--size-small); color: var(--stone); }
+  .span span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 0.45rem; border-radius: 4px; background: var(--soft-2); vertical-align: -1px; }
+  .span span + span::before { background: repeating-linear-gradient(135deg, var(--soft-2) 0 2px, transparent 2px 5px); }
   .next { align-content: space-between; background: radial-gradient(90% 80% at 100% 0%, #5b4680, transparent), var(--deep); color: var(--page); --focus: #fff; }
+  .next { position: relative; overflow: hidden; }
+  .clock { position: absolute; right: -1.75rem; top: -1.75rem; width: 11.5rem; fill: none; stroke: rgb(241 236 248 / 0.5); stroke-width: 1; stroke-linecap: round; }
+  .clock .h, .clock .m { transform-origin: 50px 50px; stroke: var(--page); stroke-width: 2.4; transition: rotate 1.2s var(--ease); }
+  .clock .m { stroke-width: 1.4; }
+  .clock .pin { fill: var(--page); stroke: none; }
+  .next h3 { max-width: 9ch; }
   .slot { display: grid; }
   .slot :global(strong) { font: 4.5rem/1 var(--font-head); }
   .next :global(.btn) { background: var(--page); color: var(--ink); }
   .ready legend { float: left; width: 100%; font: var(--size-h3)/1.1 var(--font-head); }
   .ready label { display: grid; grid-template-columns: 26px 1fr; gap: 0.75rem; align-items: center; min-height: 44px; cursor: pointer; }
-  .ready input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
-  .ready :checked + span { color: var(--stone); text-decoration: line-through; text-decoration-color: var(--soft-2); }
+  .ready label { padding: 0.35rem 0.9rem 0.35rem 0.7rem; min-height: 56px; border-radius: 16px; background: var(--page); transition: background-color 0.3s; }
+  .ready label:has(:checked) { background: var(--soft); }
+  .ready input { appearance: none; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; border: 1.5px solid var(--accent); border-radius: 50%; background: #fff; cursor: pointer; transition: background-color 0.3s; }
+  .ready input::before { content: ''; width: 11px; height: 6px; margin-top: -3px; border: solid #fff; border-width: 0 0 2px 2px; rotate: -45deg; scale: 0; transition: scale 0.35s var(--ease); }
+  .ready input:checked { background: var(--accent); }
+  .ready input:checked::before { scale: 1; }
+  .ring { --part: 0; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(closest-side, #fff 80%, transparent 81%), conic-gradient(var(--accent) calc(var(--part) * 100%), var(--line) 0); text-align: center; }
+  .ring b { max-width: 4rem; font: 1.5rem/1 var(--font-head); }
+  .ring.full b { font-size: 1.125rem; }
   @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } .tour { grid-column: 1 / -1; } .ready { grid-column: 1 / -1; } }
   @media (min-width: 1024px) {
     .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -91,6 +127,9 @@ const spots = { karsilama: [[51, 62], [14, 72], [89, 50]], muayene: [[44, 52], [
     .stage { aspect-ratio: auto; height: 100%; min-height: 36rem; }
     .say { position: absolute; left: var(--s2); bottom: var(--s2); width: 21rem; min-height: 0; border-radius: 18px; background: rgb(255 255 255 / 0.86); backdrop-filter: blur(16px); }
     .hours, .next { grid-column: span 4; }
-    .ready { grid-template-columns: repeat(4, 1fr); align-items: center; column-gap: var(--s3); }
+    .ready { grid-template-columns: 11rem auto repeat(3, 1fr); align-items: center; gap: var(--s1) var(--s2); }
+    .ready .ring { grid-row: 1 / 3; }
+    .ready legend { grid-row: 1 / 3; }
+    .ready .small { grid-column: 3 / -1; }
   }
 </style>
