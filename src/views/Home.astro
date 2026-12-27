@@ -1,50 +1,16 @@
 ---
 import Hero from '../components/Hero.astro';
 import Mirror from '../components/Mirror.astro';
+import Story from '../components/Story.astro';
+import Cards from '../components/Cards.astro';
 import Compare from '../components/Compare.astro';
-import TreatmentList from '../components/TreatmentList.astro';
-import { t } from '../content.js';
+import Journey from '../components/Journey.astro';
 const { lang } = Astro.props;
-const c = t[lang];
 ---
 <Hero lang={lang} />
 <Mirror lang={lang} />
-<section class="wrap section cols familiar" aria-labelledby="familiar">
-  <div class="look" style="--span:5"><div class="pic"><img src="/img/woman/nose.webp" width="720" height="900" loading="lazy" alt="" /></div></div>
-  <div class="lists" style="--span:7">
-    <div class="intro"><h2 id="familiar">{c.familiar.h2}</h2><p>{c.familiar.lead}</p></div>
-    {Object.entries(c.groups).map(([g, title]) => <div><h3>{title}</h3><TreatmentList lang={lang} group={g} /></div>)}
-  </div>
-</section>
-<script>
-  // Üzerine gelinen şikâyetin bölgesi büyük resimde açılır.
-  const big = document.querySelector<HTMLImageElement>('.familiar .look img')!;
-  for (const ev of ['pointerover', 'focusin']) document.querySelector('.familiar .lists')!.addEventListener(ev, (e) => {
-    const next = (e.target as Element).closest('a')?.querySelector('img')?.getAttribute('src');
-    if (next && next !== big.getAttribute('src')) { big.src = next; big.animate?.([{ opacity: 0.35 }, { opacity: 1 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450, easing: 'ease-out' }); }
-  });
-</script>
+<Cards lang={lang} />
+<Story lang={lang} />
+<Journey lang={lang} />
 <div class="panel-soft"><Compare lang={lang} /></div>
-<section class="wrap section cols" aria-labelledby="visit">
-  <div class="visit" style="--span:5"><h2 id="visit">{c.visit.h2}</h2><img src="/img/woman/pearl.webp" width="800" height="1000" loading="lazy" alt="" /></div>
-  <ol class="steps" style="--span:7">{c.visit.steps.map(([title, text], i) => <li><span class="n" aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
-</section>
-<style>
-  .familiar .look { display: none; }
-  .familiar .lists { display: grid; gap: var(--s4); }
-  @media (min-width: 1024px) {
-    .familiar .look { display: block; }
-    .familiar .pic { position: sticky; top: var(--s3); overflow: hidden; border-radius: var(--r-panel); background: radial-gradient(80% 70% at 50% 35%, var(--page), var(--soft-2)); }
-    .familiar .pic img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-    .familiar .lists { padding-left: var(--s4); }
-    .familiar .lists :global(li img) { display: none; }
-    .familiar .lists :global(q) { font-size: 1.75rem; font-weight: 300; letter-spacing: -0.03em; }
-  }
-  .intro { display: grid; gap: var(--s2); margin-bottom: var(--s4); }
-  .cols h3 { margin-bottom: var(--s2); color: var(--stone); }
-  .visit img { width: min(100%, 24rem); margin-top: var(--s2); mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(#000 75%, transparent); mask-composite: intersect; }
-  ol { align-content: center; display: grid; gap: var(--s4); }
-  ol li { display: grid; grid-template-columns: 3.5rem 1fr; }
-  ol h3.h3, ol li h3 { color: var(--ink); margin-bottom: 0.4rem; }
-  .n { font: 2.75rem/0.9 var(--font-head); color: var(--accent); }
-</style>
+<style>.panel-soft { margin-bottom: 0.5rem; }</style>

@@ -1,4 +1,5 @@
-# Akıllı Klinik / Smart Clinic
+# Suret Estetik Klinik / Suret Aesthetic Clinic
+> "Akıllı Klinik" konulu ders projesi.
 > Kurgusal bir estetik kliniği için ders projesi. A course project for a fictional aesthetic clinic.
 
 - [Ayna: görünümü portrede (360 derece çevrilebilir) veya kendi fotoğrafında deneme](https://akilli-klinik.example/)

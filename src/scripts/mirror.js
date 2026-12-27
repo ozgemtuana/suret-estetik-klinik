@@ -6,7 +6,7 @@ const REST = 24;
 const SPINS = ['man']; // 360 derece kareleri olanlar
 export function init(root) {
   const $ = (s) => root.querySelector(s);
-  const { text, prices, lang, booking } = JSON.parse(root.dataset.props);
+  const { text, prices, lang, booking, plan } = JSON.parse(root.dataset.props);
   const turnCanvas = $('.turned'), photoCanvas = $('.photo'), oval = $('.oval'), marks = $('.marks'), status = $('.status');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ids = Object.keys(prices);
@@ -111,6 +111,13 @@ export function init(root) {
     turnTo(VIEWS[active]);
   };
 
+  // Plan kartı aynanın altında durur; görünürken alttaki çubuk gizlenir.
+  const card = document.getElementById('plan'), list = card.querySelector('ul');
+  let planSeen = false;
+  const el = (tag, textContent, ...kids) => { const n = Object.assign(document.createElement(tag), { textContent }); n.append(...kids); return n; };
+  const bar = () => { $('.bar').hidden = planSeen || !ids.some((id) => levels[id]); };
+  new IntersectionObserver(([e]) => { planSeen = e.isIntersecting; bar(); }, { threshold: 0.35 }).observe(card);
+
   const update = () => {
     const chosen = ids.filter((id) => levels[id]);
     paint(amounts());
@@ -119,13 +126,18 @@ export function init(root) {
       const picked = $(`[data-panel="${id}"] input:checked`);
       $(`[data-area="${id}"] .picked`).textContent = levels[id] ? picked.dataset.label : '';
     }
-    $('.bar').hidden = !chosen.length;
+    card.hidden = !chosen.length;
+    bar();
     if (!chosen.length) return;
     const f = new Intl.NumberFormat(lang, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
     const [a, b] = [0, 1].map((i) => f.format(chosen.reduce((s, id) => s + prices[id][i], 0)));
     $('.count').textContent = `${chosen.length} ${chosen.length > 1 ? text.many : text.one}`;
     $('.sum').textContent = `${a} - ${b}`;
-    $('.go').href = `${booking}?islem=${chosen.join(',')}`;
+    $('.go').href = card.querySelector('.take').href = `${booking}?islem=${chosen.join(',')}`;
+    card.querySelector('.total').textContent = `${a} - ${b}`;
+    list.replaceChildren(...plan.filter((x) => levels[x.id]).map((x) => el('li', '',
+      el('h3', x.name, el('small', $(`[data-panel="${x.id}"] input:checked`).dataset.label)),
+      el('dl', '', ...[[list.dataset.duration, x.duration], [list.dataset.recovery, x.recovery], [list.dataset.price, prices[x.id].map((n) => f.format(n)).join(' - ')]].map(([k, v]) => el('div', '', el('dt', k), el('dd', v)))))));
   };
 
   root.addEventListener('click', (e) => {
@@ -198,6 +210,7 @@ export function init(root) {
     status.textContent = text.loading;
     try {
       const { createPhoto } = await import('./photo.js');
+      await booting; // açılmakta olan portre, fotoğrafın üstüne yazmasın
       const next = await createPhoto(photoCanvas, file.files[0]);
       status.textContent = next ? '' : text.noface;
       if (next) { photo = next; booting = Promise.resolve(); await show('own'); if (!active) open('nose'); oval.scrollIntoView({ block: 'nearest' }); }

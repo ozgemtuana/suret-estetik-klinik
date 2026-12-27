@@ -5,7 +5,7 @@ import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 const m = t[lang].mirror;
 const looks = t[lang].looks;
-const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fromEntries(ids.map((id) => [id, treatments[id].price])) };
+const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, duration: treatments[id][lang].duration, recovery: treatments[id][lang].recovery })), text: m, lang, booking: routes.booking[lang], prices: Object.fromEntries(ids.map((id) => [id, treatments[id].price])) };
 ---
 <section class="mirror panel-soft" id="ayna" data-props={JSON.stringify(props)}>
   <svg class="orbits" viewBox="-500 -500 1000 1000" aria-hidden="true">
@@ -82,10 +82,36 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
     </div>
   </div>
 </section>
+<section class="wrap plan" id="plan" aria-labelledby="plan-title" hidden>
+  <div class="ticket">
+    <div class="items"><h2 id="plan-title">{t[lang].plan.h2}</h2><p>{t[lang].plan.lead}</p><ul data-duration={t[lang].plan.duration} data-recovery={t[lang].plan.recovery} data-price={t[lang].plan.price}></ul></div>
+    <div class="stub"><p>{t[lang].plan.total}<strong class="total"></strong></p><Button class="take" href={routes.booking[lang]}>{t[lang].plan.go}</Button><p class="small">{m.warn}</p></div>
+  </div>
+</section>
 <script>
   import { init } from '../scripts/mirror.js';
   init(document.querySelector('.mirror'));
 </script>
+<style>
+  .plan { padding-top: var(--s5); }
+  .ticket { display: grid; border-radius: var(--r-panel); color: var(--page); --focus: #fff; animation: rise 0.7s var(--ease); }
+  .items, .stub { padding: clamp(1.5rem, 3.5vw, 3rem); border-radius: var(--r-panel); background: var(--deep); }
+  .items { background: radial-gradient(70% 90% at 0% 0%, #5b4680, transparent), var(--deep); }
+  .items > p { margin-top: var(--s1); color: #e6dcf3; }
+  .ticket ul { margin-top: var(--s3); }
+  .ticket ul :global(li) { display: grid; gap: 0.75rem var(--s3); padding-block: var(--s2); border-top: 1px solid rgb(255 255 255 / 0.18); }
+  .ticket ul :global(h3 small) { display: block; font: 500 var(--size-small)/1.5 var(--font-body); letter-spacing: 0; color: var(--soft-2); }
+  .ticket ul :global(dl) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem var(--s3); margin: 0; }
+  .ticket ul :global(dt) { font-size: var(--size-small); color: #d9cbee; }
+  .ticket ul :global(dd) { margin: 0; font-weight: 500; }
+  /* Koparılan bilet kenarı */
+  .stub { display: grid; align-content: space-between; gap: var(--s3); border-top: 2px dashed rgb(241 236 248 / 0.45); }
+  .stub strong { display: block; margin-top: 0.4rem; font: 2rem/1.1 var(--font-head); }
+  .stub .small { color: #d9cbee; }
+  .stub :global(.btn) { min-height: 56px; background: var(--page); color: var(--ink); }
+  @media (min-width: 768px) { .ticket ul :global(li) { grid-template-columns: 1fr 1.7fr; align-items: center; } .ticket ul :global(dl) { grid-template-columns: 1fr 1.3fr 1.3fr; } }
+  @media (min-width: 1024px) { .ticket { grid-template-columns: 1fr 21rem; } .stub { border-top: 0; border-left: 2px dashed rgb(241 236 248 / 0.45); } }
+</style>
 <style is:global>
   .mirror { position: relative; overflow: clip; }
   .mirror .stage { display: grid; gap: var(--s3); padding-block: var(--s4); }
@@ -128,7 +154,7 @@ const props = { text: m, lang, booking: routes.booking[lang], prices: Object.fro
   .mirror .marks .ring { border-radius: 6px; border: 1px solid rgb(255 255 255 / 0.9); background: linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.08)); box-shadow: 0 0 24px rgb(255 255 255 / 0.45);
     --d: radial-gradient(circle, #fff 2.5px, transparent 3px); }
   .mirror .ring::before { content: ''; position: absolute; inset: -5px; background: var(--d) 0 0 / 10px 10px, var(--d) 100% 0 / 10px 10px, var(--d) 0 100% / 10px 10px, var(--d) 100% 100% / 10px 10px, var(--d) 50% 0 / 10px 10px, var(--d) 50% 100% / 10px 10px; background-repeat: no-repeat; }
-  .mirror .ring[data-label]::after { content: attr(data-label); position: absolute; right: 100%; top: 50%; width: 5.5rem; padding-bottom: 0.25rem; translate: 0 -100%; border-bottom: 1px solid rgb(255 255 255 / 0.9); font-size: var(--size-small); font-weight: 600; font-style: normal; line-height: 1.2; }
+  .mirror .ring[data-label]::after { content: attr(data-label); position: absolute; right: calc(100% + 0.75rem); top: 50%; padding: 0.3rem 0.75rem; translate: 0 -50%; border-radius: var(--r-pill); background: var(--page); white-space: nowrap; font-size: var(--size-small); font-weight: 600; font-style: normal; line-height: 1.2; }
   .mirror[data-mode='three'] .ring::after { display: none !important; } /* dönerken saçın üstüne biner */
   .mirror .orbits { position: absolute; left: 54%; top: 46%; width: max(100%, 60rem); translate: -50% -50%; fill: none; stroke: rgb(255 255 255 / 0.38); pointer-events: none; mask-image: linear-gradient(90deg, transparent 34%, #000 46%); }
   .mirror .orbits .node { fill: #fff; stroke: none; }

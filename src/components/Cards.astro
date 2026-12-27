@@ -1,0 +1,36 @@
+---
+// Yatay kayan işlem kartları: kaydırma tarayıcının kendi kaydırmasıdır (dokunma, tekerlek, klavye çalışır).
+import TreatmentCard from './TreatmentCard.astro';
+import { t, ids } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang];
+---
+<section class="section cards" aria-labelledby="familiar">
+  <div class="wrap top">
+    <div class="intro"><h2 id="familiar" data-lines>{c.familiar.h2}</h2><p>{c.familiar.lead}</p></div>
+    <div class="arrows">{[['prev', 'M19 12H5M11 6l-6 6 6 6'], ['next', 'M5 12h14M13 6l6 6-6 6']].map(([k, d]) => <button type="button" data-go={k} aria-label={c.cards[k]}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>)}</div>
+  </div>
+  <ul>{ids.map((id) => <li><TreatmentCard lang={lang} id={id} /></li>)}</ul>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.cards')!;
+  const list = root.querySelector('ul')!;
+  const [prev, next] = root.querySelectorAll<HTMLButtonElement>('[data-go]');
+  const ends = () => { prev.disabled = list.scrollLeft < 8; next.disabled = list.scrollLeft > list.scrollWidth - list.clientWidth - 8; };
+  for (const [b, way] of [[prev, -1], [next, 1]] as const) b.addEventListener('click', () => list.scrollBy({ left: way * list.clientWidth * 0.7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  list.addEventListener('scroll', ends, { passive: true });
+  new ResizeObserver(ends).observe(list);
+</script>
+<style>
+  .cards { overflow-x: clip; }
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+  .intro { display: grid; gap: var(--s2); }
+  .intro p { font-size: 1.125rem; color: var(--stone); }
+  .arrows { display: flex; gap: 0.75rem; }
+  .arrows button { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--soft-2); border-radius: 50%; background: none; transition: background-color 0.3s, color 0.3s, opacity 0.3s; }
+  .arrows button:hover { background: var(--deep); color: var(--page); }
+  .arrows button:disabled { opacity: 0.35; pointer-events: none; }
+  ul { --edge: max(var(--gutter), calc((100vw - var(--max)) / 2)); display: flex; gap: var(--s3); overflow-x: auto; padding: 1rem var(--edge) 3rem; scroll-padding-inline: var(--edge); scroll-snap-type: x proximity; scrollbar-width: none; }
+  li { flex: none; width: min(76vw, 21rem); scroll-snap-align: start; }
+  @media (max-width: 767px) { .arrows { display: none; } }
+</style>

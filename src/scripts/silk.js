@@ -1,5 +1,5 @@
 // Hero sahnesi: dalgalanan ipek, portre ve portreyi kıran cam küreler tek bir Three.js yüzeyinde çizilir.
-import { WebGLRenderer, Camera, Scene, Mesh, PlaneGeometry, ShaderMaterial, Texture, Vector2, Vector4, LinearFilter } from 'three';
+import { Vector3, WebGLRenderer, Camera, Scene, Mesh, PlaneGeometry, ShaderMaterial, Texture, Vector2, Vector4, LinearFilter } from 'three';
 
 // x, y: sahneye oran (0-1) · r: yüksekliğe oran · front: portrenin önünde mi · depth: fareyle kayma payı
 const BALLS = [
@@ -10,9 +10,12 @@ const BALLS = [
   { x: 0.41, y: 0.27, r: 0.03, front: 1, depth: 64 },
 ];
 
+// Işık havası: tene ve kumaşa çarpılan renk
+const LIGHTS = { studio: [[1, 1, 1], [1, 1, 1]], day: [[1.06, 1.03, 0.96], [1.42, 1.22, 1.12]], night: [[0.62, 0.55, 0.76], [0.58, 0.46, 0.76]] };
+
 const fragmentShader = /* glsl */ `
 #define N ${BALLS.length}
-uniform vec2 uSize, uFrame, uMouse; uniform float uTime; uniform vec4 uFace, uBalls[N]; uniform sampler2D uMap;
+uniform vec2 uSize, uFrame, uMouse; uniform vec3 uSkin, uCloth; uniform float uTime; uniform vec4 uFace, uBalls[N]; uniform sampler2D uMap;
 
 float fold(vec2 p) {
   float t = uTime * 0.13;
@@ -30,7 +33,7 @@ vec3 silk(vec2 p) {
   float d = max(dot(n, l), 0.0), s = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 14.0);
   vec3 c = mix(vec3(0.1, 0.07, 0.15), vec3(0.42, 0.34, 0.54), d);
   c = mix(c, vec3(0.8, 0.73, 0.89), s * 0.62);
-  return c * mix(0.62, 1.0, smoothstep(-0.8, 0.5, h));                      // kıvrım dipleri gölgede
+  return c * uCloth * mix(0.62, 1.0, smoothstep(-0.8, 0.5, h));                      // kıvrım dipleri gölgede
 }
 vec2 bend(vec2 d, float size) { float r = dot(d, d); return -d * size * r * r * 0.62; }
 vec3 shine(vec3 c, vec2 d) {
@@ -59,7 +62,7 @@ vec3 scene(vec2 q) {
     float cool = clamp((t.b - max(t.r, t.g * 0.92)) * 2.4, 0.0, 1.0);
     skin = mix(skin, dot(t.rgb, vec3(0.3, 0.45, 0.45)) * vec3(1.12, 0.94, 1.3), cool);   // mavi kenar ışığını lilaya çevir
     skin *= mix(0.74, 1.12, clamp(beam + smoothstep(0.95, 0.25, f.x) * 0.55, 0.0, 1.0)) * mix(0.5, 1.0, smoothstep(0.0, 0.34, f.y));
-    c = mix(c, skin, t.a * side);
+    c = mix(c, skin * uSkin, t.a * side);
   }
   return c;
 }
@@ -82,11 +85,12 @@ export async function createSilk(canvas, face) {
   const map = new Texture();
   map.minFilter = map.magFilter = LinearFilter;
   map.generateMipmaps = false;
-  const u = { uSize: { value: new Vector2() }, uFrame: { value: new Vector2() }, uMouse: { value: new Vector2(1.3, 0.6) }, uTime: { value: 4 }, uFace: { value: new Vector4() }, uBalls: { value: BALLS.map(() => new Vector4()) }, uMap: { value: map } };
+  const u = { uSkin: { value: new Vector3(1, 1, 1) }, uCloth: { value: new Vector3(1, 1, 1) }, uSize: { value: new Vector2() }, uFrame: { value: new Vector2() }, uMouse: { value: new Vector2(1.3, 0.6) }, uTime: { value: 4 }, uFace: { value: new Vector4() }, uBalls: { value: BALLS.map(() => new Vector4()) }, uMap: { value: map } };
   const scene = new Scene(), camera = new Camera();
   scene.add(new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: u, fragmentShader, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', depthTest: false })));
 
   const push = BALLS.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })), mouse = { x: 1.3, y: 0.6 };
+  let mood = LIGHTS.studio.map((c) => new Vector3(...c));
   let w = 1, h = 1, pointer = null, raf = 0, last = 0;
 
   const resize = () => {
@@ -103,6 +107,8 @@ export async function createSilk(canvas, face) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     u.uTime.value += dt;
+    u.uSkin.value.lerp(mood[0], Math.min(1, dt * 2.4));
+    u.uCloth.value.lerp(mood[1], Math.min(1, dt * 2.4));
     const goal = pointer ?? { x: w / h * 0.75, y: 0.6 };
     mouse.x += (goal.x - mouse.x) * Math.min(1, dt * 3);
     mouse.y += (goal.y - mouse.y) * Math.min(1, dt * 3);
@@ -129,6 +135,7 @@ export async function createSilk(canvas, face) {
   resize();
   return {
     play() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    light(name) { mood = LIGHTS[name].map((c) => new Vector3(...c)); },
     stop() { cancelAnimationFrame(raf); raf = 0; },
     point(x, y) { pointer = x === null ? null : { x: x / h, y: 1 - y / h }; },
   };

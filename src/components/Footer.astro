@@ -7,18 +7,22 @@ const c = t[lang];
 <footer class="dark">
   <div class="wrap">
     {page !== 'booking' && page !== '404' && (
-      <div class="invite"><h2>{c.footTitle}</h2><Button href={routes.booking[lang]}>{c.footCta}</Button></div>
+      <div class="invite"><h2 data-lines>{c.footTitle}</h2><Button class="go-visit" href={routes.booking[lang]}>{c.footCta}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></Button></div>
     )}
     <div class="base">
       <address><strong>{c.brand}</strong><br />{c.address}<br />{c.hours}</address>
       <ul>{nav.map((k) => <li><a href={routes[k][lang]}>{c[k].nav}</a></li>)}</ul>
       <p class="small quiet">{c.note} {c.credit}</p>
     </div>
+    <p class="word" aria-hidden="true">{c.brand}</p>
   </div>
 </footer>
 <style>
+  footer { overflow: hidden; margin: 0.5rem; border-radius: var(--r-panel); background: radial-gradient(60% 60% at 80% 0%, #4a3869, transparent), var(--deep); }
+  .word { max-width: none; margin: 0 0 -0.24em; font: 400 min(34vw, 27rem)/0.95 var(--font-head); letter-spacing: -0.04em; text-align: center; color: rgb(185 163 217 / 0.16); user-select: none; }
   .invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding-block: var(--s5); }
-  .base { display: grid; gap: var(--s4); padding-block: var(--s4); border-top: 1px solid var(--line); }
+  .invite + .base { border-color: rgb(255 255 255 / 0.18) !important; }
+  .base { display: grid; gap: var(--s4); padding-block: var(--s4); border-top: 1px solid transparent; }
   address { font-style: normal; }
   li a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (min-width: 768px) { .base { grid-template-columns: 1fr 1fr 1.4fr; } ul { display: grid; grid-template-columns: 1fr 1fr; align-content: start; margin-top: -10px; } }

@@ -10,6 +10,7 @@
 ## Site
 - [x] İskelet: TR/EN, ortak bileşenler, tema dosyası, form, 404, SEO dosyaları
 - [x] Ayna tasarımı (lavanta / çelik mavisi tema, yapay zekâ kadın portresi, 360 derece dönüş), fotoğraf denemesi, randevu, 8 işlem sayfası
+- [x] Yeniden tasarım (27.12): ad "Suret", lila/koyu mor palet, ipek hero ve ışık seçimi, açılış sahnesi, plan kartı, kayan kartlar, 3D anlatım, yolculuk, iyileşme takvimi, yeni iç sayfalar
 - [x] Hareketli arayüz: tarama geçişi, kayan çerçeve, derinlik, kaydırma ve sayfa geçişi animasyonları (hareketi azalt ayarına uyar)
 - [x] Görseller WebP, OG görseli
 - [x] Yüz haritası, öncesi/sonrası sürgüsü, randevu sayfası

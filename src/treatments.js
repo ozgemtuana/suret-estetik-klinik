@@ -1,6 +1,7 @@
 export const treatments = {
   nose: {
     group: 'function',
+    days: [7, 10],
     price: [60000, 120000],
     tr: {
       slug: 'burun-estetigi',
@@ -33,6 +34,7 @@ export const treatments = {
   },
   eyelid: {
     group: 'function',
+    days: [7, 10],
     price: [25000, 45000],
     tr: {
       slug: 'ust-goz-kapagi-estetigi',
@@ -65,6 +67,7 @@ export const treatments = {
   },
   masseter: {
     group: 'function',
+    days: [0, 0],
     price: [5000, 9000],
     tr: {
       slug: 'masseter-botoksu',
@@ -97,6 +100,7 @@ export const treatments = {
   },
   gum: {
     group: 'function',
+    days: [3, 7],
     price: [5000, 15000],
     tr: {
       slug: 'dis-eti-sekillendirme',
@@ -129,6 +133,7 @@ export const treatments = {
   },
   eyebag: {
     group: 'look',
+    days: [7, 14],
     price: [20000, 40000],
     tr: {
       slug: 'goz-alti-torbasi-ameliyati',
@@ -161,6 +166,7 @@ export const treatments = {
   },
   botox: {
     group: 'look',
+    days: [0, 0],
     price: [4000, 8000],
     tr: {
       slug: 'alin-botoksu',
@@ -193,6 +199,7 @@ export const treatments = {
   },
   filler: {
     group: 'look',
+    days: [1, 3],
     price: [5000, 10000],
     tr: {
       slug: 'dudak-dolgusu',
@@ -225,6 +232,7 @@ export const treatments = {
   },
   lift: {
     group: 'look',
+    days: [14, 21],
     price: [80000, 150000],
     tr: {
       slug: 'yuz-germe',

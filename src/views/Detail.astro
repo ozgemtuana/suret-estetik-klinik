@@ -1,4 +1,6 @@
 ---
+import PageHead from '../components/PageHead.astro';
+import Recovery from '../components/Recovery.astro';
 import Button from '../components/Button.astro';
 import Compare from '../components/Compare.astro';
 import { t, routes, ids, money } from '../content.js';
@@ -8,16 +10,9 @@ const d = t[lang].detail;
 const c = treatments[page][lang];
 const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recovery, c.recovery], [d.price, money(lang, treatments[page].price)]];
 ---
-<section class="panel-soft">
-  <div class="wrap cols top">
-    <div class="say" style="--span:7">
-      <h1>{c.name}</h1>
-      <p class="lead">{c.short}</p>
-      <p class="acts"><Button href={`${routes.booking[lang]}?islem=${page}`}>{d.book}</Button>{page !== 'gum' && <Button ghost href={`${routes.home[lang]}?bolge=${page}`}>{d.mirror}</Button>}</p>
-    </div>
-    <div class="oval detail-face" style="--span:4"><img src={`/img/woman/${page}.webp`} width="720" height="900" alt={c.area} style={`view-transition-name: yuz-${page}`} /></div>
-  </div>
-</section>
+<PageHead h1={c.name} lead={c.short} face={page} name={`yuz-${page}`} alt={c.area}>
+  <p class="acts"><Button class="go-visit" href={`${routes.booking[lang]}?islem=${page}`}>{d.book}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></Button>{page !== 'gum' && <Button ghost href={`${routes.home[lang]}?bolge=${page}`}>{d.mirror}</Button>}</p>
+</PageHead>
 <div class="wrap">
   <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 </div>
@@ -27,18 +22,15 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
   <section style="--span:5"><h2>{d.forWhom}</h2><ul>{c.forWhom.map((s) => <li>{s}</li>)}</ul>
     <div class="caution"><h2>{d.caution}</h2><p>{c.caution}</p></div></section>
 </div>
+<Recovery lang={lang} id={page} />
 {page !== 'gum' && <div class="panel-soft"><Compare lang={lang} only={[page]} /></div>}
 <nav class="wrap section others" aria-labelledby="others">
   <h2 id="others">{d.others}</h2>
   <ul>{ids.filter((id) => id !== page).map((id) => <li><a href={routes[id][lang]}>{treatments[id][lang].name}</a></li>)}</ul>
 </nav>
 <style>
-  .top { align-items: center; justify-content: space-between; padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 5rem); }
-  .say { display: grid; gap: var(--s3); }
-  .lead { font-size: 1.1875rem; }
-  .acts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .oval { width: min(70%, 22rem); margin-inline: auto; }
-  @media (min-width: 1024px) { .oval { grid-column: 9 / span 4 !important; width: 100%; } }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; max-width: none; }
+  .acts :global(.ghost) { min-height: 60px; padding-inline: 1.75rem; }
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: 0; padding-block: var(--s4); border-bottom: 1px solid var(--soft); }
   dt { color: var(--stone); font-size: var(--size-small); }
   dd { margin: 0; font: var(--size-h3)/1.25 var(--font-head); }

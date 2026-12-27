@@ -5,9 +5,14 @@ import { t } from '../content.js';
 const { lang } = Astro.props;
 const c = t[lang];
 ---
-<PageHead h1={c.contact.h1} lead={c.contact.lead} />
+<PageHead h1={c.contact.h1} lead={c.contact.lead} face="filler" />
 <div class="wrap section cols">
   <div style="--span:7"><ContactForm lang={lang} /></div>
-  <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p><img src="/img/woman/pearl.webp" width="800" height="1000" loading="lazy" alt="" /></div>
+  <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p></div>
 </div>
-<style>.place img { width: min(100%, 22rem); margin-top: var(--s2); mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(#000 75%, transparent); mask-composite: intersect; } .place { display: grid; gap: var(--s1); align-content: start; } @media (min-width: 1024px) { .place { grid-column: 9 / span 4 !important; } }</style>
+<style>
+  .place { display: grid; gap: var(--s1); align-content: end; min-height: 18rem; padding: var(--s4); border-radius: var(--r-panel); background: radial-gradient(90% 70% at 80% 0%, #5b4680, transparent), var(--deep); color: var(--page); }
+  .place h2 { margin-bottom: auto; }
+  .cols { align-items: start; }
+  @media (min-width: 1024px) { .place { grid-column: 9 / span 4 !important; min-height: 26rem; } }
+</style>

@@ -1,0 +1,55 @@
+---
+// İyileşme takvimi: gün gün kaydırılır. Yalnızca işlemin sitede yazan süre ve adımlarını kullanır.
+import { t } from '../content.js';
+import { treatments } from '../treatments.js';
+const { lang, id } = Astro.props;
+const c = t[lang].calm;
+const x = treatments[id][lang];
+const [from, to] = treatments[id].days;
+const frames = Array.from({ length: to + 1 }, (_, n) => {
+  if (!n) return { cell: '0', day: c.zero, title: x.duration, text: to ? x.steps[2] : `${x.steps[2]} ${c.same}` };
+  const [title, text] = n < from ? c.rest : c.back;
+  return { cell: String(n), day: c.day(n), title, text, back: n >= from };
+}).concat({ cell: '✓', day: c.check, title: c.check, text: x.steps[3] });
+---
+<section class="wrap section" aria-labelledby="calm">
+  <div class="recovery" data-frames={JSON.stringify(frames)}>
+    <div class="top"><h2 id="calm" data-lines>{c.h2}</h2><p>{c.lead}</p></div>
+    <div class="now"><p class="when">{frames[0].day}</p><div><h3>{frames[0].title}</h3><p class="text">{frames[0].text}</p></div></div>
+    <div class="strip" style={`--n:${frames.length}`}>
+      <div class="cells" aria-hidden="true">{frames.map((f, i) => <i class:list={{ back: f.back, on: !i }}>{f.cell}</i>)}</div>
+      <input type="range" min="0" max={frames.length - 1} value="0" aria-label={c.label} aria-valuetext={`${frames[0].day}: ${frames[0].title}`} />
+    </div>
+    <p class="small quiet">{c.note}</p>
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.recovery')!;
+  const frames = JSON.parse(root.dataset.frames!), cells = root.querySelectorAll('.cells i'), now = root.querySelector('.now')!;
+  root.querySelector('input')!.addEventListener('input', (e) => {
+    const input = e.target as HTMLInputElement, n = Number(input.value), f = frames[n];
+    cells.forEach((c, i) => c.classList.toggle('on', i <= n));
+    now.querySelector('.when')!.textContent = f.day;
+    const title = now.querySelector('h3')!, fresh = title.textContent !== f.title;
+    title.textContent = f.title;
+    now.querySelector('.text')!.textContent = f.text;
+    input.setAttribute('aria-valuetext', `${f.day}: ${f.title}`);
+    if (fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches) title.parentElement!.animate([{ opacity: 0.2, transform: 'translateY(10px)' }, {}], { duration: 420, easing: 'ease-out' });
+  });
+</script>
+<style>
+  .recovery { display: grid; gap: var(--s4); padding: clamp(1.5rem, 4.5vw, 4rem); border-radius: var(--r-panel); background: #fff; }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+  .now { display: grid; gap: var(--s2) var(--s4); align-items: center; min-height: 9rem; }
+  .when { font: italic clamp(3.25rem, 2rem + 5vw, 6.5rem)/1 var(--font-head); color: var(--accent); }
+  .now h3 { margin-bottom: 0.4rem; }
+  .strip { position: relative; }
+  .cells { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; }
+  .cells i { display: grid; place-items: center; height: 56px; border-radius: 10px; background: var(--page); color: var(--stone); font: normal 500 var(--size-small)/1 var(--font-body); transition: background-color 0.3s, color 0.3s; }
+  .cells .back { background: var(--soft); color: var(--ink); }
+  .cells .on { background: var(--accent); color: #fff; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .strip:focus-within { outline: 3px solid var(--accent); outline-offset: 5px; border-radius: 10px; }
+  @media (min-width: 768px) { .now { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+  @media (max-width: 767px) { .now { min-height: 13rem; align-content: start; } .cells { gap: 2px; } .cells i { border-radius: 6px; font-size: clamp(0.5rem, calc(52vw / var(--n)), 0.875rem); } }
+</style>

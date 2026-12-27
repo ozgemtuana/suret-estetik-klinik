@@ -1,12 +1,22 @@
 ---
 import PageHead from '../components/PageHead.astro';
-import TreatmentList from '../components/TreatmentList.astro';
-import { t } from '../content.js';
+import TreatmentCard from '../components/TreatmentCard.astro';
+import { t, ids } from '../content.js';
+import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 const c = t[lang];
 ---
-<PageHead h1={c.treatments.h1} lead={c.treatments.lead} />
-<div class="wrap section cols">
-  {Object.entries(c.groups).map(([g, title]) => <section style="--span:6"><h2>{title}</h2><TreatmentList lang={lang} group={g} pictures /></section>)}
-</div>
-<style>h2 { margin-bottom: var(--s3); }</style>
+<PageHead h1={c.treatments.h1} lead={c.treatments.lead} face="lift" />
+{Object.entries(c.groups).map(([g, title]) => (
+  <section class="wrap section" aria-labelledby={g}>
+    <h2 id={g} data-lines>{title}</h2>
+    <ul>{ids.filter((id) => treatments[id].group === g).map((id) => <li><TreatmentCard lang={lang} id={id} /></li>)}</ul>
+  </section>
+))}
+<style>
+  section + section { padding-top: 0; }
+  h2 { margin-bottom: var(--s4); }
+  ul { display: grid; gap: var(--s3); }
+  @media (min-width: 600px) { ul { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) { ul { grid-template-columns: repeat(4, 1fr); gap: var(--s2); } ul :global(q) { font-size: 1.5rem; } }
+</style>

@@ -41,6 +41,11 @@ const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t
   <Header lang={lang} page={page} />
   <main id="main"><slot /></main>
   <Footer lang={lang} page={page} />
-  <script>import '../scripts/kind.js';</script>
+  <script>
+    import '../scripts/kind.js';
+    // Başlık animasyonu sayfa açılışını bekletmez.
+    if (document.querySelector('[data-lines]') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      addEventListener('load', () => setTimeout(() => import('../scripts/lines.js').then((m) => m.lines()), 200), { once: true });
+  </script>
 </body>
 </html>
