@@ -4,13 +4,12 @@ import Care from '../components/Care.astro';
 import Recovery from '../components/Recovery.astro';
 import Button from '../components/Button.astro';
 import Cards from '../components/Cards.astro';
-import Compare from '../components/Compare.astro';
-import { t, routes, money } from '../content.js';
+import { t, routes } from '../content.js';
 import { treatments } from '../treatments.js';
 const { lang, page } = Astro.props;
 const d = t[lang].detail;
 const c = treatments[page][lang];
-const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recovery, c.recovery], [d.price, money(lang, treatments[page].price)]];
+const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recovery, c.recovery], [d.price, d.priceText]];
 ---
 <PageHead h1={c.name} lead={c.short} face={page} name={`yuz-${page}`} alt={c.area}>
   <p class="acts"><Button class="go-visit" href={`${routes.booking[lang]}?islem=${page}`}>{d.book}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></Button>{page !== 'gum' && <Button ghost href={`${routes.home[lang]}?bolge=${page}`}>{d.mirror}</Button>}</p>
@@ -28,7 +27,6 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
   <div class="caution"><h3>{d.caution}</h3><p>{c.caution}</p></div>
 </section>
 <Recovery lang={lang} id={page} />
-{page !== 'gum' && <div class="panel-soft"><Compare lang={lang} only={[page]} /></div>}
 <Care lang={lang} id={page} />
 <Cards lang={lang} skip={page} h2={d.others} lead="" />
 <style>

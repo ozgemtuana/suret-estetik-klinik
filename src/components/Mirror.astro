@@ -1,11 +1,11 @@
 ---
 import Button from './Button.astro';
-import { t, routes, ids, money } from '../content.js';
+import { t, routes, ids } from '../content.js';
 import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 const m = t[lang].mirror;
 const looks = t[lang].looks;
-const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, duration: treatments[id][lang].duration, recovery: treatments[id][lang].recovery })), text: m, lang, booking: routes.booking[lang], prices: Object.fromEntries(ids.map((id) => [id, treatments[id].price])) };
+const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, duration: treatments[id][lang].duration, recovery: treatments[id][lang].recovery })), text: m, lang, booking: routes.booking[lang] };
 ---
 <section class="mirror panel-soft" id="ayna" data-props={JSON.stringify(props)}>
   <svg class="orbits" viewBox="-500 -500 1000 1000" aria-hidden="true">
@@ -67,7 +67,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
               ))}
             </div>
           </fieldset>
-          <p class="price"><span class="small quiet">{m.price}</span><strong>{money(lang, treatments[id].price)}</strong><a class="small" href={routes[id][lang]}>{m.more}</a></p>
+          <p class="more"><a class="small" href={routes[id][lang]}>{m.more}</a></p>
         </div>
       ))}
       <p class="small quiet">{m.warn}</p>
@@ -76,7 +76,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
   <button type="button" class="still" aria-pressed="false" aria-label={m.still}><i aria-hidden="true"></i></button>
   <div class="bar" hidden>
     <div class="wrap">
-      <p aria-live="polite"><strong class="count"></strong> <span class="sum"></span></p>
+      <p aria-live="polite"><strong class="count"></strong></p>
       <button type="button" class="tool reset">{m.reset}</button>
       <Button class="go" href={routes.booking[lang]}>{m.go}</Button>
     </div>
@@ -84,8 +84,8 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
 </section>
 <section class="wrap plan" id="plan" aria-labelledby="plan-title" hidden>
   <div class="ticket">
-    <div class="items"><h2 id="plan-title">{t[lang].plan.h2}</h2><p>{t[lang].plan.lead}</p><ul data-duration={t[lang].plan.duration} data-recovery={t[lang].plan.recovery} data-price={t[lang].plan.price}></ul></div>
-    <div class="stub"><p>{t[lang].plan.total}<strong class="total"></strong></p><Button class="take" href={routes.booking[lang]}>{t[lang].plan.go}</Button><p class="small">{m.warn}</p></div>
+    <div class="items"><h2 id="plan-title">{t[lang].plan.h2}</h2><p>{t[lang].plan.lead}</p><ul data-duration={t[lang].plan.duration} data-recovery={t[lang].plan.recovery}></ul></div>
+    <div class="stub"><p>{t[lang].plan.price}</p><Button class="take" href={routes.booking[lang]}>{t[lang].plan.go}</Button><p class="small">{m.warn}</p></div>
   </div>
 </section>
 <script>
@@ -175,10 +175,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
   .mirror [data-area][aria-expanded='true'] img { box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--accent); }
   .mirror .picked:not(:empty) { position: absolute; top: -0.3rem; right: -0.3rem; width: 1rem; height: 1rem; overflow: hidden; border: 3px solid var(--accent-soft); border-radius: 50%; background: var(--accent); font-size: 0; }
   .mirror .body { display: grid; gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--glass-line); }
-  .mirror .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
-  .mirror .price strong { font-weight: 500; }
-  .mirror .price span { flex-basis: 100%; }
-  .mirror .price a { margin-left: auto; padding-block: 0.7rem; }
+  .mirror .more a { display: inline-block; padding-block: 0.7rem; }
   .mirror .body legend { margin-bottom: 0.75rem; font-size: 1.125rem; font-weight: 500; }
   .mirror .pic img { width: 100%; height: 100%; object-fit: cover; }
   .mirror .looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; }
@@ -197,7 +194,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
   .mirror .bar .wrap { display: flex; align-items: center; gap: var(--s1); max-width: 36rem; padding: 0.5rem 0.5rem 0.5rem 1.75rem; border-radius: var(--r-pill); background: var(--accent-soft); box-shadow: 0 16px 40px -16px rgb(20 26 60 / 0.5); }
   .mirror .bar p { flex: 1 1 auto; max-width: none; line-height: 1.3; }
   .mirror .bar strong { display: block; font-weight: 600; }
-  .mirror .bar .btn, .mirror .bar .sum { white-space: nowrap; }
+  .mirror .bar .btn { white-space: nowrap; }
 
 
   /* Hareket */

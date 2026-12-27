@@ -6,10 +6,10 @@ const REST = 24;
 const SPINS = ['man']; // 360 derece kareleri olanlar
 export function init(root) {
   const $ = (s) => root.querySelector(s);
-  const { text, prices, lang, booking, plan } = JSON.parse(root.dataset.props);
+  const { text, lang, booking, plan } = JSON.parse(root.dataset.props);
   const turnCanvas = $('.turned'), photoCanvas = $('.photo'), oval = $('.oval'), marks = $('.marks'), status = $('.status');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ids = Object.keys(prices);
+  const ids = plan.map((x) => x.id);
   const levels = {};
   let turn, photo, active = 'nose', booting;
   const in3d = () => root.dataset.mode === 'three';
@@ -129,15 +129,11 @@ export function init(root) {
     card.hidden = !chosen.length;
     bar();
     if (!chosen.length) return;
-    const f = new Intl.NumberFormat(lang, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
-    const [a, b] = [0, 1].map((i) => f.format(chosen.reduce((s, id) => s + prices[id][i], 0)));
     $('.count').textContent = `${chosen.length} ${chosen.length > 1 ? text.many : text.one}`;
-    $('.sum').textContent = `${a} - ${b}`;
     $('.go').href = card.querySelector('.take').href = `${booking}?islem=${chosen.join(',')}`;
-    card.querySelector('.total').textContent = `${a} - ${b}`;
     list.replaceChildren(...plan.filter((x) => levels[x.id]).map((x) => el('li', '',
       el('h3', x.name, el('small', $(`[data-panel="${x.id}"] input:checked`).dataset.label)),
-      el('dl', '', ...[[list.dataset.duration, x.duration], [list.dataset.recovery, x.recovery], [list.dataset.price, prices[x.id].map((n) => f.format(n)).join(' - ')]].map(([k, v]) => el('div', '', el('dt', k), el('dd', v)))))));
+      el('dl', '', ...[[list.dataset.duration, x.duration], [list.dataset.recovery, x.recovery]].map(([k, v]) => el('div', '', el('dt', k), el('dd', v)))))));
   };
 
   root.addEventListener('click', (e) => {

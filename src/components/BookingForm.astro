@@ -8,9 +8,8 @@ const { lang } = Astro.props;
 const b = t[lang].book;
 const f = t[lang].form;
 const groups = t[lang].groups;
-const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
 ---
-<form class="cols" novalidate data-lang={lang} data-prices={JSON.stringify(prices)} data-full={b.full}>
+<form class="cols" novalidate data-lang={lang} data-full={b.full}>
   <div class="steps" style="--span:8">
     <fieldset data-need="op" data-msg={b.eOps}>
       <legend><h2>{b.s1}</h2></legend>
@@ -37,7 +36,7 @@ const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
     <p class="none quiet">{b.none}</p>
     <ul class="ops"></ul>
     <p class="when"></p>
-    <p class="money" hidden>{b.total}<br /><strong></strong></p>
+    <p class="small quiet">{b.price}</p>
     <Button>{b.send}</Button>
   </aside>
 </form>
@@ -53,8 +52,6 @@ const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
   const form = document.querySelector<HTMLFormElement>('form')!;
   const $ = (s: string) => form.querySelector<HTMLElement>(s)!;
   const { lang, full } = form.dataset;
-  const prices = JSON.parse(form.dataset.prices!);
-  const money = new Intl.NumberFormat(lang, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
 
   const days = nextDays(8);
   $('.days').innerHTML = days.map((d) => {
@@ -79,8 +76,6 @@ const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
     $('.none').hidden = ops.length > 0;
     $('.ops').replaceChildren(...ops.map((o) => Object.assign(document.createElement('li'), { textContent: o.dataset.name })));
     $('.when').textContent = when();
-    $('.money').hidden = !ops.length;
-    $('.money strong').textContent = [0, 1].map((i) => money.format(ops.reduce((s, o) => s + prices[o.value][i], 0))).join(' - ');
     form.querySelectorAll<HTMLElement>('[data-need]').forEach((set) => { if (picked(set.dataset.need!).length) set.querySelector('.err')!.textContent = ''; });
   };
   form.addEventListener('change', update);
