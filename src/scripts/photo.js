@@ -80,13 +80,13 @@ export async function createPortrait(canvas, kind) {
   return face(canvas, img, (i) => ({ x: points[i][0] * w, y: points[i][1] * h }), [0, 0, w, h], w, h, true);
 }
 
-// 360 derece görünümün bir karesi. fade: 0-1, etkinin gücü.
-export const createFrame = (canvas, img, points, fade) => face(canvas, img, (i) => ({ x: points[i][0] * img.width, y: points[i][1] * img.height }), [0, 0, img.width, img.height], img.width, img.height, true, fade);
+// 360 derece görünümün bir karesi. fade: 0-1 etkinin gücü, yaw: başın açısı (radyan), size: önden yüz genişliği (piksel).
+export const createFrame = (canvas, img, points, fade, yaw, size) => face(canvas, img, (i) => ({ x: points[i][0] * img.width, y: points[i][1] * img.height }), [0, 0, img.width, img.height], img.width, img.height, true, fade, yaw, size);
 
 const clamp = (v, max) => Math.max(0, Math.min(max, v));
 
 // flaws: hazır portrede "şu anki hal" hafif şikâyetli başlar ki fark görülebilsin.
-function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false, fade = 1) {
+function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false, fade = 1, yaw = 0, size = 0) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -95,8 +95,16 @@ function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false, fade = 1)
 
   const p = (i) => ({ x: ((at(i).x - cx) / cw) * W, y: ((at(i).y - cy) / ch) * H });
   const mid = (a, b) => ({ x: (p(a).x + p(b).x) / 2, y: (p(a).y + p(b).y) / 2 });
-  const width = Math.hypot(p(454).x - p(234).x, p(454).y - p(234).y);
-  const lips = Math.abs(p(291).x - p(61).x);
+  const width = size || Math.hypot(p(454).x - p(234).x, p(454).y - p(234).y);
+  const lips = Math.max(Math.abs(p(291).x - p(61).x), size * 0.27);
+
+  // Baş dönünce: cos önden görünen, side profilde görünen pay (işareti burnun baktığı yön). Uzak yanak kaybolur.
+  const cos = Math.max(0, Math.cos(yaw)), side = -Math.sin(yaw), turned = Math.abs(side);
+  const far = clamp(1.6 - turned * 2.4, 1);
+  const pair = (right, left) => [[right, yaw > 0 ? far : 1], [left, yaw < 0 ? far : 1]].filter(([, k]) => k > 0);
+  const narrowed = 1 - 0.7 * turned ** 3;
+  const nearBrow = p(yaw > 0 ? 334 : 105);
+  const brows = (a) => ({ x: a.x + (nearBrow.x - a.x) * turned * 0.6, y: a.y });
 
   // Alın çizgisi ve göz altı gölgesi, yalnızca hazır portrede.
   const drawFlaws = (v) => {
@@ -104,21 +112,21 @@ function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false, fade = 1)
     ctx.save();
     ctx.globalCompositeOperation = 'source-atop';
     ctx.lineCap = 'round';
-    const top = p(10), brow = p(9);
+    const top = brows(p(10)), brow = p(9), wide = narrowed;
     for (const [k, half] of [[0.36, 19], [0.55, 25], [0.73, 16]]) {
       const y = top.y + (brow.y - top.y) * k;
-      for (const [off, color] of [[0, `rgb(96 48 36 / ${0.03 * (fade - v.botox)})`], [0.9, `rgb(255 236 222 / ${0.026 * (fade - v.botox)})`]]) {
+      for (const [off, color] of [[0, `rgb(96 48 36 / ${0.052 * (fade - v.botox)})`], [0.9, `rgb(255 236 222 / ${0.04 * (fade - v.botox)})`]]) {
         for (let n = 4; n > 0; n--) {
           ctx.strokeStyle = color; ctx.lineWidth = n * u * 0.38;
-          ctx.beginPath(); ctx.moveTo(top.x - half * u * (0.8 + n * 0.05), y + (off + 1.4) * u); ctx.quadraticCurveTo(top.x, y + (off - 1.8) * u, top.x + half * u * (0.8 + n * 0.05), y + (off + 1.1) * u); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(top.x - half * wide * u * (0.8 + n * 0.05), y + (off + 1.4) * u); ctx.quadraticCurveTo(top.x, y + (off - 1.8) * u, top.x + half * wide * u * (0.8 + n * 0.05), y + (off + 1.1) * u); ctx.stroke();
         }
       }
     }
-    for (const i of [230, 450]) {
+    for (const [i, k] of pair(230, 450)) {
       const { x, y } = p(i);
-      ctx.save(); ctx.translate(x, y + 3.2 * u); ctx.scale(1, 0.32);
+      ctx.save(); ctx.translate(x, y + 3.2 * u); ctx.scale(Math.max(0.5, narrowed), 0.32);
       const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 12 * u);
-      shade.addColorStop(0, `rgb(96 52 70 / ${0.26 * (fade - v.eyebag)})`); shade.addColorStop(1, 'transparent');
+      shade.addColorStop(0, `rgb(96 52 70 / ${0.36 * Math.max(0.5, narrowed) * k * (fade - v.eyebag)})`); shade.addColorStop(1, 'transparent');
       ctx.fillStyle = shade; ctx.fillRect(-13 * u, -13 * u, 26 * u, 26 * u); ctx.restore();
     }
     ctx.restore();
@@ -129,23 +137,23 @@ function face(canvas, full, at, [cx, cy, cw, ch], W, H, flaws = false, fade = 1)
     if (flaws) for (const id of ['nose', 'eyelid', 'masseter', 'lift', 'filler']) v[id] = v[id] * 1.4 - 0.4;
     if (fade < 1) for (const id in v) v[id] *= fade;
     const ops = [];
-    if (v.filler) ops.push({ ...mid(13, 14), r: lips * 0.72, scale: 0.24 * v.filler });
-    if (v.nose) ops.push({ ...mid(1, 4), r: width * 0.2, narrow: 0.3 * v.nose, dy: -width * 0.014 * v.nose }, { ...mid(6, 197), r: width * 0.13, narrow: 0.2 * v.nose });
-    if (v.masseter) for (const i of [172, 397]) ops.push({ ...p(i), r: width * 0.32, dx: (p(1).x - p(i).x) * 0.085 * v.masseter });
-    if (v.lift) for (const i of [205, 425]) ops.push({ ...p(i), r: width * 0.26, dy: -width * 0.04 * v.lift, dx: (p(i).x - p(1).x) * 0.05 * v.lift });
-    if (v.eyelid) for (const [a, b] of [[159, 145], [386, 374]]) ops.push({ ...mid(a, b), r: width * 0.12, scale: 0.17 * v.eyelid });
+    if (v.filler) ops.push({ ...mid(13, 14), r: lips * 0.72, scale: 0.24 * v.filler, dx: side * width * 0.022 * v.filler });
+    if (v.nose) ops.push({ ...mid(1, 4), r: width * 0.2, narrow: 0.3 * cos * v.nose, dx: -side * width * 0.03 * v.nose, dy: -width * (0.014 + turned * 0.016) * v.nose }, { ...mid(6, 197), r: width * 0.13, narrow: 0.2 * cos * v.nose, dx: -side * width * 0.026 * v.nose });
+    if (v.masseter) for (const [i, k] of pair(172, 397)) ops.push({ ...p(i), r: width * 0.32, dx: (p(1).x - p(i).x) * 0.085 * k * v.masseter, dy: -turned * width * 0.045 * k * v.masseter });
+    if (v.lift) for (const [i, k] of pair(205, 425)) ops.push({ ...p(i), r: width * 0.26, dy: -width * 0.04 * k * v.lift, dx: (p(i).x - p(1).x) * 0.05 * k * v.lift });
+    if (v.eyelid) for (const [[a, b], k] of pair([159, 145], [386, 374])) ops.push({ ...mid(a, b), r: width * 0.12, scale: 0.2 * k * v.eyelid });
     ctx.putImageData(ops.length ? warp(original, ops) : original, 0, 0);
-    if (v.eyebag) for (const i of [230, 450]) smooth(ctx, { x: p(i).x, y: p(i).y + width * 0.012, rx: width * 0.12, ry: width * 0.055 }, v.eyebag * (flaws ? 0.5 : 1), 0.12);
+    if (v.eyebag) for (const [i, k] of pair(230, 450)) smooth(ctx, { x: p(i).x, y: p(i).y + width * 0.012, rx: width * 0.12 * Math.max(0.5, narrowed), ry: width * 0.055 }, k * v.eyebag * (flaws ? 0.5 : 1), 0.12);
     if (flaws) drawFlaws(v);
-    if (v.botox) smooth(ctx, { ...mid(10, 9), rx: width * 0.36, ry: width * 0.15 }, v.botox * (flaws ? 0.25 : 1));
-    if (v.lift > 0) for (const [a, b] of [[205, 61], [425, 291]]) smooth(ctx, { ...mid(a, b), rx: width * 0.07, ry: width * 0.1 }, v.lift * 0.6);
+    if (v.botox) smooth(ctx, { ...brows(mid(10, 9)), rx: width * 0.36 * narrowed, ry: width * 0.15 }, v.botox * (flaws ? 0.25 : 1));
+    if (v.lift > 0) for (const [[a, b], k] of pair([205, 61], [425, 291])) smooth(ctx, { ...mid(a, b), rx: width * 0.07, ry: width * 0.1 }, k * v.lift * 0.6);
   };
 
   const spots = {
-    nose: [[mid(1, 6), 0.15, 0.24]], eyelid: [[mid(159, 105), 0.14, 0.08], [mid(386, 334), 0.14, 0.08]],
-    masseter: [[p(172), 0.1, 0.2], [p(397), 0.1, 0.2]], gum: [[mid(13, 14), 0.2, 0.06]],
-    eyebag: [[p(230), 0.13, 0.055], [p(450), 0.13, 0.055]], botox: [[mid(10, 9), 0.36, 0.14]],
-    filler: [[mid(13, 14), 0.24, 0.11]], lift: [[p(205), 0.14, 0.2], [p(425), 0.14, 0.2]],
+    nose: [[mid(1, 6), 0.15, 0.24]], eyelid: pair([159, 105], [386, 334]).map(([[a, b]]) => [mid(a, b), 0.14, 0.08]),
+    masseter: pair(172, 397).map(([i]) => [p(i), 0.1, 0.2]), gum: [[mid(13, 14), 0.2, 0.06]],
+    eyebag: pair(230, 450).map(([i]) => [p(i), 0.13, 0.055]), botox: [[brows(mid(10, 9)), 0.36 * narrowed, 0.14]],
+    filler: [[mid(13, 14), 0.24, 0.11]], lift: pair(205, 425).map(([i]) => [p(i), 0.14, 0.2]),
   };
   const zoom = { nose: 0.62, eyelid: 0.5, masseter: 1.25, eyebag: 0.5, botox: 0.95, filler: 0.62, lift: 1.1 };
 

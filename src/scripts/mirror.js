@@ -176,8 +176,10 @@ export function init(root) {
   });
   root.addEventListener('change', (e) => {
     if (!e.target.dataset.look) return;
-    levels[e.target.dataset.look] = Number(e.target.value);
-    boot().then(() => reveal(update));
+    const id = e.target.dataset.look;
+    levels[id] = Number(e.target.value);
+    // Başın arkası görünürken seçilirse yüz, değişen bölgeyi gösterecek şekilde döner.
+    boot().then(() => { if (in3d() && !turn.faceSeen) { update(); turnTo(VIEWS[id], 1100); } else reveal(update); });
   });
   $('.reset').addEventListener('click', () => {
     ids.forEach((id) => { levels[id] = 0; $(`[data-panel="${id}"] input`).checked = true; });
