@@ -19,11 +19,12 @@ export function init(root) {
 
   const drawMarks = () => {
     if (!photo) return;
+    const lit = marks.classList.contains('invite') ? null : active; // davet sırasında yalnız noktalar durur
     marks.replaceChildren(...ids.filter((id) => id !== 'gum' || active === 'gum').flatMap((id) => anchors(id).map((a, n) => {
       const el = document.createElement('i');
-      el.className = id === active ? 'ring' : 'dot';
-      if (id === active && !n) el.dataset.label = $(`[data-area="${id}"] span`).textContent;
-      el.style.cssText = `left:${a.x}%;top:${a.y}%;` + (id === active ? `width:${a.rx * 2}%;height:${a.ry * 2}%` : '');
+      el.className = id === lit ? 'ring' : 'dot';
+      if (id === lit && !n) el.dataset.label = $(`[data-area="${id}"] span`).textContent;
+      el.style.cssText = `left:${a.x}%;top:${a.y}%;` + (id === lit ? `width:${a.rx * 2}%;height:${a.ry * 2}%` : '');
       return el;
     })));
   };
@@ -136,6 +137,39 @@ export function init(root) {
       el('dl', '', ...[[list.dataset.duration, x.duration], [list.dataset.recovery, x.recovery]].map(([k, v]) => el('div', '', el('dt', k), el('dd', v)))))));
   };
 
+  // Bölgeyi açar; henüz bir görünüm seçilmediyse ilkini hemen dener.
+  const attempt = async (id) => {
+    await open(id);
+    const look = $(`[data-panel="${id}"] input[value="1"]`);
+    if (levels[id] || !look) return;
+    look.checked = true;
+    look.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  // "Deneyin" balonu bölgeler arasında gezer; ilk dokunuşta kalkar.
+  const coach = $('.coach'), stops = ['filler', 'eyelid', 'nose', 'botox', 'masseter'];
+  let stop = -1, hop;
+  const next = () => {
+    if (stop >= 0 && ($('.still').getAttribute('aria-pressed') === 'true' || coach.matches(':hover, :focus-visible'))) return;
+    const id = stops[stop = (stop + 1) % stops.length], [a] = anchors(id).sort((p, q) => q.x - p.x);
+    coach.dataset.id = id;
+    coach.style.cssText = `--cx:${a.x}%;--cy:${a.y}%`;
+    coach.lastElementChild.textContent = $(`[data-area="${id}"] span`).textContent;
+  };
+  const invite = () => {
+    if (hop === null || !photo) return;
+    marks.classList.add('invite');
+    drawMarks();
+    next();
+    coach.hidden = false;
+    if (!calm) hop = setInterval(next, 2800);
+  };
+  const dismiss = () => { if (hop === null) return; clearInterval(hop); hop = null; coach.hidden = true; marks.classList.remove('invite'); drawMarks(); };
+  coach.addEventListener('pointerdown', (e) => e.stopPropagation());
+  coach.addEventListener('click', () => attempt(coach.dataset.id));
+  root.addEventListener('click', (e) => { if (!e.target.closest('.still')) dismiss(); }, { capture: true });
+  root.addEventListener('change', dismiss, { capture: true });
+
   root.addEventListener('click', (e) => {
     const area = e.target.closest('[data-area]')?.dataset.area;
     if (area) open(area, true);
@@ -196,7 +230,7 @@ export function init(root) {
     const r = oval.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
     const [near] = ids.filter((id) => id !== 'gum').flatMap((id) => anchors(id).map((a) => ({ id, d: Math.hypot((a.x - x) * 0.8, a.y - y) }))).sort((a, b) => a.d - b.d);
-    if (near?.d < 14) { await open(near.id); $(`[data-area="${near.id}"]`).scrollIntoView({ block: 'nearest' }); }
+    if (near?.d < 14) { await attempt(near.id); $(`[data-area="${near.id}"]`).scrollIntoView({ block: 'nearest' }); }
   });
 
   // Fotoğraf
@@ -224,6 +258,6 @@ export function init(root) {
   const asked = new URLSearchParams(location.search).get('bolge');
   if (ids.includes(asked)) open(asked);
   else {
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); boot(); } }, { rootMargin: '-15% 0px' }).observe(root);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); boot().then(invite); } }, { rootMargin: '-15% 0px' }).observe(root);
   }
 }
