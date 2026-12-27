@@ -8,7 +8,7 @@ const p = products[id], x = p[lang], c = t[lang].cart;
 <article data-fits={p.fits.join(' ')}>
   <div class="pic"><img src={`/img/urun/${id}.webp`} srcset={`/img/urun/${id}-s.webp 400w, /img/urun/${id}.webp 800w`} sizes="(min-width: 1024px) 19rem, (min-width: 600px) 45vw, 90vw" width="800" height="1000" loading="lazy" alt={x.alt} /></div>
   <div class="row"><H>{x.name}</H><strong>{lira(lang, p.price)}</strong></div>
-  <p class="quiet">{x.short}</p>
+  <p class="quiet">{x.short} <span class="sample">{c.sample}</span></p>
   <details><summary>{c.when}</summary><p>{x.use}</p></details>
   <Button ghost data-add={id} aria-label={`${c.add}: ${x.name}`}>{c.add}</Button>
 </article>
@@ -19,6 +19,7 @@ const p = products[id], x = p[lang], c = t[lang].cart;
   article:hover img { transform: scale(1.05); }
   .row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin-top: 0.5rem; }
   .row > :first-child { font: 1.5rem/1.15 var(--font-head); }
+  .sample { display: inline-block; margin-left: 0.25rem; padding: 0 0.6rem; border-radius: var(--r-pill); background: var(--soft); color: var(--ink); font-size: var(--size-small); }
   strong { font-weight: 600; white-space: nowrap; }
   summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font-weight: 500; list-style: none; }
   summary::-webkit-details-marker { display: none; }

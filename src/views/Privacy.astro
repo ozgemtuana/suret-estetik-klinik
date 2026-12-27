@@ -1,0 +1,17 @@
+---
+import PageHead from '../components/PageHead.astro';
+import { t } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].privacy;
+---
+<PageHead h1={c.h1} lead={c.lead} img="/img/klinik/karsilama.webp" small="/img/klinik/karsilama-s.webp" alt={t[lang].clinic.karsilama.alt} />
+<div class="wrap section parts">
+  {c.parts.map(([k, v]) => <section class="cols"><h2 style="--span:5">{k}</h2><p style="--span:7">{v}</p></section>)}
+  <p class="small quiet">{t[lang].updated}</p>
+</div>
+<style>
+  .parts { display: grid; gap: var(--s4); }
+  .parts section { padding-top: var(--s3); border-top: 1px solid var(--soft-2); row-gap: var(--s2); }
+  h2 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); }
+  section p { font-size: 1.125rem; }
+</style>

@@ -7,6 +7,7 @@ import Booking from '../views/Booking.astro';
 import Contact from '../views/Contact.astro';
 import Shop from '../views/Shop.astro';
 import Cart from '../views/Cart.astro';
+import Privacy from '../views/Privacy.astro';
 import { routes, t } from '../content.js';
 import { treatments } from '../treatments.js';
 export function getStaticPaths() {
@@ -14,7 +15,7 @@ export function getStaticPaths() {
     Object.entries(langs).map(([lang, url]) => ({ params: { slug: url.slice(1, -1) || undefined }, props: { lang, page } })));
 }
 const { lang, page } = Astro.props;
-const View = { home: Home, treatments: Treatments, booking: Booking, contact: Contact, shop: Shop, cart: Cart }[page] ?? Detail;
+const View = { home: Home, treatments: Treatments, booking: Booking, contact: Contact, shop: Shop, cart: Cart, privacy: Privacy }[page] ?? Detail;
 const c = treatments[page]?.[lang];
 const { title, desc } = c ? { title: `${c.name} | ${t[lang].brand} ${t[lang].kind}`, desc: `${c.short} ${c.caution}` } : t[lang][page];
 ---

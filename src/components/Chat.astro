@@ -1,0 +1,7 @@
+---
+// Kliniğin gerçek numarası yok: bağlantı numarasız taslak açar, alıcıyı kullanıcı seçer.
+import { t } from '../content.js';
+const c = t[Astro.props.lang].chat;
+---
+<a class="chat" href={`https://wa.me/?text=${encodeURIComponent(c.text)}`} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 19.5 6 15.4A8 8 0 1 1 9 18.3zM9.2 9.4c.3 2.6 2.6 4.9 5.2 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{c.go}</a>
+<style>.chat { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; font-weight: 500; }</style>

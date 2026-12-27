@@ -1,5 +1,6 @@
 ---
 import Button from './Button.astro';
+import Chat from './Chat.astro';
 import { routes, nav, t } from '../content.js';
 const { lang, page } = Astro.props;
 const c = t[lang];
@@ -10,9 +11,9 @@ const c = t[lang];
       <div class="invite"><h2 data-lines>{c.footTitle}</h2><Button class="go-visit" href={routes.booking[lang]}>{c.footCta}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></Button></div>
     )}
     <div class="base">
-      <address><strong>{c.brand}</strong><br />{c.address}<br />{c.hours}</address>
-      <ul>{nav.map((k) => <li><a href={routes[k][lang]}>{c[k].nav}</a></li>)}</ul>
-      <p class="small quiet">{c.note} {c.credit}</p>
+      <address><strong>{c.brand}</strong><br />{c.address}<br />{c.hours}<br />{c.phone[1]} ({c.phone[2]})<br /><Chat lang={lang} /></address>
+      <ul>{[...nav, 'privacy'].map((k) => <li><a href={routes[k][lang]}>{c[k].nav}</a></li>)}</ul>
+      <div class="small quiet fine"><p>{c.legal}</p><p>{c.note} {c.credit}</p><p>{c.updated}</p></div>
     </div>
     <p class="word" aria-hidden="true">{c.brand}</p>
   </div>
@@ -23,6 +24,7 @@ const c = t[lang];
   .invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding-block: var(--s5); }
   .invite + .base { border-color: rgb(255 255 255 / 0.18) !important; }
   .base { display: grid; gap: var(--s4); padding-block: var(--s4); border-top: 1px solid transparent; }
+  .fine { display: grid; gap: 0.75rem; align-content: start; }
   address { font-style: normal; }
   li a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (min-width: 768px) { .base { grid-template-columns: 1fr 1fr 1.4fr; } ul { display: grid; grid-template-columns: 1fr 1fr; align-content: start; margin-top: -10px; } }

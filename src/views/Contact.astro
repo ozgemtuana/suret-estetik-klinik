@@ -1,6 +1,9 @@
 ---
 import PageHead from '../components/PageHead.astro';
 import ContactForm from '../components/ContactForm.astro';
+import Away from '../components/Away.astro';
+import Map from '../components/Map.astro';
+import Chat from '../components/Chat.astro';
 import { t } from '../content.js';
 import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
@@ -9,11 +12,14 @@ const c = t[lang];
 <PageHead h1={c.contact.h1} lead={c.contact.lead} face="filler" alt={t[lang].closeup(treatments.filler[lang].area)} />
 <div class="wrap section cols">
   <div style="--span:7"><ContactForm lang={lang} /></div>
-  <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p></div>
+  <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p><p>{c.phone[1]} ({c.phone[2]})</p><Chat lang={lang} /><p class="small fine">{c.chat.note}</p></div>
 </div>
+<Away lang={lang} />
+<Map lang={lang} />
 <style>
   .place { display: grid; gap: var(--s1); align-content: end; min-height: 18rem; padding: var(--s4); border-radius: var(--r-panel); background: radial-gradient(90% 70% at 80% 0%, #5b4680, transparent), var(--deep); color: var(--page); }
   .place h2 { margin-bottom: auto; }
+  .fine { color: #d9cbee; }
   .cols { align-items: start; }
   @media (min-width: 1024px) { .place { grid-column: 9 / span 4 !important; min-height: 26rem; } }
 </style>

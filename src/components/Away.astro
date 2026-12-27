@@ -1,0 +1,45 @@
+---
+// Şehir dışından gelenler: dört adım ve işleme göre dönüş günleri. Günler işlem sayfalarındaki aralıklardan gelir.
+import { t, ids } from '../content.js';
+import { treatments } from '../treatments.js';
+const { lang } = Astro.props;
+const c = t[lang].away;
+const span = ([a, b]) => (b ? `${a}-${b} ${c.days}` : c.same);
+---
+<section class="wrap section away" aria-labelledby="away">
+  <h2 id="away" data-lines>{c.h2}</h2><p class="lead">{c.lead}</p>
+  <ol>{c.steps.map(([k, v]) => <li><h3>{k}</h3><p>{v}</p></li>)}</ol>
+  <div class="trip">
+    <label><span>{c.pick}</span><select>{ids.map((id) => <option value={treatments[id].days.join()} data-text={span(treatments[id].days)}>{treatments[id][lang].name}</option>)}</select></label>
+    <p class="stay" aria-live="polite">{c.stay}<strong>{span(treatments[ids[0]].days)}</strong></p>
+    <div class="line" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i class:list={{ on: i <= treatments[ids[0]].days[1], back: i >= treatments[ids[0]].days[0] }}><b>{i % 7 ? '' : i}</b></i>)}</div>
+    <p class="small">{c.fly}</p>
+  </div>
+</section>
+<script>
+  const box = document.querySelector<HTMLElement>('.trip')!, pick = box.querySelector('select')!;
+  const update = () => {
+    const [from, to] = pick.value.split(',').map(Number);
+    box.querySelector('strong')!.textContent = pick.selectedOptions[0].dataset.text!;
+    box.querySelectorAll('.line i').forEach((el, i) => { el.classList.toggle('on', i <= to); el.classList.toggle('back', i >= from); });
+  };
+  pick.addEventListener('change', update);
+  update();
+</script>
+<style>
+  .lead { margin-top: var(--s2); font-size: 1.1875rem; }
+  ol { display: grid; gap: var(--s3); margin-block: var(--s4); }
+  li { position: relative; padding: var(--s2) 0 0; border-top: 1px solid var(--soft-2); }
+  li::before { content: ''; position: absolute; top: -6px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+  li p { margin-top: 0.4rem; color: var(--stone); }
+  .trip { display: grid; gap: var(--s3); padding: clamp(1.5rem, 3.5vw, 3rem); border-radius: var(--r-panel); background: var(--soft); }
+  label { display: grid; gap: 0.5rem; font-weight: 500; }
+  select { width: 100%; min-height: 52px; padding: 0 2.75rem 0 1rem; border: 1px solid var(--stone); border-radius: var(--r-field); appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235b3d8f' stroke-width='1.6'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") right 1rem center no-repeat #fff; }
+  .stay strong { display: block; font: 400 clamp(2.5rem, 2rem + 2vw, 4rem)/1 var(--font-head); }
+  .line { display: grid; grid-template-columns: repeat(22, 1fr); gap: 3px; padding-bottom: 1.5rem; }
+  .line i { position: relative; height: 2.75rem; border-radius: 4px; background: rgb(255 255 255 / 0.6); transition: background-color 0.4s; }
+  .line .on { background: var(--soft-2); }
+  .line .on.back { background: var(--accent); }
+  .line b { position: absolute; top: 100%; left: 0; font: 500 var(--size-small)/1.6 var(--font-body); }
+  @media (min-width: 768px) { ol { grid-template-columns: repeat(4, 1fr); } .trip { grid-template-columns: 1fr 1fr; align-items: end; } .line, .trip .small { grid-column: 1 / -1; } }
+</style>

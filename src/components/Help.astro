@@ -1,5 +1,6 @@
 ---
 // Danışma penceresi: sık sorulanlar, kısa yollar ve acil durum bilgisi. Tarayıcının popover özelliğiyle açılır (Esc kapatır).
+import Chat from './Chat.astro';
 import Status from './Status.astro';
 import { t, routes } from '../content.js';
 const { lang } = Astro.props;
@@ -10,7 +11,8 @@ const c = t[lang].help;
   <h2 id="help-title">{c.h2}</h2>
   <Status lang={lang} />
   <nav aria-label={c.name}>{[['booking', c.book], ['treatments', c.treat], ['shop', c.shop]].map(([k, name]) => <a href={routes[k][lang]}>{name}</a>)}</nav>
-  {c.faq.map(([q, a]) => <details name="faq"><summary>{q}</summary><p>{a}</p></details>)}
+  <Chat lang={lang} />
+  {t[lang].faq.list.slice(0, 4).map(([q, a]) => <details name="faq"><summary>{q}</summary><p>{a}</p></details>)}
   <p class="sos">{c.sos}</p>
 </div>
 <script>
