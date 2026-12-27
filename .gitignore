@@ -5,3 +5,5 @@ dist/
 *.zip
 .claude/
 skills-lock.json
+# PSD dosyalari teslim zip inde; depoda onizlemeleri var
+tasarim/*.psd

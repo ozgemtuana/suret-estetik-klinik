@@ -1,12 +1,12 @@
 # Kontrol (27.12.2026, yerel sürüm)
 
-**Tahmini puan şu an: 61 / 100.** Eksik puanların neredeyse tamamı PSD, yayın ve GitHub'dan. Notu hoca verir, bu benim tahminim.
+**Tahmini puan şu an: 87 / 100.** Eksik puanlar rapor, yayın ve GitHub'dan. Notu hoca verir, bu benim tahminim.
 
 | Madde | Puan | Durum | Kanıt | Yapılacak |
 |---|---|---|---|---|
-| 1.1 Grid, hizalama ve boşluk PSD ile aynı, 12 kolon | 6 | ❌ | Sitede 12 kolon var (`src/styles/global.css` .cols), karşılaştıracak PSD yok | PSD hazırlanacak |
-| 1.2 Renk ve font stil rehberiyle aynı | 6 | ❌ | Değerler `src/styles/tokens.css` içinde, PSD stil rehberi yok | Stil rehberi sayfası PSD'ye |
-| 1.3 Hiyerarşi, bölüm sırası tasarımdaki gibi | 5 | ❌ | PSD yok | PSD |
+| 1.1 Grid, hizalama ve boşluk PSD ile aynı, 12 kolon | 6 | ✅ | `tasarim/01-03` (1440 px, 12 kolon kılavuz ve gizli IZGARA grubu); piksel farkı %0,05–0,32 | |
+| 1.2 Renk ve font stil rehberiyle aynı | 6 | ✅ | `tasarim/07-stil-rehberi.psd` = `src/styles/tokens.css` | |
+| 1.3 Hiyerarşi, bölüm sırası tasarımdaki gibi | 5 | ✅ | PSD grupları site bölümleriyle aynı sırada | |
 | 1.4 Raporda PSD ve site yan yana | 3 | ❌ | Rapor yok | Aşama 4 |
 | 2.1 Değerler tek yerde | 4 | ✅ | `src/styles/tokens.css` | |
 | 2.2 Düğme durumları, form elemanları | 3 | ✅ | `global.css` .btn hover/focus/disabled, iletişim ve randevu testi | |
@@ -16,9 +16,9 @@
 | 3.3 TR/EN eksiksiz, dil sayfada kalıyor | 3 | ✅ | İşlev testi. İngilizce adreste 404 de İngilizce | |
 | 3.4 Form doğrulama, 404 | 3 | ✅ | İletişim testi, 404 yanıtı doğrulandı | |
 | 4.1 390/768/1440, yatay kaydırma yok | 6 | ✅ | 31 sayfa x 3 genişlik; ayrıca 7 sayfada 320, 360, 1024, 1920 | |
-| 4.2 Mobil görünüm mobil tasarımla aynı | 5 | ❌ | Mobil PSD yok | PSD: ana sayfa, açık menü, detay |
+| 4.2 Mobil görünüm mobil tasarımla aynı | 5 | ✅ | `tasarim/04-06` (390 px): ana sayfa, açık menü, detay; piksel farkı %0,04–0,76 | |
 | 4.3 44 px, okunabilir metin, görsel oranı | 4 | ✅ | 31 sayfa denetimi | |
-| 5.1 Layer Comps durumları sitede | 4 | ❌ | Durumlar sitede var, PSD'de Layer Comps yok | PSD |
+| 5.1 Layer Comps durumları sitede | 4 | ✅ | Hover, gece ışığı, kaydırıcı, açık soru, ayna, seçili/hatalı form, açık menü | |
 | 5.2 Geçişler, kaydırma, mikro etkileşim | 4 | ✅ | 3D anlatım testte 60 fps; küre işlemlerde dağılıp randevuda birleşiyor | |
 | 5.3 Hareket azaltma | 2 | ✅ | Azaltılmış hareket testi | |
 | 6.1 Semantik etiketler, başlık sırası | 3 | ✅ | 31 sayfa denetimi | |
@@ -34,7 +34,7 @@
 | 8.3 README | 2 | ⚠️ | Tanım, teknoloji, kurulum var | Canlı link |
 
 ## Tasarım ile site arasındaki farklar
-`tasarim/` klasörü ve PSD bulunmadığı için karşılaştırma yapılamadı.
+PSD'ler sitenin hareketsiz halinden, katmanlı ve düzenlenebilir yazıyla hazırlandı. Yedi dosyada fark %1'in altında; kalan fark sabit zemin bulutları ve yazı kenarlarından. Cam panellerin arkasındaki bulanıklık PSD'de yok, 3D sahne durağan görselle gösterildi.
 
 ## İçerik riskleri
 Çözüldü (27.12): öncesi/sonrası sürgüsü ve işlem ücretleri kaldırıldı ("muayenede yazılı verilir"), yönetmeliğin istediği uyarı cümlesi her sayfada, kurgusal hekim bölümü, gizlilik sayfası, telefon (örnek), WhatsApp taslağı ve harita eklendi, portreler ve ürünler etiketlendi.
