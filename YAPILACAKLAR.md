@@ -35,6 +35,7 @@
 - website-design:web-review
 - `frontend-design`: renk, yazı ve yerleşim kararları
 - `ui-design-review:ui-review`: ekran ekran hata denetimi (plan çubuğu, başlık kırılımı, mobil buton)
+- `impeccable` (polish): yapışan menü, danışma düğmesinin çakışması, detay sayfası düzeni, tekrar eden etiketler
 - `ponytail`: kodu kısa tutma
 
 ## Tasarım referansı (rapor için)

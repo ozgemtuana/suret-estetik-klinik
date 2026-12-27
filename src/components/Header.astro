@@ -30,6 +30,19 @@ const active = ids.includes(page) ? 'treatments' : page;
   btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); btn.focus(); } });
   matchMedia('(min-width: 768px)').addEventListener('change', () => set(false));
+
+  // Yukarı kaydırınca menü geri gelir, aşağı inerken sayfayı kapatmaz.
+  const top = document.querySelector('header.top')!;
+  let last = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - last;
+    if (y < 8) top.classList.remove('stuck', 'show', 'moved');
+    if (menu.classList.contains('open') || Math.abs(d) < 6) return;
+    last = y;
+    document.documentElement.classList.toggle('down', d > 0);
+    if (y > 600) top.classList.add('stuck');
+    if (top.classList.contains('stuck')) { top.classList.toggle('show', d < 0); if (d < 0) top.classList.add('moved'); }
+  }, { passive: true });
 </script>
 <style>
   header { position: relative; z-index: 10; }

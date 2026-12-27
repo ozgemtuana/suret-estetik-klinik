@@ -10,7 +10,7 @@ const c = t[lang];
 {Object.entries(c.groups).map(([g, title]) => (
   <section class="wrap section" aria-labelledby={g}>
     <h2 id={g} data-lines>{title}</h2>
-    <ul>{ids.filter((id) => treatments[id].group === g).map((id) => <li><TreatmentCard lang={lang} id={id} /></li>)}</ul>
+    <ul>{ids.filter((id) => treatments[id].group === g).map((id) => <li><TreatmentCard lang={lang} id={id} bare /></li>)}</ul>
   </section>
 ))}
 <style>

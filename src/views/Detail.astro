@@ -3,8 +3,9 @@ import PageHead from '../components/PageHead.astro';
 import Care from '../components/Care.astro';
 import Recovery from '../components/Recovery.astro';
 import Button from '../components/Button.astro';
+import Cards from '../components/Cards.astro';
 import Compare from '../components/Compare.astro';
-import { t, routes, ids, money } from '../content.js';
+import { t, routes, money } from '../content.js';
 import { treatments } from '../treatments.js';
 const { lang, page } = Astro.props;
 const d = t[lang].detail;
@@ -17,19 +18,19 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
 <div class="wrap">
   <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 </div>
-<div class="wrap section cols text">
-  <section style="--span:7"><h2>{d.about}</h2><p>{c.about}</p>
-    <h2>{d.steps}</h2><ol>{c.steps.map((s, i) => <li><span aria-hidden="true">{i + 1}</span>{s}</li>)}</ol></section>
-  <section style="--span:5"><h2>{d.forWhom}</h2><ul>{c.forWhom.map((s) => <li>{s}</li>)}</ul>
-    <div class="caution"><h2>{d.caution}</h2><p>{c.caution}</p></div></section>
+<div class="wrap section cols about">
+  <section style="--span:7"><h2 data-lines>{d.about}</h2><p>{c.about}</p></section>
+  <section style="--span:5"><h2 data-lines>{d.forWhom}</h2><ul>{c.forWhom.map((s) => <li>{s}</li>)}</ul></section>
 </div>
+<section class="wrap course">
+  <h2 data-lines>{d.steps}</h2>
+  <ol>{c.steps.map((s, i) => <li><span aria-hidden="true">{i + 1}</span>{s}</li>)}</ol>
+  <div class="caution"><h3>{d.caution}</h3><p>{c.caution}</p></div>
+</section>
 <Recovery lang={lang} id={page} />
 {page !== 'gum' && <div class="panel-soft"><Compare lang={lang} only={[page]} /></div>}
 <Care lang={lang} id={page} />
-<nav class="wrap section others" aria-labelledby="others">
-  <h2 id="others">{d.others}</h2>
-  <ul>{ids.filter((id) => id !== page).map((id) => <li><a href={routes[id][lang]}>{treatments[id][lang].name}</a></li>)}</ul>
-</nav>
+<Cards lang={lang} skip={page} h2={d.others} lead="" />
 <style>
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; max-width: none; }
   .acts :global(.ghost) { min-height: 60px; padding-inline: 1.75rem; }
@@ -37,16 +38,20 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
   dt { color: var(--stone); font-size: var(--size-small); }
   dd { margin: 0; font: var(--size-h3)/1.25 var(--font-head); }
   @media (min-width: 768px) { dl { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
-  .text h2 { font-size: 1.75rem; margin-bottom: var(--s2); }
-  .text p + h2 { margin-top: var(--s4); }
-  .text ol { display: grid; gap: 0.9rem; }
-  .text ol li { display: grid; grid-template-columns: 2.25rem 1fr; align-items: baseline; }
-  .text ol span { font: 1.5rem/1 var(--font-head); color: var(--accent); }
-  .text ul { display: grid; gap: 0.6rem; padding-left: 1.1rem; list-style: disc; }
-  .text ul ::marker { color: var(--accent); }
-  .caution { margin-top: var(--s4); padding: var(--s3); border: 2px dashed var(--accent); border-radius: var(--r-image); }
-  .caution h2 { font-size: var(--size-h3); margin-bottom: var(--s1); }
-  .others ul { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin-top: var(--s2); }
-  .others a { display: inline-flex; align-items: center; min-height: 48px; font: var(--size-h3)/1.2 var(--font-head); }
-  .others a:hover { color: var(--accent); }
+  .about { row-gap: var(--s4); }
+  .about h2, .course h2 { margin-bottom: var(--s3); font-size: clamp(2.1rem, 1.6rem + 1.9vw, 3.25rem); }
+  .about p { max-width: 36em; font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  ul li { padding-block: 0.95rem; border-top: 1px solid var(--soft-2); font-size: 1.125rem; }
+  .course { padding-bottom: var(--s5); }
+  ol { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+  ol li { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; font-size: 1.0625rem; }
+  ol span { font: 3.5rem/1 var(--font-head); color: var(--accent); }
+  @media (min-width: 768px) {
+    ol { grid-template-columns: repeat(4, 1fr); }
+    ol li { grid-template-columns: 1fr; align-content: start; gap: var(--s2); max-width: 15rem; }
+    ol span { font-size: clamp(4.5rem, 7vw, 7rem); line-height: 0.85; }
+  }
+  .caution { display: grid; gap: 0.25rem var(--s4); margin-top: var(--s4); padding: var(--s3); border: 2px dashed var(--accent); border-radius: var(--r-image); }
+  @media (min-width: 768px) { .caution { grid-template-columns: auto 1fr; align-items: center; } }
 </style>

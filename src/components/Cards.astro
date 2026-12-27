@@ -2,15 +2,15 @@
 // Yatay kayan işlem kartları: kaydırma tarayıcının kendi kaydırmasıdır (dokunma, tekerlek, klavye çalışır).
 import TreatmentCard from './TreatmentCard.astro';
 import { t, ids } from '../content.js';
-const { lang } = Astro.props;
+const { lang, skip, h2 = t[lang].familiar.h2, lead = t[lang].familiar.lead } = Astro.props;
 const c = t[lang];
 ---
 <section class="section cards" aria-labelledby="familiar">
   <div class="wrap top">
-    <div class="intro"><h2 id="familiar" data-lines>{c.familiar.h2}</h2><p>{c.familiar.lead}</p></div>
+    <div class="intro"><h2 id="familiar" data-lines>{h2}</h2>{lead && <p>{lead}</p>}</div>
     <div class="arrows">{[['prev', 'M19 12H5M11 6l-6 6 6 6'], ['next', 'M5 12h14M13 6l6 6-6 6']].map(([k, d]) => <button type="button" data-go={k} aria-label={c.cards[k]}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>)}</div>
   </div>
-  <ul>{ids.map((id) => <li><TreatmentCard lang={lang} id={id} /></li>)}</ul>
+  <ul>{ids.filter((id) => id !== skip).map((id) => <li><TreatmentCard lang={lang} id={id} /></li>)}</ul>
 </section>
 <script>
   const root = document.querySelector<HTMLElement>('.cards')!;

@@ -14,13 +14,19 @@ const c = t[lang].help;
   <p class="sos">{c.sos}</p>
 </div>
 <script>
-  // Hero'nun kendi araçları dururken düğme gizli kalır.
-  const ask = document.querySelector<HTMLElement>('.ask')!, hero = document.querySelector('.hero');
-  if (hero) new IntersectionObserver(([e]) => ask.classList.toggle('wait', e.isIntersecting), { threshold: 0.35 }).observe(hero);
+  // Hero'nun kendi araçları ve altbilgideki randevu düğmesi dururken gizli kalır.
+  const ask = document.querySelector<HTMLElement>('.ask')!, seen = new Set<Element>();
+  const eye = new IntersectionObserver((list) => {
+    for (const e of list) seen[e.isIntersecting ? 'add' : 'delete'](e.target);
+    ask.classList.toggle('wait', seen.size > 0);
+  }, { threshold: 0.35 });
+  document.querySelectorAll('.hero, body > footer').forEach((el) => eye.observe(el));
 </script>
 <style>
   .ask { position: fixed; z-index: 8; right: var(--s2); bottom: var(--s2); display: inline-flex; align-items: center; gap: 0.6rem; min-height: 52px; padding: 0 1.25rem 0 1rem; border: 1px solid rgb(255 255 255 / 0.3); border-radius: var(--r-pill); background: var(--accent); color: #fff; font-weight: 600; box-shadow: 0 18px 40px -16px rgb(42 31 61 / 0.7); transition: opacity 0.3s, visibility 0.3s, translate 0.4s var(--ease), background-color 0.2s; }
   .ask:hover { background: var(--deep); }
+  .ask span { max-width: 8rem; overflow: hidden; white-space: nowrap; transition: max-width 0.4s var(--ease), margin 0.4s var(--ease), opacity 0.25s; }
+  @media (min-width: 768px) { :global(.down) .ask:not(:hover, :focus-visible) span { max-width: 0; margin-right: -0.85rem; opacity: 0; } }
   .wait { opacity: 0; visibility: hidden; translate: 0 20px; }
   :global(body:has(nav.open)) .ask { display: none; }
   @media (max-width: 767px) { .ask { padding: 0; width: 52px; justify-content: center; } .ask span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } :global(body:has(.mirror .bar:not([hidden]))) .ask { display: none; } }

@@ -99,6 +99,13 @@ small, .small { font-size: var(--size-small); }
 /* Ana sayfada menü, koyu hero'nun üstünde durur. */
 body:has(.night) > header:not(:has(nav.open)) { color: var(--page); --focus: #fff; }
 body:has(.night) > header { position: absolute; inset: 0.75rem 0 auto; }
+/* Yapışan menü. transform ve blur yok: ikisi de içindeki tam ekran mobil menüyü bozar. */
+body > header.top.stuck { position: fixed; inset: -6rem 0.5rem auto; }
+body > header.top.stuck:not(:has(nav.open)) { border-radius: var(--r-panel); background: var(--deep); color: var(--page); --focus: #fff; }
+body > header.top.moved { transition: top 0.45s var(--ease); }
+body > header.top.stuck:is(.show, :has(:focus-visible)):not(:has(nav.open)) { top: 0.5rem; box-shadow: 0 24px 50px -28px rgb(42 31 61 / 0.8); }
+body > header.top.stuck:has(nav.open) { top: 0.5rem; }
+body:not(:has(.night)):has(> header.stuck) { padding-top: 76px; }
 @media (max-width: 767px) { header nav { color: var(--ink); } }
 @media (min-width: 768px) { body:has(.night) > header nav { background: none !important; } body:has(.night) > header nav a:hover { color: var(--soft-2) !important; } body:has(.night) > header nav a[aria-current] { border-bottom-color: currentColor !important; } }
 
