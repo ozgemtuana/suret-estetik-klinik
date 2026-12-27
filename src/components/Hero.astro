@@ -122,7 +122,7 @@ const arrow = 'M5 12h14M13 6l6 6-6 6';
 
   .live .folds i, .hero:has(.still[aria-pressed='true']) .folds i { animation-play-state: paused; }
 
-  .inner { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--s3); padding-block: 6rem calc(min(38svh, 92vw) + 7.5rem); }
+  .inner { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--s3); padding-block: 6rem max(min(38svh, 92vw) + 7.5rem, 27rem); }
   h1 { font-size: clamp(3.1rem, 1.8rem + 5.1vw, 6.5rem); line-height: 0.98; letter-spacing: -0.025em; text-wrap: nowrap; }
   h1 span { display: block; overflow: hidden; padding: 0.06em 0.08em 0.14em 0; margin-bottom: -0.12em; }
   h1 b { display: block; font-weight: 400; animation: line 1.15s cubic-bezier(0.16, 1, 0.3, 1) backwards; }

@@ -39,5 +39,6 @@
 ## İçerik riskleri
 Çözüldü (27.12): öncesi/sonrası sürgüsü ve işlem ücretleri kaldırıldı ("muayenede yazılı verilir"), yönetmeliğin istediği uyarı cümlesi her sayfada, kurgusal hekim bölümü, gizlilik sayfası, telefon (örnek), WhatsApp taslağı ve harita eklendi, portreler ve ürünler etiketlendi.
 - Klinik kurgusal olduğu için gerçek hekim bilgisi, telefon ve adres yok; sayfada açıkça yazıyor.
-- `src/components/Compare.astro` ve `*-before/-after.webp` görselleri artık kullanılmıyor (silmek için onay bekliyor).
+- Kullanılmayan öncesi/sonrası bileşeni ve 28 görseli silindi.
+- Açılış ekranı 12 gerçek ekran boyutunda (320–1440) iki dilde denendi; ışık düğmelerinin "Aynada deneyin" ile çakışması giderildi.
 - Gerçek telefonda denenmedi.
