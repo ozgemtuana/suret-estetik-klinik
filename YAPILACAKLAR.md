@@ -13,6 +13,7 @@
 - [x] Yeniden tasarım (27.12): ad "Suret", lila/koyu mor palet, ipek hero ve ışık seçimi, açılış sahnesi, plan kartı, kayan kartlar, 3D anlatım, yolculuk, iyileşme takvimi, yeni iç sayfalar
 - [x] Klinik ve mağaza (27.12): açık/kapalı durumu, hızlı randevu çubuğu, klinik turu, çalışma saatleri, en yakın boş saat, hazırlık listesi, danışma penceresi; 9 bakım ürünü, süzgeç, sepet çekmecesi ve sepet sayfası (tarayıcıda saklanır, ödeme alınmaz)
 - [x] Antalya sürümü (27.12): parçalanan cam küre ve mercek, kurgusal hekim, sık sorulanlar, şehir dışından gelenler, temsilî harita, WhatsApp taslağı, gizlilik sayfası; işlem ücretleri ve öncesi/sonrası kaldırıldı
+- [x] İstekler (27.12 akşam): iç sayfalara ayrı girişler, aynada "Deneyin" balonu, yazıların arkasına saydam 3D cam, kadına 360 derece dönüş, İngilizce 404
 - [x] "Hangisi sizsiniz?": aynı yüz aynada, selfie'de (telefon uzaklığı sürgüsü) ve başkalarının gözünde; kendi fotoğrafıyla da çalışır
 - [x] Hareketli arayüz: tarama geçişi, kayan çerçeve, derinlik, kaydırma ve sayfa geçişi animasyonları (hareketi azalt ayarına uyar)
 - [x] Görseller WebP, OG görseli
@@ -29,7 +30,7 @@
 - [ ] OgrenciNo-WEB-FINAL.zip (node_modules/dist yok, <300 MB, Türkçe karakter yok) -> uzantı .pdf
 
 ## Kullanılan yapay zekâ görseli (rapor için)
-- 360 derece dönüş: portreden MiniMax H3 ile üretilen video (vidIQ), 90 kareye bölündü; zemin, göz kırpma ve eksik açı kendi betiğimizle düzeltildi.
+- 360 derece dönüş (kadın ve erkek): portrelerden MiniMax H3 ile üretilen videolar (vidIQ), 90'ar kareye bölündü; zemin, göz kırpma ve eksik açı kendi betiğimizle düzeltildi.
 - Kadın ve erkek portreleri: GPT Image 2.6, vidIQ üzerinden. Gerçek kişiler değil; işlem ve öncesi/sonrası görselleri bu portrelerden sitenin kendi koduyla üretildi.
 - Klinik fotoğrafları (karşılama, muayene odası): vidIQ üzerinden üretildi, gerçek yer değil. Bakım ürünü görselleri: kendi Three.js sahnemizin çıktısı.
 

@@ -1,27 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Orb from '../components/Orb.astro';
-import Button from '../components/Button.astro';
-import { t, routes } from '../content.js';
+import Lost from '../components/Lost.astro';
+import { t } from '../content.js';
 ---
-<Layout lang="tr" page="404" title={t.tr.lost.title} desc={t.tr.lost.lead}>
-  <section class="night"><div class="folds" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">
-    <button type="button" class="break" aria-label="Küreyi kır ya da topla / Break or join the sphere" aria-pressed="false"><Orb /></button>
-    {['tr', 'en'].map((lang) => (
-      <div class="say" lang={lang}>
-        {lang === 'tr' ? <h1>{t[lang].lost.h1}</h1> : <h2>{t[lang].lost.h1}</h2>}
-        <p>{t[lang].lost.lead}</p><p><Button ghost={lang === 'en'} href={routes.home[lang]}>{t[lang].lost.back}</Button></p>
-      </div>
-    ))}
-  </div></section>
-</Layout>
-<script>
-  const b = document.querySelector<HTMLButtonElement>('.break')!;
-  b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.firstElementChild!.classList.toggle('apart'))));
+<Layout lang="tr" page="404" title={t.tr.lost.title} desc={t.tr.lost.lead}><Lost lang="tr" /></Layout>
+<script is:inline>
+  // Sunucu tek 404 dosyası gösterir; İngilizce adreste onun İngilizcesi getirilir.
+  if (location.pathname.startsWith('/en/')) fetch('/en/404/').then((r) => r.ok && r.text()).then((h) => { if (h) { document.open(); document.write(h); document.close(); } }).catch(() => {});
 </script>
-<style>
-  .wrap { display: grid; gap: var(--s4); align-items: center; min-height: 80svh; padding-block: var(--s4); }
-  .break { --orb: min(56vw, 17rem); justify-self: center; padding: 2rem; border: 0; border-radius: 50%; background: none; }
-  .say { position: relative; z-index: 1; display: grid; gap: var(--s2); }
-  @media (min-width: 1024px) { .wrap { grid-template-columns: 3.5fr 5fr 3.5fr; column-gap: var(--s4); } }
-</style>

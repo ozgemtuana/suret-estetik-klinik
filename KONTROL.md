@@ -13,7 +13,7 @@
 | 2.3 Tekrar eden parçalar bileşen | 3 | ✅ | `src/components/` | |
 | 3.1 Sayfalar dolu, lorem ipsum yok | 5 | ✅ | 30 sayfa + 404 | |
 | 3.2 Menü, aktif sayfa, hamburger | 4 | ✅ | İşlev testi, Esc ile kapanıyor | |
-| 3.3 TR/EN eksiksiz, dil sayfada kalıyor | 3 | ✅ | İşlev testi. 404 iki dili tek sayfada gösteriyor, menüsü Türkçe | İngilizce adreste 404 menüsü İngilizce olsun |
+| 3.3 TR/EN eksiksiz, dil sayfada kalıyor | 3 | ✅ | İşlev testi. İngilizce adreste 404 de İngilizce | |
 | 3.4 Form doğrulama, 404 | 3 | ✅ | İletişim testi, 404 yanıtı doğrulandı | |
 | 4.1 390/768/1440, yatay kaydırma yok | 6 | ✅ | 31 sayfa x 3 genişlik; ayrıca 7 sayfada 320, 360, 1024, 1920 | |
 | 4.2 Mobil görünüm mobil tasarımla aynı | 5 | ❌ | Mobil PSD yok | PSD: ana sayfa, açık menü, detay |
@@ -28,7 +28,7 @@
 | 7.1 Ayrı title, description, OG | 3 | ⚠️ | 30 sayfada hepsi farklı; OG adresi geçici alan adı | Canlı adres yazılacak |
 | 7.2 sitemap, robots, JSON-LD, llms.txt | 3 | ⚠️ | Dosyalar var, adresler geçici | Canlı adres yazılacak |
 | 7.3 WebP, boyut, lazy | 2 | ✅ | `public/img` WebP (paylaşım görseli JPG) | |
-| 7.4 Lighthouse performans ≥ 80, SEO ≥ 90 | 2 | ✅ | Mobil performans 95–100, SEO 100 (yerel) | Canlıda tekrar |
+| 7.4 Lighthouse performans ≥ 80, SEO ≥ 90 | 2 | ✅ | Mobil performans 94–100, SEO 100 (yerel) | Canlıda tekrar |
 | 8.1 Canlı adres | 4 | ❌ | Yayında değil | Aşama 4 |
 | 8.2 GitHub, zamana yayılmış ≥ 10 commit | 4 | ❌ | Yerelde 40'tan fazla commit, hepsi 26–27 Aralık; GitHub'da değil | Gerçek commit'lerle devam, tarihler değiştirilmez |
 | 8.3 README | 2 | ⚠️ | Tanım, teknoloji, kurulum var | Canlı link |
@@ -40,5 +40,4 @@
 Çözüldü (27.12): öncesi/sonrası sürgüsü ve işlem ücretleri kaldırıldı ("muayenede yazılı verilir"), yönetmeliğin istediği uyarı cümlesi her sayfada, kurgusal hekim bölümü, gizlilik sayfası, telefon (örnek), WhatsApp taslağı ve harita eklendi, portreler ve ürünler etiketlendi.
 - Klinik kurgusal olduğu için gerçek hekim bilgisi, telefon ve adres yok; sayfada açıkça yazıyor.
 - `src/components/Compare.astro` ve `*-before/-after.webp` görselleri artık kullanılmıyor (silmek için onay bekliyor).
-- İngilizce yanlış adreste 404 sayfası iki dili birlikte gösteriyor, menüsü Türkçe.
 - Gerçek telefonda denenmedi.

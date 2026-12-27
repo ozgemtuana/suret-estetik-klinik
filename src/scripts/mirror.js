@@ -3,7 +3,7 @@ import { kind, setKind } from './kind.js';
 // 3D görünümde her bölgeyi en iyi gösteren açı
 const VIEWS = { nose: 28, eyelid: 20, masseter: -28, gum: 0, eyebag: 16, botox: 12, filler: 28, lift: 32 };
 const REST = 24;
-const SPINS = ['man']; // 360 derece kareleri olanlar
+const SPINS = ['woman', 'man']; // 360 derece kareleri olanlar
 export function init(root) {
   const $ = (s) => root.querySelector(s);
   const { text, lang, booking, plan } = JSON.parse(root.dataset.props);
