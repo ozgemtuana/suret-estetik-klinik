@@ -24,7 +24,7 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
 <section class="wrap course">
   <h2 data-lines>{d.steps}</h2>
   <ol>{c.steps.map((s, i) => <li><span aria-hidden="true">{i + 1}</span>{s}</li>)}</ol>
-  <div class="caution"><h3>{d.caution}</h3><p>{c.caution}</p><p>{t[lang].legal}</p></div>
+  <div class="caution"><h3>{d.caution}</h3><p>{c.caution}<br /><small class="quiet">{t[lang].legal}</small></p></div>
 </section>
 <Recovery lang={lang} id={page} />
 <Care lang={lang} id={page} />

@@ -8,7 +8,8 @@ const clip = cells();
 <div class:list={['sphere', mode, cls]} aria-hidden="true">{SHARDS.map(([x, y, r], i) => <i style={`clip-path:${clip[i]};--x:${(x * 90).toFixed()}%;--y:${(-y * 90).toFixed()}%;--r:${(r * 60).toFixed()}deg${mode === 'still' ? '' : ';animation-timeline:--orb'}`}></i>)}</div>
 <style is:global>
   .sphere { position: relative; width: var(--orb, 11rem); aspect-ratio: 1; pointer-events: none; }
-  .sphere i { position: absolute; inset: 0; background: radial-gradient(60% 45% at 32% 22%, rgb(255 255 255 / 0.95), transparent 70%), radial-gradient(55% 35% at 70% 84%, rgb(255 255 255 / 0.6), transparent 70%), radial-gradient(circle, rgb(185 163 217 / 0.35) 30%, var(--soft-2) 62%, var(--accent) 71%); }
+  .sphere i, .sphere.still:not(.apart)::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(60% 45% at 32% 22%, rgb(255 255 255 / 0.95), transparent 70%), radial-gradient(55% 35% at 70% 84%, rgb(255 255 255 / 0.6), transparent 70%), radial-gradient(circle, rgb(185 163 217 / 0.35) 30%, var(--soft-2) 62%, var(--accent) 71%); }
+  .sphere.still:not(.apart) i { opacity: 0; } /* bütün kürede parça aralarındaki kıl çizgiler görünmesin */
   .sphere.apart i { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
   @media (prefers-reduced-motion: no-preference) {
     .sphere i { transition: transform 0.9s var(--ease); }
