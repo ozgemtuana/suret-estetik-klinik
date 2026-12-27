@@ -1,0 +1,30 @@
+---
+import { products, productIds } from '../products.js';
+import { t } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].cart;
+---
+<ul>
+  {productIds.map((id) => { const x = products[id][lang]; return (
+    <li data-line={id} hidden>
+      <img src={`/img/urun/${id}-s.webp`} width="400" height="500" loading="lazy" alt={x.alt} />
+      <div>
+        <h3>{x.name}</h3>
+        <div class="qty"><button type="button" data-step="-1" aria-label={`${x.name}: ${c.less}`}>−</button><output aria-label={c.qty}></output><button type="button" data-step="1" aria-label={`${x.name}: ${c.more}`}>+</button><button type="button" class="drop" data-step="0" aria-label={`${x.name}: ${c.remove}`}>{c.remove}</button></div>
+      </div>
+      <span class="sub"></span>
+    </li>
+  ); })}
+</ul>
+<style>
+  li { display: grid; grid-template-columns: 84px 1fr auto; gap: var(--s2); padding-block: var(--s2); border-top: 1px solid var(--line); animation: rise 0.45s var(--ease); }
+  img { width: 84px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; }
+  h3 { font-size: 1.375rem; line-height: 1.15; }
+  .qty { display: flex; align-items: center; margin-top: 0.35rem; margin-left: -8px; }
+  button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 1.25rem; border-radius: 50%; }
+  button:hover { background: var(--page); }
+  button:disabled { opacity: 0.35; }
+  .drop { padding-inline: 0.75rem; border-radius: var(--r-pill); font-size: var(--size-small); color: var(--stone); text-decoration: underline; text-underline-offset: 0.25em; }
+  output { min-width: 1.5rem; text-align: center; font-weight: 600; }
+  .sub { font-weight: 600; white-space: nowrap; }
+</style>

@@ -1,0 +1,49 @@
+---
+import PageHead from '../components/PageHead.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Button from '../components/Button.astro';
+import { t, ids } from '../content.js';
+import { treatments } from '../treatments.js';
+import { products, productIds, lira } from '../products.js';
+const { lang } = Astro.props;
+const c = t[lang].shop;
+const set = products.set;
+const apart = set.parts.reduce((s, id) => s + products[id].price, 0);
+---
+<PageHead h1={c.h1} lead={c.lead} img="/img/urun/set.webp" small="/img/urun/set-s.webp" alt={set[lang].alt}>
+  <p class="offer"><Button class="go-visit" data-add="set">{t[lang].cart.add}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></Button><span><strong>{set[lang].name}, {lira(lang, set.price)}</strong>{c.apart} {lira(lang, apart)}</span></p>
+</PageHead>
+<section class="wrap section" aria-labelledby="list">
+  <h2 id="list" data-lines>{c.which}</h2>
+  <div class="chips" role="group" aria-labelledby="list">
+    {[['', c.any], ...ids.map((id) => [id, treatments[id][lang].name])].map(([id, name]) => <button type="button" data-filter={id} aria-pressed={String(!id)}>{name}</button>)}
+  </div>
+  <p class="small quiet" role="status" data-one={c.one} data-many={c.many}></p>
+  <ul>{productIds.map((id) => <li><ProductCard lang={lang} id={id} /></li>)}</ul>
+  <p class="note">{c.note}</p>
+</section>
+<script>
+  const list = [...document.querySelectorAll<HTMLElement>('article[data-fits]')], chips = document.querySelectorAll<HTMLElement>('[data-filter]'), status = document.querySelector<HTMLElement>('[role=status][data-one]')!;
+  const show = (id: string) => {
+    chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
+    let n = 0;
+    list.forEach((a) => { const fits = !id || a.dataset.fits!.split(' ').includes(id); (a.parentElement as HTMLElement).hidden = !fits; n += Number(fits); });
+    status.textContent = `${n} ${n === 1 ? status.dataset.one : status.dataset.many}`;
+  };
+  chips.forEach((b) => b.addEventListener('click', () => { const go = () => show(b.dataset.filter!); document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(go) : go(); }));
+  const asked = new URLSearchParams(location.search).get('islem') ?? '';
+  show([...chips].some((b) => b.dataset.filter === asked) ? asked : '');
+</script>
+<style>
+  .offer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); max-width: none; }
+  .offer strong { display: block; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block: var(--s3) var(--s2); }
+  .chips button { min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--soft-2); border-radius: var(--r-pill); background: #fff; transition: background-color 0.25s, color 0.25s; }
+  .chips button:hover { border-color: var(--accent); }
+  .chips [aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (max-width: 767px) { .chips { flex-wrap: nowrap; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); overflow-x: auto; scrollbar-width: none; } .chips button { flex: none; } }
+  ul { display: grid; gap: var(--s5) var(--s3); margin-top: var(--s3); }
+  @media (min-width: 600px) { ul { grid-template-columns: 1fr 1fr; row-gap: var(--s4); } }
+  @media (min-width: 1024px) { ul { grid-template-columns: repeat(3, 1fr); row-gap: 4rem; } }
+  .note { margin-top: var(--s5); padding: var(--s3); border: 2px dashed var(--accent); border-radius: var(--r-image); max-width: none; }
+</style>

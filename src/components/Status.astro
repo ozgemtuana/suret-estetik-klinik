@@ -1,0 +1,22 @@
+---
+import { t } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].clinic;
+---
+<span class="status" data-open={c.open} data-shut={c.shut} data-lang={lang}><i aria-hidden="true"></i><span>{t[lang].hours}</span></span>
+<script>
+  import { isOpen, opensNext, istanbul } from '../scripts/clinic.js';
+  const tick = () => document.querySelectorAll<HTMLElement>('.status[data-open]').forEach((el) => {
+    const now = isOpen(), next = opensNext(), today = next.toDateString() === istanbul().toDateString();
+    el.classList.toggle('on', now);
+    el.lastElementChild!.textContent = now ? el.dataset.open! : el.dataset.shut!.replace('{gün}', today ? '' : next.toLocaleDateString(el.dataset.lang, { weekday: 'long' })).replace(/\s+/g, ' ');
+  });
+  tick();
+  setInterval(tick, 60000);
+</script>
+<style>
+  .status { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 500; }
+  i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--soft-2); }
+  .on i { background: #2f9e6e; box-shadow: 0 0 0 0 rgb(47 158 110 / 0.5); animation: beat 2.4s infinite; }
+  @keyframes beat { 70%, 100% { box-shadow: 0 0 0 9px rgb(47 158 110 / 0); } }
+</style>

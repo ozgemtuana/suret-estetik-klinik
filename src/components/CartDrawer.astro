@@ -1,0 +1,38 @@
+---
+import Button from './Button.astro';
+import CartLines from './CartLines.astro';
+import { t, routes } from '../content.js';
+import { products, productIds } from '../products.js';
+const { lang, page } = Astro.props;
+const c = t[lang].cart;
+const data = { lang, prices: Object.fromEntries(productIds.map((id) => [id, products[id].price])) };
+---
+<script type="application/json" id="cart-data" set:html={JSON.stringify(data)} />
+{page !== 'cart' && (
+  <dialog id="cart" aria-labelledby="cart-title" tabindex="-1" data-cart-box>
+    <div class="in">
+      <header><h2 id="cart-title">{c.h2}</h2><button type="button" data-close-cart aria-label={c.close}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button></header>
+      <div class="lines"><CartLines lang={lang} /><p data-cart-empty>{c.empty}</p></div>
+      <footer data-cart-full hidden><p><span>{c.total}</span><strong data-cart-total></strong></p><Button href={routes.cart[lang]}>{c.go}</Button><p class="small quiet">{c.pickup}</p></footer>
+      <footer data-cart-empty><Button href={routes.shop[lang]}>{c.browse}</Button></footer>
+    </div>
+  </dialog>
+)}
+<script>import '../scripts/cart.js';</script>
+<style>
+  dialog { inset: 0 0 0 auto; width: min(100vw, 28rem); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0.5rem; border: 0; background: none; color: var(--ink); outline: 0; }
+  dialog::backdrop { background: rgb(42 31 61 / 0.45); backdrop-filter: blur(6px); }
+  dialog[open] { animation: come 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+  dialog[open]::backdrop { animation: dim 0.4s; }
+  .in { display: grid; grid-template-rows: auto 1fr auto; height: 100%; padding: var(--s3); border-radius: var(--r-panel); background: #fff; }
+  header, footer p:first-child { display: flex; align-items: center; justify-content: space-between; }
+  header { margin-bottom: var(--s2); }
+  h2 { font-size: 2.25rem; }
+  header button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; }
+  header button:hover { background: var(--page); }
+  .lines { overflow-y: auto; margin-inline: calc(-1 * var(--s1)); padding-inline: var(--s1); }
+  footer { display: grid; gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
+  footer strong { font: 1.75rem/1 var(--font-head); }
+  @keyframes come { from { transform: translateX(100%); } }
+  @keyframes dim { from { opacity: 0; } }
+</style>

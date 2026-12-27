@@ -4,6 +4,7 @@
 
 - [Ayna: görünümü portrede (360 derece çevrilebilir) veya kendi fotoğrafında deneme](https://akilli-klinik.example/)
 - [İşlemler](https://akilli-klinik.example/tedaviler/)
+- [İşlem sonrası bakım ürünleri](https://akilli-klinik.example/bakim/)
 - [Randevu](https://akilli-klinik.example/randevu/)
 - [İletişim](https://akilli-klinik.example/iletisim/)
 - [English](https://akilli-klinik.example/en/)

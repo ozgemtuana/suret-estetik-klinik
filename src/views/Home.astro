@@ -1,5 +1,8 @@
 ---
 import Hero from '../components/Hero.astro';
+import ClinicBar from '../components/ClinicBar.astro';
+import Clinic from '../components/Clinic.astro';
+import Care from '../components/Care.astro';
 import Mirror from '../components/Mirror.astro';
 import Story from '../components/Story.astro';
 import Cards from '../components/Cards.astro';
@@ -8,9 +11,12 @@ import Journey from '../components/Journey.astro';
 const { lang } = Astro.props;
 ---
 <Hero lang={lang} />
+<ClinicBar lang={lang} />
+<Clinic lang={lang} />
 <Mirror lang={lang} />
 <Cards lang={lang} />
 <Story lang={lang} />
 <Journey lang={lang} />
 <div class="panel-soft"><Compare lang={lang} /></div>
+<Care lang={lang} />
 <style>.panel-soft { margin-bottom: 0.5rem; }</style>

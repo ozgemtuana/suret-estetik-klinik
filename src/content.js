@@ -6,9 +6,11 @@ export const routes = {
   treatments: { tr: '/tedaviler/', en: '/en/treatments/' },
   ...Object.fromEntries(ids.map((id) => [id, { tr: `/tedaviler/${treatments[id].tr.slug}/`, en: `/en/treatments/${treatments[id].en.slug}/` }])),
   booking: { tr: '/randevu/', en: '/en/booking/' },
+  shop: { tr: '/bakim/', en: '/en/aftercare/' },
+  cart: { tr: '/sepet/', en: '/en/cart/' },
   contact: { tr: '/iletisim/', en: '/en/contact/' },
 };
-export const nav = ['home', 'treatments', 'booking', 'contact'];
+export const nav = ['home', 'treatments', 'shop', 'booking', 'contact'];
 export const money = (lang, [a, b]) => {
   const f = new Intl.NumberFormat(lang, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
   return `${f.format(a)} - ${f.format(b)}`;
@@ -16,16 +18,16 @@ export const money = (lang, [a, b]) => {
 
 export const t = {
   tr: {
-    brand: 'Suret', skip: 'İçeriğe geç', menu: 'Menüyü aç', close: 'Menüyü kapat', navLabel: 'Ana menü', other: 'English',
+    brand: 'Suret', kind: 'Estetik Klinik', skip: 'İçeriğe geç', menu: 'Menüyü aç', close: 'Menüyü kapat', navLabel: 'Ana menü', other: 'English',
     address: 'Örnek Mah. Sağlık Cad. No: 1, İstanbul', hours: 'Hafta içi 09.00 - 18.00',
     note: 'Bu site "Akıllı Klinik" konulu bir ders projesidir. Klinik, fiyatlar ve randevu saatleri kurgusaldır.',
-    credit: 'Portreler yapay zekâyla üretildi, gerçek kişiler değildir.',
+    credit: 'Portreler ve klinik fotoğrafları yapay zekâyla üretildi, gerçek kişi ve yerler değildir.',
     footTitle: 'Aklınıza yatan bir şey oldu mu?', footCta: 'Muayene günü seçin',
     home: { nav: 'Ayna', title: 'Suret Estetik Klinik | Estetiği önce aynada görün', desc: 'Fotoğrafınızı yükleyin, burun, dudak, göz çevresi ve çene işlemlerinin yüzünüzde nasıl durabileceğini görün.' },
     treatments: { nav: 'İşlemler', title: 'İşlemler | Suret Estetik Klinik', desc: 'Burun, göz kapağı, masseter botoksu, diş eti, göz altı, alın botoksu, dudak dolgusu ve yüz germe.', h1: 'İşlemler', lead: 'Kimi günü kolaylaştırır, kimi aynadaki yorgunluğu alır. Şikâyetinizden başlayın.' },
     booking: { nav: 'Randevu', title: 'Online randevu | Suret Estetik Klinik', desc: 'İşlemleri, günü ve saati seçin, muayene randevunuzu oluşturun.', h1: 'Muayene randevusu', lead: 'Üç kısa adım. Kararı muayeneden sonra verirsiniz.' },
     contact: { nav: 'İletişim', title: 'İletişim | Suret Estetik Klinik', desc: 'Sorunuzu yazın veya kliniğe uğrayın: adres, çalışma saatleri ve iletişim formu.', h1: 'Bize yazın', lead: 'İşlemler, iyileşme süresi ya da aklınıza takılan başka bir şey.' },
-    hero: { h1: ['Karar vermeden', 'önce aynaya bakın'], lead: 'Burun, göz çevresi, dudak ve yüz hattı için muayene. Önce görünümü deneyin, sonra gününüzü seçin.', tryTitle: 'Aynada deneyin', tryText: 'Portreyle ya da kendi fotoğrafınızla' },
+    hero: { h1: ['Karar vermeden', 'önce aynaya bakın'], lead: 'İstanbul’da estetik cerrahi kliniği. Burun, göz çevresi, dudak ve yüz hattı için önce görünümü deneyin, sonra gününüzü seçin.', tryTitle: 'Aynada deneyin', tryText: 'Portreyle ya da kendi fotoğrafınızla' },
     mirror: {
       h1: 'Yeni görünümünüzü deneyin', lead: 'Fotoğrafınızı yükleyin ya da hazır yüzle başlayın. Seçtiğiniz görünüm aynada hemen belirir.',
       kind: 'Model', woman: 'Kadın', man: 'Erkek',
@@ -39,6 +41,14 @@ export const t = {
     groups: { function: 'Günü kolaylaştıranlar', look: 'Dinlenmiş gösterenler' },
     familiar: { h2: 'Hangisi size tanıdık geliyor?', lead: 'Estetik her zaman görünümle ilgili değil. Bazen rahat nefes almak, bazen sabah çene ağrısıyla uyanmamak.' },
     compare: { h2: 'Aynı yüz, iki hali', lead: 'Çizgiyi sürükleyin.', label: 'Öncesi ve sonrası karşılaştırma çizgisi', before: 'Öncesi', after: 'Sonrası', note: 'Temsilî görüntüdür, gerçek hasta sonucu değildir.' },
+    closeup: (area) => `${area}, yakın çekim`,
+    shop: { nav: 'Bakım', title: 'İşlem sonrası bakım ürünleri | Suret Estetik Klinik', desc: 'İşlem sonrası iyileşme döneminde kullanılan temizleyici, krem, iz jeli, güneş kremi ve destek ürünleri.', h1: 'İşlemden sonra bakım', lead: 'Kliniğin önerdiği ürünler. İşleminizi seçin, size uyanları görün.', apart: 'Ayrı ayrı', which: 'Hangi işlemden sonra?', any: 'Tümü', one: 'ürün', many: 'ürün', note: 'Bakım ürünleri tedavinin yerini tutmaz. İşlemden sonra bir ürüne başlamadan önce hekiminize sorun. Kızarıklık, artan ağrı veya akıntı olursa kullanmayı bırakıp kliniği arayın.' },
+    cart: { nav: 'Sepet', title: 'Sepetiniz | Suret Estetik Klinik', desc: 'Seçtiğiniz bakım ürünleri ve klinikten teslim siparişi.', h1: 'Sepetiniz', h2: 'Sepetiniz', add: 'Sepete ekle', when: 'Ne zaman kullanılır?', less: 'azalt', more: 'artır', remove: 'Çıkar', qty: 'Adet', close: 'Sepeti kapat', empty: 'Sepetiniz boş.', browse: 'Bakım ürünlerine bak', total: 'Toplam', go: 'Siparişe geç', pickup: 'Klinikten teslim alınır, ödeme teslimde yapılır.', order: 'Siparişiniz', send: 'Siparişi oluştur', okTitle: 'Siparişiniz hazırlanıyor', ok: 'Muayeneye geldiğinizde teslim alabilirsiniz. Bu bir ders projesi olduğu için gerçek bir sipariş oluşmadı.', book: 'Muayene günü seç' },
+    care: { h2: 'İyileşirken yanınızda', h2id: 'Bu işlemden sonra', lead: 'Kliniğin önerdiği bakım ürünleri. Muayenede teslim alırsınız.', all: 'Tüm bakım ürünleri' },
+    clinic: { h2: 'Klinikte sizi ne bekler?', rooms: 'Oda seçin', open: 'Şu an açık, 18.00’de kapanıyor', shut: 'Şu an kapalı, {gün} 09.00’da açılıyor', quick: 'Hızlı randevu', what: 'İşlem', day: 'Gün', anyDay: 'Fark etmez', times: 'Saatleri gör', week: 'Çalışma saatleri', days: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], closed: 'Kapalı', soon: 'En yakın boş saat', take: 'Bu saati al', ready: 'Muayeneye hazır mısınız?', list: ['Kullandığım ilaçları yazdım', 'Alerjilerimi not ettim', 'Sorularımı hazırladım'], readyNote: 'Liste bu cihazda saklanır.',
+      karsilama: { name: 'Karşılama', alt: 'Lila duvarlı, kemerli nişli klinik karşılama alanı', spots: [['Karşılama', 'Aynada hazırladığınız plan siz gelmeden hekiminize ulaşır.'], ['Bekleme alanı', 'Sorularınızı not etmek için sakin bir köşe.'], ['Muayene odaları', 'Hekiminizle baş başa, kapalı kapı ardında görüşürsünüz.']] },
+      muayene: { name: 'Muayene odası', alt: 'Lila muayene koltuğu, cerrahi lamba ve alet masası bulunan muayene odası', spots: [['Muayene koltuğu', 'Yüzünüze hem otururken hem uzanırken bakılır.'], ['Muayene ışığı', 'Gölgeyi azaltan ışık, yüz hattını her açıdan gösterir.'], ['Ayna', 'Hekim gördüğünü size aynada anlatır.']] } },
+    help: { name: 'Danışma', h2: 'Nasıl yardımcı olalım?', book: 'Randevu al', treat: 'İşlemlere bak', shop: 'Bakım ürünleri', faq: [['Aynadaki görüntü sonucum mu?', 'Hayır. Görüntüler temsilîdir ve sonuç vaadi değildir. Uygunluğa hekim karar verir.'], ['Fotoğrafım bir yere gönderiliyor mu?', 'Hayır. Fotoğrafınız cihazınızda işlenir, hiçbir yere gönderilmez.'], ['Fiyatlar kesin mi?', 'Örnek aralıklardır. Net fiyatı muayenede alırsınız.'], ['Bakım ürününe ne zaman başlarım?', 'Hekiminizin söylediği günde. Her ürünün altında genel bilgi bulunur.']], sos: 'Yüzde hızla artan şişlik, ateş, nefes veya yutma güçlüğü varsa beklemeyin, 112’yi arayın.' },
     light: { label: 'Işık', studio: 'Stüdyo', day: 'Gün ışığı', night: 'Akşam' },
     plan: { h2: 'Planınız', lead: 'Aynada seçtikleriniz. Randevuya bu listeyle gidersiniz.', duration: 'Süre', recovery: 'Günlük hayata dönüş', price: 'Örnek fiyat', total: 'Toplam örnek aralık', go: 'Bu planla randevu al' },
     story: { h2: 'Yüz tek açıdan ibaret değil', lead: 'Muayenede yüzünüze dört bir yandan bakılır. Kaydırın, birlikte bakalım.', more: 'İşlemi incele' },
@@ -51,16 +61,16 @@ export const t = {
     lost: { title: 'Sayfa bulunamadı | Suret Estetik Klinik', h1: 'Aynada kimse yok', lead: 'Aradığınız sayfa taşınmış ya da hiç olmamış.', back: 'Aynaya dön' },
   },
   en: {
-    brand: 'Suret', skip: 'Skip to content', menu: 'Open menu', close: 'Close menu', navLabel: 'Main menu', other: 'Türkçe',
+    brand: 'Suret', kind: 'Aesthetic Clinic', skip: 'Skip to content', menu: 'Open menu', close: 'Close menu', navLabel: 'Main menu', other: 'Türkçe',
     address: '1 Health Street, Sample District, Istanbul', hours: 'Weekdays 09:00 - 18:00',
     note: 'This site is a course project on the topic "Smart Clinic". The clinic, prices and appointment times are fictional.',
-    credit: 'The people in the portraits are AI-generated, not real.',
+    credit: 'The portraits and clinic photos are AI-generated, not real people or places.',
     footTitle: 'Did something catch your eye?', footCta: 'Pick an examination day',
     home: { nav: 'Mirror', title: 'Suret Aesthetic Clinic | See it in the mirror first', desc: 'Upload your photo and see how nose, lip, eye and jaw treatments might sit on your own face.' },
     treatments: { nav: 'Treatments', title: 'Treatments | Suret Aesthetic Clinic', desc: 'Rhinoplasty, eyelid surgery, masseter botox, gum contouring, under-eye bags, forehead botox, lip filler and face lift.', h1: 'Treatments', lead: 'Some make the day easier, some take the tiredness out of the mirror. Start from what bothers you.' },
     booking: { nav: 'Booking', title: 'Online booking | Suret Aesthetic Clinic', desc: 'Choose treatments, a day and a time to book your examination.', h1: 'Book an examination', lead: 'Three short steps. You decide after the examination.' },
     contact: { nav: 'Contact', title: 'Contact | Suret Aesthetic Clinic', desc: 'Send a question or drop by: address, opening hours and contact form.', h1: 'Write to us', lead: 'About treatments, recovery or anything else on your mind.' },
-    hero: { h1: ['Look in the mirror', 'before you decide'], lead: 'Examinations for the nose, eye area, lips and facial contour. Try the look first, then pick your day.', tryTitle: 'Try it in the mirror', tryText: 'With our portrait or your own photo' },
+    hero: { h1: ['Look in the mirror', 'before you decide'], lead: 'An aesthetic surgery clinic in Istanbul. For the nose, eye area, lips and facial contour, try the look first, then pick your day.', tryTitle: 'Try it in the mirror', tryText: 'With our portrait or your own photo' },
     mirror: {
       h1: 'Try your new look', lead: 'Upload your photo or start with ours. The look you choose appears in the mirror right away.',
       kind: 'Model', woman: 'Woman', man: 'Man',
@@ -74,6 +84,14 @@ export const t = {
     groups: { function: 'To make the day easier', look: 'To look rested' },
     familiar: { h2: 'Which one sounds familiar?', lead: 'Aesthetics is not always about looks. Sometimes it is breathing easily, or waking up without a sore jaw.' },
     compare: { h2: 'One face, two states', lead: 'Drag the line.', label: 'Before and after comparison line', before: 'Before', after: 'After', note: 'Illustrative image, not a real patient result.' },
+    closeup: (area) => `${area}, close-up`,
+    shop: { nav: 'Aftercare', title: 'Aftercare products | Suret Aesthetic Clinic', desc: 'Cleanser, cream, scar gel, sunscreen and support products for the days after your treatment.', h1: 'Care after treatment', lead: 'Products the clinic suggests. Pick your treatment to see what fits.', apart: 'Separately', which: 'After which treatment?', any: 'All', one: 'product', many: 'products', note: 'Care products do not replace treatment. Ask your doctor before starting one after a procedure. If you notice redness, growing pain or discharge, stop using it and call the clinic.' },
+    cart: { nav: 'Cart', title: 'Your cart | Suret Aesthetic Clinic', desc: 'The care products you chose and your clinic pick-up order.', h1: 'Your cart', h2: 'Your cart', add: 'Add to cart', when: 'When to use it', less: 'one less', more: 'one more', remove: 'Remove', qty: 'Quantity', close: 'Close cart', empty: 'Your cart is empty.', browse: 'See care products', total: 'Total', go: 'Go to order', pickup: 'Pick up at the clinic and pay on collection.', order: 'Your order', send: 'Place order', okTitle: 'Your order is being prepared', ok: 'You can collect it when you come for your examination. As this is a course project, no real order was placed.', book: 'Pick an examination day' },
+    care: { h2: 'With you while you heal', h2id: 'After this treatment', lead: 'Care products the clinic suggests. Collect them at your examination.', all: 'All care products' },
+    clinic: { h2: 'What awaits you at the clinic?', rooms: 'Choose a room', open: 'Open now, closes at 18:00', shut: 'Closed now, opens {gün} at 09:00', quick: 'Quick booking', what: 'Treatment', day: 'Day', anyDay: 'Any day', times: 'See times', week: 'Opening hours', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], closed: 'Closed', soon: 'Next free time', take: 'Take this time', ready: 'Ready for your examination?', list: ['I listed my medicines', 'I noted my allergies', 'I prepared my questions'], readyNote: 'The list stays on this device.',
+      karsilama: { name: 'Reception', alt: 'Clinic reception with lilac walls and an arched niche', spots: [['Reception', 'The plan you made in the mirror reaches your doctor before you arrive.'], ['Waiting area', 'A quiet corner to note down your questions.'], ['Examination rooms', 'You talk to your doctor in private, behind a closed door.']] },
+      muayene: { name: 'Examination room', alt: 'Examination room with a lilac medical chair, surgical lamp and instrument table', spots: [['Examination chair', 'Your face is looked at both sitting up and lying down.'], ['Examination light', 'Light that softens shadows shows the facial contour from every side.'], ['Mirror', 'The doctor shows you what they see in the mirror.']] } },
+    help: { name: 'Help desk', h2: 'How can we help?', book: 'Book', treat: 'See treatments', shop: 'Aftercare', faq: [['Is the mirror image my result?', 'No. Images are illustrative and promise no result. A doctor decides what suits you.'], ['Is my photo sent anywhere?', 'No. Your photo is processed on your device and never sent.'], ['Are the prices final?', 'They are sample ranges. You get the exact price at the examination.'], ['When do I start a care product?', 'On the day your doctor names. General guidance sits under each product.']], sos: 'With fast-growing facial swelling, fever, or trouble breathing or swallowing, do not wait: call 112.' },
     light: { label: 'Light', studio: 'Studio', day: 'Daylight', night: 'Evening' },
     plan: { h2: 'Your plan', lead: 'What you chose in the mirror. You take this list to your appointment.', duration: 'Duration', recovery: 'Back to daily life', price: 'Sample price', total: 'Total sample range', go: 'Book with this plan' },
     story: { h2: 'A face is more than one angle', lead: 'At the examination your face is looked at from every side. Scroll and look with us.', more: 'About this treatment' },

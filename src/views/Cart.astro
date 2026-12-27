@@ -1,0 +1,53 @@
+---
+import CartLines from '../components/CartLines.astro';
+import Field from '../components/Field.astro';
+import Button from '../components/Button.astro';
+import { t, routes } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].cart, f = t[lang].form;
+---
+<div class="wrap section page">
+  <h1>{c.h1}</h1>
+  <div class="cols" data-cart-box tabindex="-1">
+    <div style="--span:7">
+      <CartLines lang={lang} />
+      <div class="empty" data-cart-empty><p>{c.empty}</p><Button href={routes.shop[lang]}>{c.browse}</Button></div>
+    </div>
+    <form novalidate style="--span:5" data-cart-full hidden>
+      <h2>{c.order}</h2>
+      <p class="sum"><span>{c.total}</span><strong data-cart-total></strong></p>
+      <p class="quiet">{c.pickup}</p>
+      <Field id="name" label={f.name} err={f.eName} autocomplete="name" />
+      <Field id="email" label={f.email} err={f.eEmail} type="email" autocomplete="email" />
+      <Button>{c.send}</Button>
+    </form>
+  </div>
+  <div class="done" tabindex="-1" hidden><h2>{c.okTitle}</h2><p>{c.ok}</p><Button href={routes.booking[lang]}>{c.book}</Button></div>
+</div>
+<script>
+  import { check } from '../scripts/form.js';
+  import { clear } from '../scripts/cart.js';
+  const form = document.querySelector<HTMLFormElement>('.page form')!, done = document.querySelector<HTMLElement>('.done')!;
+  // Ödev gereği gerçek sipariş yok; başarı durumu tarayıcıda gösterilir.
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!check(form)) return;
+    clear();
+    document.querySelector<HTMLElement>('.page .cols')!.hidden = true;
+    done.hidden = false;
+    done.focus();
+  });
+</script>
+<style>
+  .page { min-height: 70svh; padding-top: var(--s4); }
+  h1 { margin-bottom: var(--s4); }
+  .cols { outline: 0; align-items: start; }
+  form { display: grid; gap: var(--s2); padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--r-panel); background: #fff; }
+  h2 { font-size: 2.25rem; }
+  .sum { display: flex; align-items: baseline; justify-content: space-between; padding-block: var(--s2); border-block: 1px solid var(--line); }
+  .sum strong { font: 2rem/1 var(--font-head); }
+  .empty, .done { display: grid; gap: var(--s3); justify-items: start; }
+  .empty p, .done p { font-size: 1.1875rem; }
+  .done { outline: 0; }
+  .done h2 { font-size: var(--size-h2); }
+</style>

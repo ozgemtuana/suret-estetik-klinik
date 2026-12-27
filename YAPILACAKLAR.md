@@ -11,12 +11,13 @@
 - [x] İskelet: TR/EN, ortak bileşenler, tema dosyası, form, 404, SEO dosyaları
 - [x] Ayna tasarımı (lavanta / çelik mavisi tema, yapay zekâ kadın portresi, 360 derece dönüş), fotoğraf denemesi, randevu, 8 işlem sayfası
 - [x] Yeniden tasarım (27.12): ad "Suret", lila/koyu mor palet, ipek hero ve ışık seçimi, açılış sahnesi, plan kartı, kayan kartlar, 3D anlatım, yolculuk, iyileşme takvimi, yeni iç sayfalar
+- [x] Klinik ve mağaza (27.12): açık/kapalı durumu, hızlı randevu çubuğu, klinik turu, çalışma saatleri, en yakın boş saat, hazırlık listesi, danışma penceresi; 9 bakım ürünü, süzgeç, sepet çekmecesi ve sepet sayfası (tarayıcıda saklanır, ödeme alınmaz)
 - [x] Hareketli arayüz: tarama geçişi, kayan çerçeve, derinlik, kaydırma ve sayfa geçişi animasyonları (hareketi azalt ayarına uyar)
 - [x] Görseller WebP, OG görseli
 - [x] Yüz haritası, öncesi/sonrası sürgüsü, randevu sayfası
 - [x] 390 / 768 / 1440 taşma, klavye ve form testleri
 - [ ] Gerçek telefonda ve gerçek yüz fotoğrafıyla deneme
-- [x] Lighthouse yerelde 100 (yayında tekrar ölç): performans >= 80, erişilebilirlik >= 90, SEO >= 90
+- [x] Lighthouse mobil, yerelde (27.12): performans ana sayfa 96, işlemler 88, detay 96, bakım 100, sepet 100; erişilebilirlik ve SEO hepsinde 100. Yayında tekrar ölç
 
 ## Yayın ve teslim
 - [ ] GitHub repo (public), en az 10 anlamlı commit
@@ -28,6 +29,7 @@
 ## Kullanılan yapay zekâ görseli (rapor için)
 - 360 derece dönüş: portreden MiniMax H3 ile üretilen video (vidIQ), 90 kareye bölündü; zemin, göz kırpma ve eksik açı kendi betiğimizle düzeltildi.
 - Kadın ve erkek portreleri: GPT Image 2.6, vidIQ üzerinden. Gerçek kişiler değil; işlem ve öncesi/sonrası görselleri bu portrelerden sitenin kendi koduyla üretildi.
+- Klinik fotoğrafları (karşılama, muayene odası): vidIQ üzerinden üretildi, gerçek yer değil. Bakım ürünü görselleri: kendi Three.js sahnemizin çıktısı.
 
 ## Kullanılan skill'ler (rapor için)
 - website-design:web-review

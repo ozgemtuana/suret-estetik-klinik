@@ -1,0 +1,35 @@
+---
+// Hero'nun altındaki klinik çubuğu: canlı durum, adres ve hızlı randevu (betik olmadan da çalışan form).
+import Button from './Button.astro';
+import Status from './Status.astro';
+import { t, routes, ids } from '../content.js';
+import { treatments } from '../treatments.js';
+const { lang } = Astro.props;
+const c = t[lang].clinic;
+---
+<section class="bar" aria-label={c.quick}>
+  <div class="where"><Status lang={lang} /><p>{t[lang].address}</p></div>
+  <form action={routes.booking[lang]}>
+    <label><span>{c.what}</span><select name="islem">{ids.map((id) => <option value={id}>{treatments[id][lang].name}</option>)}</select></label>
+    <label><span>{c.day}</span><select name="gun" data-days={lang}><option value="">{c.anyDay}</option></select></label>
+    <Button>{c.times}</Button>
+  </form>
+</section>
+<script>
+  import { nextDays } from '../scripts/clinic.js';
+  const days = document.querySelector<HTMLSelectElement>('[data-days]')!;
+  days.append(...nextDays(8).map((d) => new Option(d.toLocaleDateString(days.dataset.days, { weekday: 'long', day: 'numeric', month: 'long' }), String(d.getDate()))));
+</script>
+<style>
+  .bar { display: grid; gap: var(--s3); margin: 0.5rem; padding: var(--s3); border-radius: var(--r-panel); background: #fff; }
+  .where { display: grid; gap: 0.25rem; }
+  .where p { color: var(--stone); font-size: 0.9375rem; }
+  form { display: grid; gap: var(--s2); }
+  label { display: grid; gap: 0.2rem; }
+  label span { font-size: var(--size-small); color: var(--stone); }
+  select { appearance: none; width: 100%; min-height: 48px; padding: 0 2.5rem 0 0; border: 0; border-bottom: 1px solid var(--soft-2); border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235b3d8f' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") right center no-repeat; font: 1.375rem/1.2 var(--font-head); text-overflow: ellipsis; }
+  select:hover { border-color: var(--accent); }
+  form :global(.btn) { min-height: 56px; }
+  @media (min-width: 768px) { form { grid-template-columns: 1fr 1fr auto; align-items: end; gap: var(--s3); } }
+  @media (min-width: 1024px) { .bar { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; padding: var(--s3) max(var(--s4), calc((100vw - var(--max)) / 2 - 0.5rem)); } }
+</style>

@@ -4,12 +4,14 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import Help from '../components/Help.astro';
 import Footer from '../components/Footer.astro';
 import { routes, t, ids } from '../content.js';
 import { treatments } from '../treatments.js';
 const { lang, page, title, desc } = Astro.props;
 const abs = (p) => new URL(p, Astro.site).href;
-const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t[lang].brand, url: abs(routes.home[lang]), address: t[lang].address, image: abs('/img/og.jpg'),
+const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: `${t[lang].brand} ${t[lang].kind}`, medicalSpecialty: 'PlasticSurgery', openingHours: 'Mo-Fr 09:00-18:00', url: abs(routes.home[lang]), address: t[lang].address, image: abs('/img/og.jpg'),
   ...(ids.includes(page) && { availableService: { '@type': 'MedicalProcedure', name: treatments[page][lang].name, description: treatments[page][lang].short } }) };
 ---
 <!doctype html>
@@ -41,6 +43,8 @@ const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: t
   <Header lang={lang} page={page} />
   <main id="main"><slot /></main>
   <Footer lang={lang} page={page} />
+  <CartDrawer lang={lang} page={page} />
+  <Help lang={lang} />
   <script>
     import '../scripts/kind.js';
     // Başlık animasyonu sayfa açılışını bekletmez.

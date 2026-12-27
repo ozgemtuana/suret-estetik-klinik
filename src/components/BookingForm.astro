@@ -1,13 +1,13 @@
 ---
 import Button from './Button.astro';
 import Field from './Field.astro';
+import { slots } from '../scripts/clinic.js';
 import { t, ids } from '../content.js';
 import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 const b = t[lang].book;
 const f = t[lang].form;
 const groups = t[lang].groups;
-const slots = ['09:30', '11:00', '13:30', '15:00', '16:30'];
 const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
 ---
 <form class="cols" novalidate data-lang={lang} data-prices={JSON.stringify(prices)} data-full={b.full}>
@@ -49,15 +49,14 @@ const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
 <section class="pain"><h2>{b.painTitle}</h2><p>{b.pain}</p></section>
 <script>
   import { check } from '../scripts/form.js';
+  import { nextDays, taken } from '../scripts/clinic.js';
   const form = document.querySelector<HTMLFormElement>('form')!;
   const $ = (s: string) => form.querySelector<HTMLElement>(s)!;
   const { lang, full } = form.dataset;
   const prices = JSON.parse(form.dataset.prices!);
   const money = new Intl.NumberFormat(lang, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
 
-  // Yarından başlayarak 8 iş günü (1 Ocak tatil)
-  const days: Date[] = [];
-  for (const d = new Date(); days.length < 8;) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !(d.getMonth() === 0 && d.getDate() === 1)) days.push(new Date(d)); }
+  const days = nextDays(8);
   $('.days').innerHTML = days.map((d) => {
     const part = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(lang, o);
     return `<label class="day"><input type="radio" name="day" value="${d.getDate()}" data-name="${part({ weekday: 'long', day: 'numeric', month: 'long' })}"><span>${part({ weekday: 'short' })}</span><strong>${d.getDate()}</strong><span>${part({ month: 'short' })}</span></label>`;
@@ -66,13 +65,13 @@ const prices = Object.fromEntries(ids.map((id) => [id, treatments[id].price]));
   const picked = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`[name=${name}]:checked`)];
   const wanted = (new URLSearchParams(location.search).get('islem') || '').split(',');
   form.querySelectorAll<HTMLInputElement>('[name=op]').forEach((el) => { el.checked = wanted.includes(el.value); });
+  for (const [name, key] of [['day', 'gun'], ['time', 'saat']]) { const v = new URLSearchParams(location.search).get(key); form.querySelectorAll<HTMLInputElement>(`[name=${name}]`).forEach((el) => { if (el.value === v) el.checked = true; }); }
 
   const when = () => [picked('day')[0]?.dataset.name, picked('time')[0]?.value].filter(Boolean).join(', ');
   const update = () => {
-    // Örnek doluluk: güne göre değişen iki saat kapalı.
     const day = Number(picked('day')[0]?.value);
     form.querySelectorAll<HTMLInputElement>('[name=time]').forEach((el, i) => {
-      el.disabled = !!day && (i === day % 5 || i === (day * 3 + 1) % 5);
+      el.disabled = !!day && (taken(day, i));
       if (el.disabled) el.checked = false;
       el.nextElementSibling!.textContent = el.disabled ? `${el.value} ${full}` : el.value;
     });

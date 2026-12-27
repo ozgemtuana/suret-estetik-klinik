@@ -1,5 +1,6 @@
 ---
 import PageHead from '../components/PageHead.astro';
+import Care from '../components/Care.astro';
 import Recovery from '../components/Recovery.astro';
 import Button from '../components/Button.astro';
 import Compare from '../components/Compare.astro';
@@ -24,6 +25,7 @@ const facts = [[d.duration, c.duration], [d.anesthesia, c.anesthesia], [d.recove
 </div>
 <Recovery lang={lang} id={page} />
 {page !== 'gum' && <div class="panel-soft"><Compare lang={lang} only={[page]} /></div>}
+<Care lang={lang} id={page} />
 <nav class="wrap section others" aria-labelledby="others">
   <h2 id="others">{d.others}</h2>
   <ul>{ids.filter((id) => id !== page).map((id) => <li><a href={routes[id][lang]}>{treatments[id][lang].name}</a></li>)}</ul>

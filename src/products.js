@@ -1,0 +1,32 @@
+// İşlem sonrası bakım ürünleri. Fiyatlar kurgusaldır. fits: hangi işlemden sonra önerilir.
+export const products = {
+  set: { price: 1990, parts: ['temizleyici', 'krem', 'iz', 'maske'], fits: ['nose', 'eyelid', 'eyebag', 'lift'],
+    tr: { name: 'İyileşme seti', short: 'Temizleme jeli, onarıcı krem, silikon iz jeli ve soğuk göz maskesi bir arada.', use: 'Her ürünün başlama günü farklıdır. Sırayı muayenede hekiminizle belirleyin.', alt: 'Suret temizleme jeli, krem, iz jeli ve göz maskesi yan yana' },
+    en: { name: 'Recovery set', short: 'Cleansing gel, repair cream, silicone scar gel and cold eye mask together.', use: 'Each product starts on a different day. Set the order with your doctor at the examination.', alt: 'Suret cleansing gel, cream, scar gel and eye mask side by side' } },
+  maske: { price: 350, fits: ['eyelid', 'eyebag', 'nose'],
+    tr: { name: 'Soğuk göz maskesi', short: 'Buzdolabında soğutulan yumuşak jel maske. Göz çevresini serinletir.', use: 'Bezle sararak kısa aralıklarla uygulanır. Dondurucuya koymayın, açık yaraya değdirmeyin.', alt: 'Lila, yarı saydam jel göz maskesi' },
+    en: { name: 'Cold eye mask', short: 'A soft gel mask chilled in the fridge. Cools the eye area.', use: 'Apply for short periods, wrapped in cloth. Do not freeze and keep off open wounds.', alt: 'Lilac translucent gel eye mask' } },
+  iz: { price: 780, fits: ['eyelid', 'lift', 'eyebag'],
+    tr: { name: 'Silikon iz jeli', short: 'Kapanmış kesi yerinin üstünde ince, görünmez bir tabaka bırakır.', use: 'Dikişler alındıktan ve yara tamamen kapandıktan sonra, hekiminizin söylediği günden başlayarak.', alt: 'Koyu mor tüpte Suret silikon iz jeli' },
+    en: { name: 'Silicone scar gel', short: 'Leaves a thin, invisible layer over a closed incision.', use: 'After stitches are out and the wound is fully closed, from the day your doctor names.', alt: 'Suret silicone scar gel in a dark plum tube' } },
+  temizleyici: { price: 420, fits: ['nose', 'eyelid', 'masseter', 'eyebag', 'botox', 'filler', 'lift'],
+    tr: { name: 'Nazik temizleme jeli', short: 'Parfümsüz, az köpüren günlük yüz temizleyici.', use: 'Yüzünüzü yıkamanıza izin verildikten sonra, ovmadan ve ılık suyla.', alt: 'Lila pompalı şişede Suret temizleme jeli' },
+    en: { name: 'Gentle cleansing gel', short: 'A fragrance-free, low-foam daily face cleanser.', use: 'Once you are allowed to wash your face, with lukewarm water and no rubbing.', alt: 'Suret cleansing gel in a lilac pump bottle' } },
+  krem: { price: 690, fits: ['nose', 'masseter', 'botox', 'lift'],
+    tr: { name: 'Onarıcı krem', short: 'Kuruyan ve gerilen cilt için yoğun nemlendirici.', use: 'Sağlam cilde günde iki kez. Kesi yerine sürmeden önce hekiminize sorun.', alt: 'Mor kapaklı beyaz kavanozda Suret onarıcı krem' },
+    en: { name: 'Repair cream', short: 'A rich moisturiser for dry, tight skin.', use: 'On intact skin twice a day. Ask your doctor before applying it to an incision.', alt: 'Suret repair cream in a white jar with a plum lid' } },
+  gunes: { price: 560, fits: ['nose', 'eyelid', 'eyebag', 'botox', 'lift'],
+    tr: { name: 'Güneş kremi SPF 50', short: 'Beyaz iz bırakmayan, yüksek korumalı günlük güneş kremi.', use: 'Sabahları ve dışarıda iki saatte bir yenileyerek. Yeni kapanan izleri güneşten korumak önemlidir.', alt: 'Beyaz tüpte Suret SPF 50 güneş kremi' },
+    en: { name: 'Sunscreen SPF 50', short: 'High-protection daily sunscreen with no white cast.', use: 'In the morning and every two hours outdoors. New scars need protection from the sun.', alt: 'Suret SPF 50 sunscreen in a white tube' } },
+  dudak: { price: 240, fits: ['filler'],
+    tr: { name: 'Dudak bakım balmı', short: 'Kuruyan dudaklar için parfümsüz bakım.', use: 'Dolgudan sonra ilk gün dudağınıza bir şey sürmeden önce kliniğe danışın.', alt: 'Metal kapaklı küçük kavanozda Suret dudak balmı' },
+    en: { name: 'Lip care balm', short: 'Fragrance-free care for dry lips.', use: 'On the first day after filler, ask the clinic before putting anything on your lips.', alt: 'Suret lip balm in a small jar with a metal lid' } },
+  firca: { price: 180, fits: ['gum'],
+    tr: { name: 'Ekstra yumuşak diş fırçası', short: 'Hassas diş etleri için sık ve ince kıllı, ikili paket.', use: 'İşlem bölgesini, hekiminiz izin verene kadar fırçalamayın.', alt: 'Seramik bardakta lila ve mor iki diş fırçası' },
+    en: { name: 'Extra soft toothbrush', short: 'Dense, fine bristles for sensitive gums, pack of two.', use: 'Do not brush the treated area until your doctor says so.', alt: 'Two toothbrushes, lilac and plum, in a ceramic cup' } },
+  yastik: { price: 640, fits: ['nose', 'eyebag', 'lift'],
+    tr: { name: 'Destek yastığı', short: 'Sırtüstü uyurken başın yana dönmesini azaltan boyun yastığı.', use: 'Başınızı yüksekte tutmanız istenen gecelerde. Kılıfı yıkanabilir.', alt: 'Açık lila kumaş kaplı boyun destek yastığı' },
+    en: { name: 'Support pillow', short: 'A neck pillow that helps keep your head from turning while you sleep on your back.', use: 'On nights when you are asked to keep your head raised. The cover is washable.', alt: 'Neck support pillow in pale lilac fabric' } },
+};
+export const productIds = Object.keys(products);
+export const lira = (lang, n) => new Intl.NumberFormat(lang, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(n);

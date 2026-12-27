@@ -2,10 +2,11 @@
 import PageHead from '../components/PageHead.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { t } from '../content.js';
+import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 const c = t[lang];
 ---
-<PageHead h1={c.contact.h1} lead={c.contact.lead} face="filler" />
+<PageHead h1={c.contact.h1} lead={c.contact.lead} face="filler" alt={t[lang].closeup(treatments.filler[lang].area)} />
 <div class="wrap section cols">
   <div style="--span:7"><ContactForm lang={lang} /></div>
   <div class="place" style="--span:4"><h2>{c.brand}</h2><p>{c.address}</p><p>{c.hours}</p></div>

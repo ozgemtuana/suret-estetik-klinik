@@ -1,0 +1,96 @@
+---
+// Klinik bölümü: gezilebilen odalar, haftalık saatler, en yakın boş saat ve muayene hazırlık listesi.
+import Button from './Button.astro';
+import Status from './Status.astro';
+import { t, routes } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].clinic;
+const spots = { karsilama: [[51, 62], [14, 72], [89, 50]], muayene: [[44, 52], [48, 13], [82, 22]] };
+---
+<section class="wrap section clinic" aria-labelledby="clinic">
+  <div class="top"><h2 id="clinic" data-lines>{c.h2}</h2><div class="rooms" role="group" aria-label={c.rooms}>{Object.keys(spots).map((k, i) => <button type="button" data-room={k} aria-pressed={String(!i)}>{c[k].name}</button>)}</div></div>
+  <div class="grid">
+    <div class="tour" data-at="karsilama">
+      <div class="stage">
+        {Object.entries(spots).map(([k, at], r) => (
+          <div class="room" data-view={k} inert={r > 0}>
+            <img src={`/img/klinik/${k}.webp`} srcset={`/img/klinik/${k}-s.webp 800w, /img/klinik/${k}.webp 1800w`} sizes="(min-width: 1024px) 52rem, 100vw" width="1800" height="1013" loading="lazy" alt={c[k].alt} />
+            {at.map(([x, y], i) => <button type="button" style={`left:${x}%;top:${y}%`} data-title={c[k].spots[i][0]} data-text={c[k].spots[i][1]} aria-pressed={String(!r && !i)} aria-label={c[k].spots[i][0]}></button>)}
+          </div>
+        ))}
+      </div>
+      <div class="say" aria-live="polite"><h3>{c.karsilama.spots[0][0]}</h3><p>{c.karsilama.spots[0][1]}</p></div>
+    </div>
+    <div class="tile hours">
+      <h3>{c.week}</h3><p><Status lang={lang} /></p>
+      <ul>{c.days.map((d, i) => <li data-day={(i + 1) % 7}><span>{d}</span><span>{i < 5 ? '09.00 - 18.00' : c.closed}</span></li>)}</ul>
+    </div>
+    <div class="tile next"><h3>{c.soon}</h3><p class="slot" data-lang={lang}>{t[lang].hours}</p><Button href={routes.booking[lang]}>{c.take}</Button></div>
+    <fieldset class="tile ready"><legend>{c.ready}</legend>{c.list.map((x, i) => <label><input type="checkbox" value={i} /><span>{x}</span></label>)}<p class="small quiet">{c.readyNote}</p></fieldset>
+  </div>
+</section>
+<script>
+  import { istanbul, firstFree } from '../scripts/clinic.js';
+  const root = document.querySelector<HTMLElement>('.clinic')!, tour = root.querySelector<HTMLElement>('.tour')!;
+  const [title, text] = tour.querySelector('.say')!.children;
+  const pick = (b: HTMLElement) => { tour.querySelectorAll('.room button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); title.textContent = b.dataset.title!; text.textContent = b.dataset.text!; };
+  const go = (k: string) => {
+    tour.dataset.at = k;
+    tour.querySelectorAll<HTMLElement>('.room').forEach((r) => { r.inert = r.dataset.view !== k; });
+    root.querySelectorAll<HTMLElement>('[data-room]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.room === k)));
+    pick(tour.querySelector(`[data-view="${k}"] button`)!);
+  };
+  root.querySelectorAll<HTMLElement>('[data-room]').forEach((b) => b.addEventListener('click', () => go(b.dataset.room!)));
+  tour.querySelectorAll<HTMLElement>('.room button').forEach((b) => b.addEventListener('click', () => pick(b)));
+
+  root.querySelector(`[data-day="${istanbul().getDay()}"]`)!.setAttribute('aria-current', 'date');
+  const slot = root.querySelector<HTMLElement>('.slot')!, { d, time } = firstFree();
+  slot.replaceChildren(d.toLocaleDateString(slot.dataset.lang, { weekday: 'long', day: 'numeric', month: 'long' }), Object.assign(document.createElement('strong'), { textContent: time }));
+  (slot.nextElementSibling as HTMLAnchorElement).href += `?gun=${d.getDate()}&saat=${time}`;
+
+  // Hazırlık listesi bu tarayıcıda hatırlanır.
+  const boxes = [...root.querySelectorAll<HTMLInputElement>('.ready input')];
+  try { const done = (localStorage.getItem('hazirlik') ?? '').split(','); boxes.forEach((b) => { b.checked = done.includes(b.value); }); } catch { /* depolama kapalı */ }
+  boxes.forEach((b) => b.addEventListener('change', () => { try { localStorage.setItem('hazirlik', boxes.filter((x) => x.checked).map((x) => x.value).join()); } catch { /* depolama kapalı */ } }));
+</script>
+<style>
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+  .rooms { display: inline-flex; padding: 4px; border-radius: var(--r-pill); background: #fff; }
+  .rooms button { min-height: 48px; padding: 0 1.4rem; border: 0; border-radius: var(--r-pill); background: none; font-weight: 500; transition: background-color 0.3s, color 0.3s; }
+  .rooms [aria-pressed='true'] { background: var(--deep); color: var(--page); }
+  .grid { display: grid; gap: var(--s2); }
+  .tour { position: relative; overflow: hidden; border-radius: var(--r-panel); background: #fff; }
+  .stage { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
+  .room { position: absolute; inset: 0; transition: transform 1.3s cubic-bezier(0.6, 0, 0.15, 1), opacity 0.7s 0.35s; }
+  .room img { width: 100%; height: 100%; object-fit: cover; }
+  /* Karşılamadan muayene odasına, sağdaki koridordan girilir. */
+  [data-view='karsilama'] { transform-origin: 90% 48%; }
+  [data-at='muayene'] [data-view='karsilama'] { transform: scale(5); opacity: 0; }
+  [data-at='karsilama'] [data-view='muayene'] { transform: scale(0.8); opacity: 0; transition-delay: 0s; }
+  .room button { position: absolute; width: 44px; height: 44px; padding: 0; translate: -50% -50%; border: 0; border-radius: 50%; background: none; }
+  .room button::before { content: ''; position: absolute; inset: 9px; border: 7px solid #fff; border-radius: 50%; background: var(--accent); box-shadow: 0 4px 18px rgb(42 31 61 / 0.45); transition: inset 0.3s var(--ease); }
+  .room button:hover::before { inset: 6px; }
+  .room button[aria-pressed='true']::before { inset: 5px; border-color: var(--accent); background: #fff; }
+  .say { display: grid; align-content: start; gap: 0.3rem; min-height: 8rem; padding: var(--s3); }
+  .say p { color: var(--stone); }
+  .tile { display: grid; align-content: start; gap: var(--s2); padding: var(--s3); border-radius: var(--r-panel); background: #fff; }
+  .hours li { display: flex; justify-content: space-between; padding-block: 0.42rem; border-top: 1px solid var(--line); color: var(--stone); }
+  .hours [aria-current] { color: var(--accent); font-weight: 600; }
+  .next { align-content: space-between; background: radial-gradient(90% 80% at 100% 0%, #5b4680, transparent), var(--deep); color: var(--page); --focus: #fff; }
+  .slot { display: grid; }
+  .slot :global(strong) { font: 4.5rem/1 var(--font-head); }
+  .next :global(.btn) { background: var(--page); color: var(--ink); }
+  .ready legend { float: left; width: 100%; font: var(--size-h3)/1.1 var(--font-head); }
+  .ready label { display: grid; grid-template-columns: 26px 1fr; gap: 0.75rem; align-items: center; min-height: 44px; cursor: pointer; }
+  .ready input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+  .ready :checked + span { color: var(--stone); text-decoration: line-through; text-decoration-color: var(--soft-2); }
+  @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } .tour { grid-column: 1 / -1; } .ready { grid-column: 1 / -1; } }
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .tour { grid-column: span 8; grid-row: span 2; }
+    .stage { aspect-ratio: auto; height: 100%; min-height: 36rem; }
+    .say { position: absolute; left: var(--s2); bottom: var(--s2); width: 21rem; min-height: 0; border-radius: 18px; background: rgb(255 255 255 / 0.86); backdrop-filter: blur(16px); }
+    .hours, .next { grid-column: span 4; }
+    .ready { grid-template-columns: repeat(4, 1fr); align-items: center; column-gap: var(--s3); }
+  }
+</style>

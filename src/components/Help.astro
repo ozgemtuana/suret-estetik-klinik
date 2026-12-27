@@ -1,0 +1,40 @@
+---
+// Danışma penceresi: sık sorulanlar, kısa yollar ve acil durum bilgisi. Tarayıcının popover özelliğiyle açılır (Esc kapatır).
+import Status from './Status.astro';
+import { t, routes } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].help;
+---
+<button type="button" class="ask" popovertarget="help"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 18.5V20l3.2-1.6A8.6 8.6 0 1 0 5 15.6zM9 11h6M9 14h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{c.name}</span></button>
+<div id="help" popover role="dialog" aria-labelledby="help-title">
+  <h2 id="help-title">{c.h2}</h2>
+  <Status lang={lang} />
+  <nav aria-label={c.name}>{[['booking', c.book], ['treatments', c.treat], ['shop', c.shop]].map(([k, name]) => <a href={routes[k][lang]}>{name}</a>)}</nav>
+  {c.faq.map(([q, a]) => <details name="faq"><summary>{q}</summary><p>{a}</p></details>)}
+  <p class="sos">{c.sos}</p>
+</div>
+<script>
+  // Hero'nun kendi araçları dururken düğme gizli kalır.
+  const ask = document.querySelector<HTMLElement>('.ask')!, hero = document.querySelector('.hero');
+  if (hero) new IntersectionObserver(([e]) => ask.classList.toggle('wait', e.isIntersecting), { threshold: 0.35 }).observe(hero);
+</script>
+<style>
+  .ask { position: fixed; z-index: 8; right: var(--s2); bottom: var(--s2); display: inline-flex; align-items: center; gap: 0.6rem; min-height: 52px; padding: 0 1.25rem 0 1rem; border: 1px solid rgb(255 255 255 / 0.3); border-radius: var(--r-pill); background: var(--accent); color: #fff; font-weight: 600; box-shadow: 0 18px 40px -16px rgb(42 31 61 / 0.7); transition: opacity 0.3s, visibility 0.3s, translate 0.4s var(--ease), background-color 0.2s; }
+  .ask:hover { background: var(--deep); }
+  .wait { opacity: 0; visibility: hidden; translate: 0 20px; }
+  :global(body:has(nav.open)) .ask { display: none; }
+  @media (max-width: 767px) { .ask { padding: 0; width: 52px; justify-content: center; } .ask span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } :global(body:has(.mirror .bar:not([hidden]))) .ask { display: none; } }
+  #help { inset: auto var(--s2) calc(var(--s2) + 64px) auto; width: min(100vw - 2rem, 23.5rem); max-height: calc(100dvh - 7rem); margin: 0; padding: var(--s3); border: 0; border-radius: var(--r-panel); background: #fff; color: var(--ink); box-shadow: 0 40px 90px -30px rgb(42 31 61 / 0.6); overflow-y: auto; }
+  #help:popover-open { animation: rise 0.4s var(--ease); }
+  h2 { margin-bottom: var(--s1); font-size: 2rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: var(--s2); }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill); background: var(--page); font-weight: 500; text-decoration: none; }
+  nav a:hover { background: var(--soft); }
+  details { border-top: 1px solid var(--line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 48px; cursor: pointer; font-weight: 500; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.25rem; color: var(--accent); }
+  [open] > summary::after { content: '−'; }
+  details p { padding-bottom: var(--s2); color: var(--stone); font-size: 0.9375rem; }
+  .sos { margin-top: var(--s1); padding: 0.85rem 1rem; border-radius: 14px; background: #fbeaea; color: #7a1010; font-size: var(--size-small); }
+</style>

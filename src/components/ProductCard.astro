@@ -1,0 +1,30 @@
+---
+import Button from './Button.astro';
+import { t } from '../content.js';
+import { products, lira } from '../products.js';
+const { lang, id, level: H = 'h3' } = Astro.props;
+const p = products[id], x = p[lang], c = t[lang].cart;
+---
+<article data-fits={p.fits.join(' ')}>
+  <div class="pic"><img src={`/img/urun/${id}.webp`} srcset={`/img/urun/${id}-s.webp 400w, /img/urun/${id}.webp 800w`} sizes="(min-width: 1024px) 19rem, (min-width: 600px) 45vw, 90vw" width="800" height="1000" loading="lazy" alt={x.alt} /></div>
+  <div class="row"><H>{x.name}</H><strong>{lira(lang, p.price)}</strong></div>
+  <p class="quiet">{x.short}</p>
+  <details><summary>{c.when}</summary><p>{x.use}</p></details>
+  <Button ghost data-add={id} aria-label={`${c.add}: ${x.name}`}>{c.add}</Button>
+</article>
+<style>
+  article { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 0.6rem; height: 100%; }
+  .pic { overflow: hidden; border-radius: var(--r-panel); background: var(--soft); }
+  img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.9s var(--ease); }
+  article:hover img { transform: scale(1.05); }
+  .row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin-top: 0.5rem; }
+  .row > :first-child { font: 1.5rem/1.15 var(--font-head); }
+  strong { font-weight: 600; white-space: nowrap; }
+  summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font-weight: 500; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '+'; width: 1em; font-size: 1.25rem; color: var(--accent); }
+  details[open] summary::before { content: '−'; }
+  details p { font-size: 0.9375rem; padding-bottom: 0.75rem; }
+  article :global(.btn) { width: 100%; }
+  article :global(.btn.ghost:hover) { background: var(--deep); border-color: var(--deep); color: var(--page); }
+</style>

@@ -2,7 +2,8 @@
 import PageHead from '../components/PageHead.astro';
 import BookingForm from '../components/BookingForm.astro';
 import { t } from '../content.js';
+import { treatments } from '../treatments.js';
 const { lang } = Astro.props;
 ---
-<PageHead h1={t[lang].booking.h1} lead={t[lang].booking.lead} face="eyebag" />
+<PageHead h1={t[lang].booking.h1} lead={t[lang].booking.lead} face="eyebag" alt={t[lang].closeup(treatments.eyebag[lang].area)} />
 <div class="wrap section"><BookingForm lang={lang} /></div>

@@ -20,7 +20,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
       <p class="lead">{m.lead}</p>
       <fieldset class="kinds">
         <legend class="small">{m.kind}</legend>
-        {['woman', 'man'].map((k) => <label><input type="radio" name="kind" value={k} checked={k === 'woman'} /><span><img src={`/img/yuz-${k}.webp`} width="96" height="96" alt="" />{m[k]}</span></label>)}
+        {['woman', 'man'].map((k) => <label><input type="radio" name="kind" value={k} checked={k === 'woman'} /><span><img src={`/img/yuz-${k}.webp`} width="96" height="96" alt={m.alt} />{m[k]}</span></label>)}
       </fieldset>
       <label class="btn upload"><span>{m.upload}</span><input type="file" accept="image/*" /></label>
       <p class="small quiet">{m.privacy}</p>
@@ -49,7 +49,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
       <h2>{m.pick}</h2>
       <ul>
         {ids.map((id) => (
-          <li><button type="button" data-area={id} aria-expanded={String(id === 'nose')} aria-controls={`p-${id}`}><img src={`/img/woman/${id}.webp`} srcset={`/img/woman/${id}-s.webp 320w, /img/woman/${id}.webp 720w`} sizes="5rem" width="480" height="480" loading="lazy" alt="" /><span>{treatments[id][lang].area}</span><span class="picked"></span></button></li>
+          <li><button type="button" data-area={id} aria-expanded={String(id === 'nose')} aria-controls={`p-${id}`}><img src={`/img/woman/${id}.webp`} srcset={`/img/woman/${id}-s.webp 320w, /img/woman/${id}.webp 720w`} sizes="5rem" width="480" height="480" loading="lazy" alt={t[lang].closeup(treatments[id][lang].area)} /><span>{treatments[id][lang].area}</span><span class="picked"></span></button></li>
         ))}
       </ul>
       {ids.map((id) => (
@@ -61,7 +61,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
               {[m.now, ...looks[id]].map((name, i) => (
                 <label class:list={['look', { plain: id === 'gum' }]}>
                   <input type="radio" name={`look-${id}`} value={i} data-look={id} data-label={name} checked={i === 0} />
-                  {id !== 'gum' && <span class="pic"><img src={`/img/woman/${id}-s.webp`} width="320" height="400" loading="lazy" alt="" /></span>}
+                  {id !== 'gum' && <span class="pic"><img src={`/img/woman/${id}-s.webp`} width="320" height="400" loading="lazy" alt={`${t[lang].closeup(treatments[id][lang].area)}, ${name}`} /></span>}
                   <span class="name">{id === 'gum' && i === 0 ? '-' : name}</span>
                 </label>
               ))}

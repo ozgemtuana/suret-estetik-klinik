@@ -1,0 +1,22 @@
+---
+// Bakım ürünlerinden seçki. id verilirse o işlemden sonra önerilenler gösterilir.
+import ProductCard from './ProductCard.astro';
+import Button from './Button.astro';
+import { t, routes } from '../content.js';
+import { products, productIds } from '../products.js';
+const { lang, id } = Astro.props;
+const c = t[lang].care;
+const list = id ? productIds.filter((p) => products[p].fits.includes(id)).slice(0, 4) : ['set', 'maske', 'iz', 'gunes'];
+---
+<section class="wrap section care" aria-labelledby="care">
+  <div class="top"><div><h2 id="care" data-lines>{id ? c.h2id : c.h2}</h2><p>{c.lead}</p></div><Button ghost href={routes.shop[lang] + (id ? `?islem=${id}` : '')}>{c.all}</Button></div>
+  <ul>{list.map((p) => <li><ProductCard lang={lang} id={p} /></li>)}</ul>
+</section>
+<style>
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+  .top p { margin-top: var(--s2); font-size: 1.125rem; color: var(--stone); }
+  ul { display: grid; gap: var(--s4) var(--s3); }
+  @media (max-width: 599px) { ul { grid-auto-flow: column; grid-auto-columns: 76%; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; } li { scroll-snap-align: start; } }
+  @media (min-width: 600px) { ul { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) { ul { grid-template-columns: repeat(4, 1fr); } }
+</style>

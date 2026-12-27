@@ -19,7 +19,7 @@ const stops = ['eyelid', 'nose', 'masseter', 'filler'];
     <ol>
       {stops.map((id) => { const x = treatments[id][lang]; return (
         <li data-stop={id}>
-          <img src={`/img/man/${id}.webp`} srcset={`/img/man/${id}-s.webp 320w, /img/man/${id}.webp 720w`} sizes="40vw" width="720" height="900" loading="lazy" alt="" />
+          <img src={`/img/man/${id}.webp`} srcset={`/img/man/${id}-s.webp 320w, /img/man/${id}.webp 720w`} sizes="40vw" width="720" height="900" loading="lazy" alt={t[lang].closeup(x.area)} />
           <div><h3>{x.area}</h3><p>{x.short}</p><a href={routes[id][lang]} aria-label={`${c.more}: ${x.name}`}>{c.more}</a></div>
         </li>
       ); })}
