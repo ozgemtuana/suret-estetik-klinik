@@ -1,11 +1,11 @@
 ---
 import Orb from './Orb.astro';
 // İç sayfa başlığı: hero ile aynı koyu ipek pano. face: sağda duran portre kırpımı.
-const { h1, lead, face, name, alt = '', img = `/img/woman/${face}.webp`, small = `/img/woman/${face}-s.webp` } = Astro.props;
+const { h1, lead, face, name, alt = '', img = `/img/woman/${face}.webp`, small = `/img/woman/${face}-s.webp`, w = [400, 800] } = Astro.props;
 ---
 <section class="head night">
   <div class="folds" aria-hidden="true"><i></i><i></i><i></i></div>
-  <img class="face" src={img} srcset={`${small} 320w, ${img} 720w`} sizes="(min-width: 768px) 40vw, 60vw" width="720" height="900" alt={alt} style={name && `view-transition-name: ${name}`} fetchpriority="high" />
+  <img class="face" src={img} srcset={face ? `${small} 320w, /img/woman/${face}-m.webp 560w, ${img} 720w` : `${small} ${w[0]}w, ${img} ${w[1]}w`} sizes="(min-width: 768px) 40vw, 60vw" width="720" height="900" alt={alt} style={name && `view-transition-name: ${name}`} fetchpriority="high" />
   <Orb class="mini" />
   <div class="wrap"><h1><span><b>{h1}</b></span></h1><p>{lead}</p><slot /></div>
 </section>

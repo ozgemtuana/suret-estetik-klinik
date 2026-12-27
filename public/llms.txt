@@ -7,4 +7,5 @@
 - [İşlem sonrası bakım ürünleri](https://akilli-klinik.example/bakim/)
 - [Randevu](https://akilli-klinik.example/randevu/)
 - [İletişim](https://akilli-klinik.example/iletisim/)
+- [Gizlilik](https://akilli-klinik.example/gizlilik/)
 - [English](https://akilli-klinik.example/en/)
