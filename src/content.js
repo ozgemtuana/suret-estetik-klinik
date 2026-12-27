@@ -19,7 +19,7 @@ export const money = (lang, [a, b]) => {
 export const t = {
   tr: {
     brand: 'Suret', kind: 'Estetik Klinik', skip: 'İçeriğe geç', menu: 'Menüyü aç', close: 'Menüyü kapat', navLabel: 'Ana menü', other: 'English',
-    address: 'Örnek Mah. Sağlık Cad. No: 1, İstanbul', hours: 'Hafta içi 09.00 - 18.00',
+    address: 'Örnek Mah. Sağlık Cad. No: 1, Lara, Antalya', hours: 'Hafta içi 09.00 - 18.00',
     note: 'Bu site "Akıllı Klinik" konulu bir ders projesidir. Klinik, fiyatlar ve randevu saatleri kurgusaldır.',
     credit: 'Portreler ve klinik fotoğrafları yapay zekâyla üretildi, gerçek kişi ve yerler değildir.',
     footTitle: 'Aklınıza yatan bir şey oldu mu?', footCta: 'Muayene günü seçin',
@@ -27,7 +27,7 @@ export const t = {
     treatments: { nav: 'İşlemler', title: 'İşlemler | Suret Estetik Klinik', desc: 'Burun, göz kapağı, masseter botoksu, diş eti, göz altı, alın botoksu, dudak dolgusu ve yüz germe.', h1: 'İşlemler', lead: 'Kimi günü kolaylaştırır, kimi aynadaki yorgunluğu alır. Şikâyetinizden başlayın.' },
     booking: { nav: 'Randevu', title: 'Online randevu | Suret Estetik Klinik', desc: 'İşlemleri, günü ve saati seçin, muayene randevunuzu oluşturun.', h1: 'Muayene randevusu', lead: 'Üç kısa adım. Kararı muayeneden sonra verirsiniz.' },
     contact: { nav: 'İletişim', title: 'İletişim | Suret Estetik Klinik', desc: 'Sorunuzu yazın veya kliniğe uğrayın: adres, çalışma saatleri ve iletişim formu.', h1: 'Bize yazın', lead: 'İşlemler, iyileşme süresi ya da aklınıza takılan başka bir şey.' },
-    hero: { h1: ['Karar vermeden', 'önce aynaya bakın'], lead: 'İstanbul’da estetik cerrahi kliniği. Burun, göz çevresi, dudak ve yüz hattı için önce görünümü deneyin, sonra gününüzü seçin.', tryTitle: 'Aynada deneyin', tryText: 'Portreyle ya da kendi fotoğrafınızla' },
+    hero: { h1: ['Karar vermeden', 'önce aynaya bakın'], lead: 'Antalya’da estetik cerrahi kliniği. Burun, göz çevresi, dudak ve yüz hattı için önce görünümü deneyin, sonra gününüzü seçin.', tryTitle: 'Aynada deneyin', tryText: 'Portreyle ya da kendi fotoğrafınızla', model: 'Yapay zekâ ile üretilmiş model' },
     mirror: {
       h1: 'Yeni görünümünüzü deneyin', lead: 'Fotoğrafınızı yükleyin ya da hazır yüzle başlayın. Seçtiğiniz görünüm aynada hemen belirir.',
       kind: 'Model', woman: 'Kadın', man: 'Erkek',
@@ -71,7 +71,7 @@ export const t = {
   },
   en: {
     brand: 'Suret', kind: 'Aesthetic Clinic', skip: 'Skip to content', menu: 'Open menu', close: 'Close menu', navLabel: 'Main menu', other: 'Türkçe',
-    address: '1 Health Street, Sample District, Istanbul', hours: 'Weekdays 09:00 - 18:00',
+    address: '1 Health Street, Sample District, Lara, Antalya', hours: 'Weekdays 09:00 - 18:00',
     note: 'This site is a course project on the topic "Smart Clinic". The clinic, prices and appointment times are fictional.',
     credit: 'The portraits and clinic photos are AI-generated, not real people or places.',
     footTitle: 'Did something catch your eye?', footCta: 'Pick an examination day',
@@ -79,7 +79,7 @@ export const t = {
     treatments: { nav: 'Treatments', title: 'Treatments | Suret Aesthetic Clinic', desc: 'Rhinoplasty, eyelid surgery, masseter botox, gum contouring, under-eye bags, forehead botox, lip filler and face lift.', h1: 'Treatments', lead: 'Some make the day easier, some take the tiredness out of the mirror. Start from what bothers you.' },
     booking: { nav: 'Booking', title: 'Online booking | Suret Aesthetic Clinic', desc: 'Choose treatments, a day and a time to book your examination.', h1: 'Book an examination', lead: 'Three short steps. You decide after the examination.' },
     contact: { nav: 'Contact', title: 'Contact | Suret Aesthetic Clinic', desc: 'Send a question or drop by: address, opening hours and contact form.', h1: 'Write to us', lead: 'About treatments, recovery or anything else on your mind.' },
-    hero: { h1: ['Look in the mirror', 'before you decide'], lead: 'An aesthetic surgery clinic in Istanbul. For the nose, eye area, lips and facial contour, try the look first, then pick your day.', tryTitle: 'Try it in the mirror', tryText: 'With our portrait or your own photo' },
+    hero: { h1: ['Look in the mirror', 'before you decide'], lead: 'An aesthetic surgery clinic in Antalya. For the nose, eye area, lips and facial contour, try the look first, then pick your day.', tryTitle: 'Try it in the mirror', tryText: 'With our portrait or your own photo', model: 'AI-generated model' },
     mirror: {
       h1: 'Try your new look', lead: 'Upload your photo or start with ours. The look you choose appears in the mirror right away.',
       kind: 'Model', woman: 'Woman', man: 'Man',
