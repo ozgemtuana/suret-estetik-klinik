@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://akilli-klinik.example/sitemap-index.xml
+Sitemap: https://suret-estetik-klinik.vercel.app/sitemap-index.xml

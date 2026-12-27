@@ -11,3 +11,5 @@ tasarim/*.psd
 # Kisisel calisma notlari
 KONTROL.md
 YAPILACAKLAR.md
+.vercel
+.env*

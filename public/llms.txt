@@ -2,10 +2,10 @@
 > "Akıllı Klinik" konulu ders projesi.
 > Kurgusal bir estetik kliniği için ders projesi. A course project for a fictional aesthetic clinic.
 
-- [Ayna: görünümü portrede (360 derece çevrilebilir) veya kendi fotoğrafında deneme](https://akilli-klinik.example/)
-- [İşlemler](https://akilli-klinik.example/tedaviler/)
-- [İşlem sonrası bakım ürünleri](https://akilli-klinik.example/bakim/)
-- [Randevu](https://akilli-klinik.example/randevu/)
-- [İletişim](https://akilli-klinik.example/iletisim/)
-- [Gizlilik](https://akilli-klinik.example/gizlilik/)
-- [English](https://akilli-klinik.example/en/)
+- [Ayna: görünümü portrede (360 derece çevrilebilir) veya kendi fotoğrafında deneme](https://suret-estetik-klinik.vercel.app/)
+- [İşlemler](https://suret-estetik-klinik.vercel.app/tedaviler/)
+- [İşlem sonrası bakım ürünleri](https://suret-estetik-klinik.vercel.app/bakim/)
+- [Randevu](https://suret-estetik-klinik.vercel.app/randevu/)
+- [İletişim](https://suret-estetik-klinik.vercel.app/iletisim/)
+- [Gizlilik](https://suret-estetik-klinik.vercel.app/gizlilik/)
+- [English](https://suret-estetik-klinik.vercel.app/en/)

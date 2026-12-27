@@ -1,9 +1,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Canlı adres belli olunca SITE_URL ile ver (robots.txt ve llms.txt de güncellenmeli).
+// Canlı adres. Değişirse robots.txt ve llms.txt de güncellenmeli.
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://akilli-klinik.example',
+  site: process.env.SITE_URL || 'https://suret-estetik-klinik.vercel.app',
   trailingSlash: 'always',
   integrations: [sitemap({ filter: (page) => !page.includes('404') })],
 });
