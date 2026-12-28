@@ -1,6 +1,7 @@
 ---
-// 3D Keşif: gerçek 3D yüz, bölge düğmeleri, bölgenin işlemleri ve o bölgeye bakan hekimler. ?bolge=nose adresi bölgeyi açık getirir.
+// 3D Keşif: başta fotoğraflı ayna, altında gerçek 3D yüzler, bölge düğmeleri, bölgenin işlemleri ve o bölgeye bakan hekimler. ?bolge=nose adresi bölgeyi açık getirir.
 import Button from '../components/Button.astro';
+import Mirror from '../components/Mirror.astro';
 import Looks from '../components/Looks.astro';
 import DoctorCard from '../components/DoctorCard.astro';
 import { routes, t } from '../content.js';
@@ -11,11 +12,12 @@ const { lang } = Astro.props;
 const c = t[lang].explore, d = t[lang].detail, m = t[lang].mirror;
 const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right', c.right, 'M15 7l5 5-5 5M20 12h-9a6 6 0 0 0-6 6'], ['in', c.zoomIn, 'M12 5v14M5 12h14'], ['out', c.zoomOut, 'M5 12h14'], ['reset', c.reset, 'M5 12a7 7 0 1 0 2.4-5.3M5 4v4h4']];
 ---
-<section class="night explore" data-fail={c.fail}>
+<Mirror lang={lang} first />
+<section class="night lower explore" aria-labelledby="uc-boyut" data-fail={c.fail}>
   <div class="wrap">
-    <div class="intro"><h1>{c.h1}</h1><p>{c.lead}</p></div>
+    <div class="intro"><h2 class="big" id="uc-boyut">{c.h1}</h2><p>{c.lead}</p></div>
     <div class="view">
-      <img class="poster" src="/img/yuz-iki.webp" width="1080" height="900" alt="" fetchpriority="high" />
+      <img class="poster" src="/img/yuz-iki.webp" width="1080" height="900" alt="" loading="lazy" />
       <canvas role="img" aria-label={c.canvas}></canvas>
       <div class="dots" aria-hidden="true">{Object.keys(people).flatMap((who) => regionIds.map((id) => <span data-dot={id} data-who={who}><i></i><b>{c.regions[id]}</b></span>))}</div>
       <div class="undo" hidden><button type="button" class="hold">{m.hold}</button><button type="button" class="clear">{m.reset}</button></div>
@@ -119,7 +121,8 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
 
   const dots = new Map([...root.querySelectorAll<HTMLElement>('[data-dot]')].map((el) => [`${el.dataset.who} ${el.dataset.dot}`, el]));
   const canvas = $<HTMLCanvasElement>('canvas'), state = $('.state');
-  import('../scripts/face3d.js').then(async ({ createFace }) => {
+  // 3D bölüme yaklaşınca yüklenir, sayfanın başı hafif açılır.
+  new Promise<void>((go) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '300px 0px' }).observe(root)).then(() => import('../scripts/face3d.js')).then(async ({ createFace }) => {
     face = await createFace(canvas, {
       still,
       who, // İkisi yan yanayken bir yüze dokunmak o kişiyi yakına getirir.
@@ -135,12 +138,12 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
     if (now) face.select(now);
   }).catch(() => { root.classList.add('failed'); state.textContent = root.dataset.fail!; root.querySelectorAll<HTMLButtonElement>('[data-tool], [data-show]').forEach((b) => { b.disabled = true; }); });
   const asked = new URLSearchParams(location.search).get('bolge') ?? '';
-  if (regionIds.includes(asked)) pick(asked);
+  if (regionIds.includes(asked)) { root.scrollIntoView({ behavior: 'instant' }); pick(asked); }
 </script>
 <style>
-  .explore .wrap { display: grid; gap: var(--s3); padding-block: 7rem var(--s4); }
+  .explore .wrap { display: grid; gap: var(--s3); padding-block: 4.5rem var(--s4); }
   .intro { display: grid; gap: var(--s1); }
-  h1 { font-size: clamp(3rem, 1.9rem + 4vw, 5.5rem); }
+  .big { font-size: clamp(3rem, 1.9rem + 4vw, 5.5rem); }
   .intro p { font-size: 1.1875rem; color: #e6dcf3; }
   .view { position: relative; width: 100%; height: min(112vw, 62svh); min-height: 20rem; }
   .view { --up: 0rem; }

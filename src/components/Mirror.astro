@@ -2,7 +2,8 @@
 import Button from './Button.astro';
 import { t, routes, ids } from '../content.js';
 import { treatments } from '../treatments.js';
-const { lang } = Astro.props;
+const { lang, first } = Astro.props; // first: sayfanın en başında, başlığı h1
+const Title = first ? 'h1' : 'h2';
 const m = t[lang].mirror;
 const looks = t[lang].looks;
 const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, duration: treatments[id][lang].duration, recovery: treatments[id][lang].recovery })), text: m, lang, booking: routes.booking[lang] };
@@ -16,7 +17,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
   </svg>
   <div class="wrap stage">
     <div class="intro slab">
-      <h2 class="title">{m.h1}</h2>
+      <Title class="title">{m.h1}</Title>
       <p class="lead">{m.lead}</p>
       <fieldset class="kinds">
         <legend class="small">{m.kind}</legend>
@@ -30,7 +31,7 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
     <div class="glass">
       <div class="frame">
         <div class="oval">
-          <img class="poster" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 1100px) 46rem, (min-width: 768px) 30rem, 20rem" width="1200" height="1200" alt={m.alt} loading="lazy" />
+          <img class="poster" src="/img/woman/portrait.webp" srcset="/img/woman/portrait-640.webp 640w, /img/woman/portrait.webp 1200w" sizes="(min-width: 1100px) 46rem, (min-width: 768px) 30rem, 20rem" width="1200" height="1200" alt={m.alt} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} />
           <canvas class="turned" aria-hidden="true"></canvas>
           <canvas class="photo" role="img" aria-label={m.altPhoto} ></canvas>
           <canvas class="was" aria-hidden="true"></canvas>
@@ -253,6 +254,8 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
   @media (max-width: 767px) {
     .mirror { background: var(--soft); }
     .mirror .orbits { display: none; }
+    .mirror .oval > .coach { left: min(var(--cx), 42%); }
+    .mirror .coach::after { display: none; }
     .mirror .bar .wrap { padding-left: 1.25rem; }
     .mirror .bar .btn { padding-inline: 1.125rem; }
     .mirror .bar p, .mirror .bar .btn { font-size: var(--size-small); }
@@ -277,6 +280,6 @@ const props = { plan: ids.map((id) => ({ id, name: treatments[id][lang].name, du
     .mirror .bar .wrap { translate: 0 calc(-100% - 1rem); }
     .mirror .panel { grid-column: span 3; margin-block: var(--s2); position: relative; z-index: 4; }
     .mirror .still { top: auto; right: auto; bottom: var(--s2); left: var(--s2); }
-    .mirror .title { font-size: clamp(2.5rem, 3.5vw, 3.75rem); text-wrap: wrap; }
+    .mirror .title { font-size: clamp(2.5rem, 3.5vw, 3.75rem); text-wrap: balance; }
   }
 </style>
