@@ -21,9 +21,12 @@ Web final projesi: Türkçe/İngilizce, mobile-first estetik kliniği web sitesi
 - `src/scripts/spin.js`: 360 derece dönen kareler, `photo.js`: fotoğraf benzetimi, `cart.js`: sepet (yalnızca tarayıcıda durur), `clinic.js`: çalışma ve randevu saatleri, `mirror.js`: ayna arayüzü ve plan kartı
 - `src/regions.js`, `src/scripts/face3d.js`: 3D Keşif. Bölge eklemek ya da işlemini değiştirmek için yalnızca `regions.js` yeterli. Yüzde denenen görünümler de aynı dosyadaki `shapes` listesinde
 - `src/stories.js`, `public/video`: hikâyeler. Şu an hepsi örnek (`real: false`); gerçek video ekleme adımları dosyanın başında yazılı
-- `api/mesaj.js`: iletişim ve randevu formlarını e-postaya çeviren sunucu işlevi. Alıcı adresi Vercel'deki `MAIL_TO` ayarındadır, kodda yazmaz. Ayar yoksa form "gönderilmedi" der
+- `api/mesaj.js`: iletişim ve randevu formlarını e-postaya çeviren sunucu işlevi. Alıcı adresi Vercel'deki `MAIL_TO` ayarındadır, kodda yazmaz. Ayar yoksa onay ekranı bilgilerin gönderilmediğini açıkça yazar
 - `src/shards.js`, `src/components/Orb.astro`: sayfa boyunca dağılıp birleşen cam küre
 - `src/scripts/silk.js`: hero sahnesi (ipek, cam küreler, ışık), `story.js`: kaydırınca dönen 3D anlatım, `lines.js`: satır satır başlıklar
+
+## Tasarım
+`tasarim/onizleme`: Photoshop dosyalarının görüntüleri (ana sayfa, 3D Keşif, burun estetiği, hekimler, randevu; masaüstü ve mobil) ve stil rehberi. Sonu `-0`, `-1` ile bitenler Layer Comps durumlarıdır. PSD dosyaları büyük olduğu için teslim dosyasındadır.
 
 ## Kullanılan 3D modeller
 
