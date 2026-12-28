@@ -30,13 +30,7 @@ const apart = set.parts.reduce((s, id) => s + products[id].price, 0);
     list.forEach((a) => { const fits = !id || a.dataset.fits!.split(' ').includes(id); (a.parentElement as HTMLElement).hidden = !fits; n += Number(fits); });
     status.textContent = `${n} ${n === 1 ? status.dataset.one : status.dataset.many}`;
   };
-  chips.forEach((b) => b.addEventListener('click', () => { const go = () => show(b.dataset.filter!); if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
-    // Geçiş sürerken sayfa tıklama almaz: kullanıcı dokununca ya da kaydırınca geçiş hemen biter.
-    const move = document.startViewTransition(go), end = new AbortController();
-    for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown']) addEventListener(type, () => move.skipTransition(), { signal: end.signal, passive: true });
-    move.ready.catch(() => {});
-    move.finished.finally(() => end.abort());
-  }));
+  chips.forEach((b) => b.addEventListener('click', () => show(b.dataset.filter!)));
   const asked = new URLSearchParams(location.search).get('islem') ?? '';
   show([...chips].some((b) => b.dataset.filter === asked) ? asked : '');
 </script>
