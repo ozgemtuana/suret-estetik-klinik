@@ -52,6 +52,8 @@ export async function createFace(canvas, { onPick, onHover, onFrame, onLost, sti
   scene.add(...whos.map((w) => models[w].body), new HemisphereLight('#f1ecf8', '#2a1f3d', 0.55));
   for (const [color, power, ...at] of [['#ffffff', 2.1, -4, 5, 7], ['#b9a3d9', 3.4, 7, 2, -3], ['#8a63e0', 2.6, -7, 0, -4]]) { const l = new DirectionalLight(color, power); l.position.set(...at); scene.add(l); }
 
+  // Ekran kartı hazırlığı arka planda biter, sayfa bu sırada donmaz.
+  renderer.debug.checkShaderErrors = false; await renderer.compileAsync(scene, camera);
   const controls = new OrbitControls(camera, canvas);
   Object.assign(controls, { enableDamping: !still, dampingFactor: 0.07, enablePan: false, enableZoom: true, minDistance: FAR[0], maxDistance: FAR[1], minPolarAngle: 1.05, maxPolarAngle: 1.95, autoRotate: !still, autoRotateSpeed: 0.9, rotateSpeed: 0.85 });
   canvas.style.touchAction = 'pan-y'; // telefonda dikey kaydırma sayfada kalır
