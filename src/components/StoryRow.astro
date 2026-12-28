@@ -10,7 +10,7 @@ const c = t[lang].stories;
   <div class="wrap"><h2>{title}</h2></div>
   <ul>{ids.map((id) => { const s = stories[id], x = s[lang]; return (
     <li data-kind={s.kind}>
-      <a class="play" href={routes[`st-${id}`][lang]} data-play={id} data-title={x.title} data-short={x.short} data-more={routes[`st-${id}`][lang]} data-real={s.real || undefined} aria-label={`${c.watch}: ${x.title}`}>
+      <a class="play" href={routes[`st-${id}`][lang]} data-play={id} data-title={x.title} data-short={x.short} data-more={routes[`st-${id}`][lang]} data-real={s.real || undefined} aria-label={`${c.watch}: ${x.title}${s.real ? '' : `, ${c.sample}`}`}>
         <img src={`/video/${id}-s.webp`} width="640" height="360" loading="lazy" alt="" />
         <video data-src={`/video/${id}.mp4`} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
         {!s.real && <span class="mark">{c.sample}</span>}
