@@ -10,7 +10,7 @@ const c = t[lang].cart, f = t[lang].form;
   <h1>{c.h1}</h1>
   <div class="cols" data-cart-box tabindex="-1">
     <div style="--span:7">
-      <CartLines lang={lang} />
+      <CartLines lang={lang} level="h2" />
       <div class="empty" data-cart-empty><p>{c.empty}</p><Button href={routes.shop[lang]}>{c.browse}</Button></div>
     </div>
     <form novalidate style="--span:5" data-cart-full hidden>
