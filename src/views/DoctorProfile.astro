@@ -1,0 +1,60 @@
+---
+// Tek hekimin ayrıntılı sayfası: yaklaşım, özgeçmiş, deneyim, belgeler, yaptığı işlemler, hikâyeleri ve randevu talebi.
+import Button from '../components/Button.astro';
+import StoryRow from '../components/StoryRow.astro';
+import StoryPlayer from '../components/StoryPlayer.astro';
+import { routes, t } from '../content.js';
+import { treatments } from '../treatments.js';
+import { doctors } from '../doctors.js';
+import { stories, storyIds } from '../stories.js';
+const { lang, page } = Astro.props;
+const id = page.slice(3), who = doctors[id], d = who[lang], c = t[lang].doctors, s = t[lang].stories, book = `${routes.booking[lang]}?hekim=${id}`;
+const mine = storyIds.filter((k) => stories[k].doctor === id);
+---
+<section class="night">
+  <div class="wrap top">
+    <div class="words">
+      <a class="up" href={routes.doctors[lang]}>{c.back}</a>
+      <h1>{d.name}</h1>
+      <p class="field">{d.field}</p>
+      <blockquote>{d.say}</blockquote>
+      <p class="acts"><Button href={book}>{c.book}</Button><span class="small">{c.label}</span></p>
+    </div>
+    <img src={`/img/hekim/${id}.webp`} srcset={`/img/hekim/${id}-s.webp 320w, /img/hekim/${id}.webp 640w`} sizes="(min-width: 768px) 40vw, 92vw" width="640" height="800" alt={`${d.name}, ${t[lang].hero.model}`} fetchpriority="high" />
+  </div>
+</section>
+<div class="wrap section body">
+  <section class="lead"><h2>{c.about}</h2><p>{d.intro} {d.about}</p></section>
+  <section><h2>{c.cv}</h2><dl>{d.cv.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
+  <section><h2>{c.jobs}</h2><ol>{d.jobs.map(([k, v]) => <li><strong>{k}</strong><span>{v}</span></li>)}</ol></section>
+  <section><h2>{c.papers}</h2><ul>{d.papers.map((p) => <li>{p}</li>)}</ul></section>
+  <section class="work"><h2>{c.work}</h2>
+    <ul>{who.does.map((op) => <li><div><h3><a href={routes[op][lang]}>{treatments[op][lang].name}</a></h3><p>{d.work[op]}</p></div><Button ghost href={`${book}&islem=${op}`} aria-label={`${c.take}: ${treatments[op][lang].name}, ${d.name}`}>{c.take}</Button></li>)}{d.also && <li><div><h3>{d.also}</h3></div><Button ghost href={book} aria-label={`${c.take}: ${d.also}, ${d.name}`}>{c.take}</Button></li>}</ul>
+  </section>
+  <p class="small quiet note">{c.note}</p>
+</div>
+<StoryRow lang={lang} ids={mine} title={s.by} />
+<StoryPlayer lang={lang} />
+<style>
+  .top { display: grid; gap: var(--s4); padding-block: 7rem var(--s4); }
+  .words { display: grid; gap: var(--s2); justify-items: start; align-content: end; }
+  .up { display: inline-flex; align-items: center; min-height: 44px; color: #e6dcf3; }
+  h1 { font-size: clamp(2.75rem, 1.8rem + 4vw, 5.5rem); }
+  .field { font-size: 1.1875rem; color: #e6dcf3; }
+  blockquote { max-width: 22ch; margin: var(--s2) 0; font: italic clamp(1.5rem, 1.2rem + 1.4vw, 2.375rem)/1.2 var(--font-head); color: var(--soft); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  .top img { width: 100%; max-height: 40rem; object-fit: cover; object-position: 50% 15%; border-radius: var(--r-image); }
+  .body { display: grid; gap: clamp(3rem, 5vw, 5.5rem) var(--s4); }
+  h2 { margin-bottom: var(--s3); font-size: clamp(2rem, 1.6rem + 1.4vw, 2.875rem); }
+  .lead p { max-width: 34em; font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem); line-height: 1.5; }
+  dl { margin: 0; }
+  dl div, li { padding-block: 0.95rem; border-top: 1px solid var(--soft-2); }
+  dt, li span, li p { color: var(--stone); }
+  dt { font-size: var(--size-small); }
+  dd { margin: 0; font-weight: 500; }
+  li strong { display: block; font-weight: 500; }
+  .work li { display: grid; gap: var(--s2); justify-items: start; padding-block: var(--s3); }
+  h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (min-width: 600px) { .work li { grid-template-columns: 1fr auto; align-items: center; } }
+  @media (min-width: 768px) { .top { grid-template-columns: 7fr 5fr; align-items: end; } .body { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lead, .work, .note { grid-column: 1 / -1; } }
+</style>

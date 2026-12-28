@@ -1,78 +1,47 @@
 ---
-// Hekim seçilir, özgeçmişi ve işlemleri altta açılır. Seçim yalnızca CSS ile çalışır; /hekimler/#lale doğrudan o hekimi açar.
+// Hekim listesi. Bölge seçilince yalnızca o bölgede çalışan hekimler kalır; ?bolge=nose adresi seçili açar. Eski #lale adresleri profile gider.
 import PageHead from '../components/PageHead.astro';
-import Button from '../components/Button.astro';
+import DoctorCard from '../components/DoctorCard.astro';
 import { routes, t } from '../content.js';
-import { treatments } from '../treatments.js';
-import { doctors, doctorIds } from '../doctors.js';
+import { doctorIds } from '../doctors.js';
+import { regions, regionIds } from '../regions.js';
 const { lang } = Astro.props;
-const c = t[lang].doctors, book = routes.booking[lang];
+const c = t[lang].doctors, e = t[lang].explore;
 ---
 <PageHead h1={c.h1} lead={c.lead} look="light" img="/img/hekim/hepsi.webp" small="/img/hekim/hepsi-s.webp" w={[800, 1820]} alt={c.alt} />
-<div class="wrap section team">
-  <fieldset>
-    <legend><h2>{c.pick}</h2></legend>
-    <div class="faces">{doctorIds.map((id, i) => (
-      <label class="face"><input type="radio" name="hekim" value={id} checked={!i} />
-        <img src={`/img/hekim/${id}.webp`} srcset={`/img/hekim/${id}-s.webp 320w, /img/hekim/${id}.webp 640w`} sizes="(min-width: 768px) 24rem, 30vw" width="640" height="800" alt="" />
-        <span><strong>{doctors[id][lang].name}</strong><small>{doctors[id][lang].field}</small></span>
-      </label>
-    ))}</div>
-    <p class="small quiet">{c.note}</p>
-  </fieldset>
-  {doctorIds.map((id) => { const d = doctors[id][lang]; return (
-    <article class="slab" data-doctor={id} aria-labelledby={`h-${id}`}>
-      <header>
-        <h2 id={`h-${id}`}>{d.name}</h2>
-        <p>{d.field}</p>
-        <blockquote>{d.say}</blockquote>
-        <Button href={`${book}?hekim=${id}`}>{c.book}</Button>
-      </header>
-      <section><h3>{c.cv}</h3><dl>{d.cv.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
-      <section class="work"><h3>{c.work}</h3>
-        <ul>{doctors[id].does.map((op) => <li><div><a class="op" href={routes[op][lang]}>{treatments[op][lang].name}</a><p>{d.work[op]}</p></div><Button ghost href={`${book}?hekim=${id}&islem=${op}`} aria-label={`${c.take}: ${treatments[op][lang].name}, ${d.name}`}>{c.take}</Button></li>)}</ul>
-      </section>
-    </article>
-  ); })}
+<div class="wrap section team" data-go={JSON.stringify(Object.fromEntries(doctorIds.map((id) => [id, routes[`dr-${id}`][lang]])))}>
+  <div class="bar">
+    <fieldset><legend>{c.filter}</legend><div>{['', ...regionIds].map((id) => <label class="tag"><input type="radio" name="bolge" value={id} data-ops={id && regions[id].ops.join(' ')} checked={!id} />{id ? e.regions[id] : c.all}</label>)}</div></fieldset>
+    <a href={routes.explore[lang]}>{c.map}</a>
+  </div>
+  <p class="count sr" role="status" data-word={c.found}></p>
+  <ul>{doctorIds.map((id) => <li><DoctorCard lang={lang} id={id} h="h2" eager /></li>)}</ul>
+  <p class="small quiet">{c.note}</p>
 </div>
 <script>
-  const open = () => { const el = document.querySelector<HTMLInputElement>(`[name=hekim][value="${CSS.escape(location.hash.slice(1))}"]`); if (el) { el.checked = true; el.closest('.team')!.scrollIntoView(); } };
-  addEventListener('hashchange', open);
-  open();
+  const team = document.querySelector<HTMLElement>('.team')!;
+  const chips = [...team.querySelectorAll<HTMLInputElement>('[name=bolge]')];
+  const old = JSON.parse(team.dataset.go!)[location.hash.slice(1)];
+  if (old) location.replace(old);
+  const filter = () => {
+    const on = chips.find((el) => el.checked)!, ops = on.dataset.ops ? on.dataset.ops.split(' ') : [];
+    let n = 0;
+    team.querySelectorAll<HTMLElement>('.doc-card').forEach((card) => { const ok = !ops.length || ops.some((o) => card.dataset.does!.split(' ').includes(o)); card.parentElement!.hidden = !ok; n += Number(ok); });
+    const count = team.querySelector<HTMLElement>('.count')!;
+    count.textContent = `${n} ${count.dataset.word}`;
+  };
+  const asked = chips.find((el) => el.value && el.value === new URLSearchParams(location.search).get('bolge'));
+  if (asked) { asked.checked = true; }
+  filter();
+  team.addEventListener('change', filter);
 </script>
 <style>
   .team { display: grid; gap: var(--s4); }
-  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-  legend { padding: 0; margin-bottom: var(--s3); }
-  .faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 2vw, 1.5rem); }
-  .face { position: relative; display: grid; align-content: start; overflow: hidden; border: 1px solid var(--soft-2); border-radius: var(--r-image); background: #fff; cursor: pointer; transition: border-color 0.3s, box-shadow 0.3s; }
-  .face input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .face img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.8s var(--ease); }
-  .face:hover img, .face:has(:checked) img { transform: scale(1.03); }
-  .face span { position: relative; display: grid; align-content: start; gap: 0.25rem; padding: 0.75rem; background: #fff; transition: background-color 0.3s, color 0.3s; }
-  .face strong { font: 400 1.125rem/1.1 var(--font-head); }
-  .face small { display: none; }
-  .face:hover { border-color: var(--accent); }
-  .face:has(:checked) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-  .face:has(:checked) span { background: var(--accent); color: #fff; }
-  .face:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 5px; }
-  fieldset > .small { margin-top: var(--s2); }
-  article { display: none; gap: var(--s4) var(--s5); padding: clamp(1.25rem, 3.5vw, 3.5rem); }
-  .team:has([value='ada']:checked) [data-doctor='ada'], .team:has([value='kerem']:checked) [data-doctor='kerem'], .team:has([value='lale']:checked) [data-doctor='lale'] { display: grid; }
-  header { display: grid; gap: var(--s2); justify-items: start; align-content: start; }
-  header p { color: var(--stone); }
-  blockquote { max-width: 24ch; margin: 0 0 var(--s1); font: italic clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem)/1.2 var(--font-head); color: var(--accent); }
-  h3 { margin-bottom: var(--s2); font: 400 var(--size-h3)/1.15 var(--font-head); }
-  dl { display: grid; margin: 0; }
-  dl div { display: grid; gap: 0.15rem; padding-block: 0.85rem; border-top: 1px solid var(--soft-2); }
-  dt { font-size: var(--size-small); color: var(--stone); }
-  dd { margin: 0; font-weight: 500; }
-  li { display: grid; gap: var(--s2); justify-items: start; padding-block: var(--s2); border-top: 1px solid var(--soft-2); }
-  .op { display: inline-flex; align-items: center; min-height: 44px; font: 1.375rem/1.15 var(--font-head); text-underline-offset: 0.2em; }
-  li p { max-width: 46ch; color: var(--stone); }
-  @media (min-width: 600px) { li { grid-template-columns: 1fr auto; align-items: center; } }
-  @media (min-width: 768px) { .face span { padding: 1.1rem 1.25rem 1.25rem; } .face strong { font-size: 1.625rem; } .face small { display: block; } }
-  @media (min-width: 1024px) { article { grid-template-columns: 5fr 7fr; } .work { grid-column: 1 / -1; } }
-  @media (prefers-reduced-motion: no-preference) { article { animation: in 0.6s var(--ease); } }
-  @keyframes in { from { opacity: 0; transform: translateY(14px); } }
+  .bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s2) var(--s4); }
+  legend { margin-bottom: 0.75rem; font-weight: 600; }
+  fieldset div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .bar a { display: inline-flex; align-items: center; min-height: 48px; color: var(--accent); font-weight: 500; }
+  ul { display: grid; gap: var(--s3); }
+  @media (min-width: 640px) { ul { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); } }
+  @media (min-width: 1024px) { ul { grid-template-columns: repeat(3, 1fr); } }
 </style>
