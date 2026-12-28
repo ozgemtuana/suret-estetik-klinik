@@ -1,0 +1,63 @@
+---
+// Hikâyeler: öne çıkan video, işleme göre süzme, yatay satırlar.
+import Button from '../components/Button.astro';
+import StoryRow from '../components/StoryRow.astro';
+import StoryPlayer from '../components/StoryPlayer.astro';
+import { routes, t } from '../content.js';
+import { stories, storyIds, kinds } from '../stories.js';
+const { lang } = Astro.props;
+const c = t[lang].stories, top = storyIds[0], s = stories[top], x = s[lang], href = routes[`st-${top}`][lang];
+const used = Object.keys(kinds).filter((k) => storyIds.some((id) => stories[id].kind === k));
+---
+<section class="night lead">
+  <video class="bg" poster={`/video/${top}.webp`} muted loop playsinline preload="none" data-src={`/video/${top}.mp4`} aria-hidden="true" tabindex="-1"></video>
+  <div class="wrap">
+    <h1>{c.h1}</h1>
+    <p>{c.lead}</p>
+    <div class="now"><p><strong>{x.title}</strong><br />{x.short}</p>
+      <p class="acts"><Button href={href} data-play={top} data-title={x.title} data-short={x.short} data-more={href} data-real={s.real || undefined}>{c.watch}</Button><Button ghost href={href}>{c.detail}</Button></p>
+      {!s.real && <p class="small">{c.sample}</p>}
+    </div>
+  </div>
+</section>
+<div class="wrap note"><p>{c.note}</p>
+  <fieldset><legend>{c.filter}</legend><div>{['', ...used].map((k) => <label class="tag"><input type="radio" name="tur" value={k} checked={!k} />{k ? kinds[k][lang] : c.all}</label>)}</div></fieldset>
+</div>
+<div class="rows">{Object.entries(c.rows).map(([row, title]) => <StoryRow lang={lang} title={title} ids={storyIds.filter((id) => stories[id].row === row)} />)}</div>
+<StoryPlayer lang={lang} />
+<script>
+  const bg = document.querySelector<HTMLVideoElement>('.bg')!;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator as any).connection?.saveData) addEventListener('load', () => { bg.src = bg.dataset.src!; bg.play().catch(() => {}); new IntersectionObserver(([e]) => (e.isIntersecting ? bg.play().catch(() => {}) : bg.pause())).observe(bg); }, { once: true });
+  const chips = document.querySelectorAll<HTMLInputElement>('[name=tur]');
+  const filter = () => {
+    const kind = [...chips].find((el) => el.checked)!.value;
+    document.querySelectorAll<HTMLElement>('.rows .row').forEach((row) => {
+      const items = [...row.querySelectorAll<HTMLElement>('li')];
+      items.forEach((li) => { li.hidden = !!kind && li.dataset.kind !== kind; });
+      row.hidden = items.every((li) => li.hidden);
+      row.querySelector('ul')!.scrollLeft = 0;
+    });
+  };
+  const asked = [...chips].find((el) => el.value && el.value === new URLSearchParams(location.search).get('tur'));
+  if (asked) asked.checked = true;
+  filter();
+  chips.forEach((el) => el.addEventListener('change', filter));
+</script>
+<style>
+  .lead { display: grid; min-height: min(46rem, 92svh); }
+  .bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); transform-origin: 0 100%; }
+  .lead::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(42 31 61 / 0.72), rgb(42 31 61 / 0.25) 35%, rgb(42 31 61 / 0.94)); }
+  .lead .wrap { display: grid; align-content: end; gap: var(--s2); padding-block: 8rem var(--s4); }
+  h1 { max-width: 12ch; }
+  .lead p { color: var(--page); font-size: 1.125rem; }
+  .now { display: grid; gap: var(--s2); margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid rgb(241 236 248 / 0.35); }
+  .now strong { font: 400 var(--size-h3)/1.3 var(--font-head); }
+  .acts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .lead .small { font-size: var(--size-small); }
+  .note { display: grid; gap: var(--s4); padding-block: var(--s4); }
+  .note > p { max-width: 70ch; padding-left: var(--s2); border-left: 2px solid var(--accent); }
+  legend { margin-bottom: 0.75rem; font-weight: 600; }
+  fieldset div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .rows { min-height: 28rem; padding-bottom: var(--s4); }
+  @media (min-width: 768px) { .now { grid-template-columns: 1fr auto; align-items: end; } }
+</style>

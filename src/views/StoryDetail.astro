@@ -1,0 +1,42 @@
+---
+// Bir hikâyenin sayfası: video, üç bölüm (önce, işlem günü, sonra), işlem ve hekim bağlantıları.
+import Button from '../components/Button.astro';
+import DoctorCard from '../components/DoctorCard.astro';
+import StoryRow from '../components/StoryRow.astro';
+import StoryPlayer from '../components/StoryPlayer.astro';
+import { routes, t } from '../content.js';
+import { stories, storyIds, kinds } from '../stories.js';
+const { lang, page } = Astro.props;
+const id = page.slice(3), s = stories[id], x = s[lang], c = t[lang].stories, kind = kinds[s.kind];
+---
+<section class="night">
+  <div class="wrap top">
+    <h1>{x.title}</h1>
+    <p>{x.short}</p>
+    <video controls playsinline preload="none" poster={`/video/${id}.webp`} src={`/video/${id}.mp4`} width="1280" height="720" aria-label={`${x.title}${s.real ? '' : `, ${c.sample}`}`}>
+      {['tr', 'en'].map((l) => <track kind="captions" srclang={l} label={l === 'tr' ? 'Türkçe' : 'English'} src={`/video/${id}.${l}.vtt`} default={l === lang} />)}
+    </video>
+    {!s.real && <p class="small">{c.note}</p>}
+  </div>
+</section>
+<div class="wrap section body">
+  <div class="text">{[['before', x.before], ['day', x.day], ['after', x.after]].map(([k, v]) => <section><h2>{c[k]}</h2><p>{v}</p></section>)}
+    <p class="acts">{kind.op && <Button ghost href={routes[kind.op][lang]}>{c.opLink}</Button>}<Button href={`${routes.booking[lang]}?hekim=${s.doctor}${kind.op ? `&islem=${kind.op}` : ''}`}>{c.book}</Button></p>
+  </div>
+  <aside><p class="small quiet">{c.op}</p><p class="op">{kind[lang]}</p><DoctorCard lang={lang} id={s.doctor} h="h2" /></aside>
+</div>
+<StoryRow lang={lang} title={c.more} ids={storyIds.filter((k) => k !== id)} />
+<StoryPlayer lang={lang} />
+<style>
+  .top { display: grid; gap: var(--s2); padding-block: 7rem var(--s4); }
+  .top p { color: #e6dcf3; font-size: 1.1875rem; }
+  .top .small { max-width: 80ch; font-size: var(--size-small); }
+  video { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: var(--s2); border-radius: var(--r-image); background: #000; }
+  .body { display: grid; gap: var(--s5) var(--s5); }
+  .text { display: grid; gap: var(--s4); align-content: start; }
+  .text h2 { margin-bottom: var(--s2); font-size: clamp(2rem, 1.6rem + 1.4vw, 2.875rem); }
+  .text section p { max-width: 34em; font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem); }
+  .acts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .op { margin-bottom: var(--s3); font: var(--size-h3)/1.2 var(--font-head); }
+  @media (min-width: 1024px) { .body { grid-template-columns: 7fr 4fr; } }
+</style>

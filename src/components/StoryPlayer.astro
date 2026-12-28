@@ -1,0 +1,50 @@
+---
+// Sayfada bir tane: kartlara tıklanınca açılan video penceresi ve kart önizlemesi.
+import { t } from '../content.js';
+const { lang } = Astro.props;
+const c = t[lang].stories;
+---
+<dialog class="player" aria-labelledby="izle">
+  <form method="dialog"><button aria-label={c.close}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button></form>
+  <video controls playsinline preload="none"><track kind="captions" srclang={lang} label={t[lang].stories.nav} default /></video>
+  <div><h2 id="izle"></h2><p class="short"></p><p class="small sample">{c.note}</p><a class="btn" href="#">{c.detail}</a></div>
+</dialog>
+<script>
+  const box = document.querySelector<HTMLDialogElement>('.player')!, video = box.querySelector('video')!, lang = document.documentElement.lang;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-play]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if ((e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
+      e.preventDefault();
+      const { play, title, short, more, real } = el.dataset;
+      box.querySelector('h2')!.textContent = title!;
+      box.querySelector('.short')!.textContent = short!;
+      box.querySelector<HTMLElement>('.sample')!.hidden = !!real;
+      box.querySelector<HTMLAnchorElement>('a')!.href = more!;
+      video.poster = `/video/${play}.webp`;
+      video.src = `/video/${play}.mp4`;
+      video.querySelector('track')!.src = `/video/${play}.${lang}.vtt`;
+      box.showModal();
+      video.play().catch(() => {});
+    });
+    // Önizleme yalnızca fareyle ve hareket isteyenlerde; video ilk gelişte indirilir.
+    const clip = el.querySelector('video');
+    if (!clip || calm || !matchMedia('(hover: hover)').matches) return;
+    let wait = 0;
+    el.addEventListener('pointerenter', () => { wait = window.setTimeout(() => { clip.src ||= clip.dataset.src!; clip.play().then(() => el.classList.add('on')).catch(() => {}); }, 180); });
+    el.addEventListener('pointerleave', () => { clearTimeout(wait); el.classList.remove('on'); clip.pause(); });
+  });
+  box.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load(); });
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+</script>
+<style>
+  dialog { width: min(62rem, calc(100vw - 1rem)); max-height: calc(100dvh - 1rem); padding: 0; overflow: auto; border: 0; border-radius: var(--r-panel); background: var(--deep); color: var(--page); --focus: #fff; }
+  dialog::backdrop { background: rgb(20 12 32 / 0.8); }
+  form { position: absolute; right: 0.75rem; top: 0.75rem; z-index: 1; }
+  form button { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgb(42 31 61 / 0.8); color: inherit; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  div { display: grid; gap: 0.6rem; justify-items: start; padding: var(--s3); }
+  h2 { font-size: 2.125rem; }
+  p { color: #e6dcf3; }
+  .btn { margin-top: 0.5rem; background: var(--page); color: var(--ink); }
+</style>
