@@ -5,7 +5,7 @@ import DoctorCard from '../components/DoctorCard.astro';
 import { routes, t } from '../content.js';
 import { treatments } from '../treatments.js';
 import { doctorIds } from '../doctors.js';
-import { regions, regionIds } from '../regions.js';
+import { people, regions, regionIds } from '../regions.js';
 const { lang } = Astro.props;
 const c = t[lang].explore, d = t[lang].detail;
 const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right', c.right, 'M15 7l5 5-5 5M20 12h-9a6 6 0 0 0-6 6'], ['in', c.zoomIn, 'M12 5v14M5 12h14'], ['out', c.zoomOut, 'M5 12h14'], ['reset', c.reset, 'M5 12a7 7 0 1 0 2.4-5.3M5 4v4h4']];
@@ -14,12 +14,13 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
   <div class="wrap">
     <div class="intro"><h1>{c.h1}</h1><p>{c.lead}</p></div>
     <div class="view">
-      <img class="poster" src="/img/yuz3d.webp" width="900" height="900" alt="" fetchpriority="high" />
+      <img class="poster" src="/img/yuz-iki.webp" width="1080" height="900" alt="" fetchpriority="high" />
       <canvas role="img" aria-label={c.canvas}></canvas>
-      <div class="dots" aria-hidden="true">{regionIds.map((id) => <span data-dot={id}><i></i><b>{c.regions[id]}</b></span>)}</div>
+      <div class="dots" aria-hidden="true">{Object.keys(people).flatMap((who) => regionIds.map((id) => <span data-dot={id} data-who={who}><i></i><b>{c.regions[id]}</b></span>))}</div>
       <p class="state small" role="status">{c.loading}</p>
     </div>
-    <div class="tools" role="group" aria-label={c.canvas.split('.')[0]}>{tools.map(([k, label, path]) => <button type="button" data-tool={k} aria-label={label} title={label}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={path} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>)}</div>
+    <div class="ctrl"><div class="who" role="group" aria-label={c.person}>{Object.entries(c.people).map(([k, label]) => <button type="button" data-show={k} aria-pressed={String(k === 'both')}>{label}</button>)}</div>
+    <div class="tools" role="group" aria-label={c.canvas.split('.')[0]}>{tools.map(([k, label, path]) => <button type="button" data-tool={k} aria-label={label} title={label}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={path} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>)}</div></div>
     <div class="pick" role="group" aria-label={c.pick}>{regionIds.map((id) => <button type="button" aria-pressed="false" aria-controls="bolge" data-pick={id}>{c.regions[id]}</button>)}</div>
     <div class="info" id="bolge" tabindex="-1">
       <p class="hint" data-info="">{c.hint}</p>
@@ -51,7 +52,7 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
   const root = document.querySelector<HTMLElement>('.explore')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const people = document.querySelector<HTMLElement>('.people')!, title = people.querySelector<HTMLElement>('h2')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let face: any = null, now = '';
+  let face: any = null, now = '', who = 'both';
 
   const pick = (id: string, from?: string) => {
     now = id;
@@ -75,27 +76,35 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
     if (id && from === 'face' && innerWidth < 1024) $('#bolge').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
     if (!id && from === 'back') $('.pick button').focus({ preventScroll: true });
   };
+  const show = (next: string) => {
+    who = next; root.dataset.view = who;
+    root.querySelectorAll<HTMLElement>('[data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === who)));
+    face?.show(who);
+  };
   root.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick], [data-tool]');
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick], [data-tool], [data-show]');
     if (!b) return;
+    if (b.dataset.show) { show(b.dataset.show); if (now) face?.select(now); else face?.reset(); return; }
     if (b.dataset.tool) return ({ left: () => face?.turn(-30), right: () => face?.turn(30), in: () => face?.zoom(0.8), out: () => face?.zoom(1.25), reset: () => pick('') } as Record<string, () => void>)[b.dataset.tool]();
     pick(b.dataset.pick === now ? '' : b.dataset.pick!, b.className === 'back' ? 'back' : '');
   });
 
-  const dots = new Map([...root.querySelectorAll<HTMLElement>('[data-dot]')].map((el) => [el.dataset.dot!, el]));
+  const dots = new Map([...root.querySelectorAll<HTMLElement>('[data-dot]')].map((el) => [`${el.dataset.who} ${el.dataset.dot}`, el]));
   const canvas = $<HTMLCanvasElement>('canvas'), state = $('.state');
   import('../scripts/face3d.js').then(async ({ createFace }) => {
     face = await createFace(canvas, {
       still,
-      onPick: (id: string) => pick(id, 'face'),
+      who, // İkisi yan yanayken bir yüze dokunmak o kişiyi yakına getirir.
+      onPick: (id: string, on: string) => { if (who === 'both') show(on); pick(id, 'face'); },
       onLost: (gone: boolean) => root.classList.toggle('ready', !gone),
-      onHover: (id: string | null) => dots.forEach((el, k) => el.classList.toggle('over', k === id)),
-      onFrame: (spots: { id: string; shown: boolean; x: number; y: number }[], [w, h]: number[]) => spots.forEach(({ id, shown, x, y }) => { const el = dots.get(id)!; el.style.transform = `translate(${x * w}px, ${y * h}px)`; el.classList.toggle('shown', shown); }),
+      onHover: (id: string | null, on: string) => dots.forEach((el, k) => el.classList.toggle('over', k === `${on} ${id}`)),
+      onFrame: (spots: { who: string; id: string; shown: boolean; x: number; y: number }[], [w, h]: number[]) => { const left = new Set(dots.values()); spots.forEach(({ who, id, shown, x, y }) => { const el = dots.get(`${who} ${id}`)!; el.style.transform = `translate(${x * w}px, ${y * h}px)`; el.classList.toggle('shown', shown); left.delete(el); }); left.forEach((el) => el.classList.remove('shown')); },
     });
     root.classList.add('ready');
     state.textContent = '';
+    if (who !== 'both') face.show(who);
     if (now) face.select(now);
-  }).catch(() => { root.classList.add('failed'); state.textContent = root.dataset.fail!; root.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((b) => { b.disabled = true; }); });
+  }).catch(() => { root.classList.add('failed'); state.textContent = root.dataset.fail!; root.querySelectorAll<HTMLButtonElement>('[data-tool], [data-show]').forEach((b) => { b.disabled = true; }); });
   const asked = new URLSearchParams(location.search).get('bolge') ?? '';
   if (regionIds.includes(asked)) pick(asked);
 </script>
@@ -108,7 +117,7 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
   .view { --up: 0rem; }
   canvas { position: absolute; inset: calc(-1 * var(--up)) 0 0; width: 100%; height: calc(100% + var(--up)); cursor: grab; mask-image: linear-gradient(transparent, #000 7%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-composite: intersect; opacity: 0; transition: opacity 0.6s; }
   canvas:active { cursor: grabbing; }
-  .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mask-image: linear-gradient(#000 80%, transparent); transition: opacity 0.6s; }
+  .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mask-image: linear-gradient(#000 80%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; transition: opacity 0.6s; }
   .ready canvas { opacity: 1; }
   .ready .poster { opacity: 0; }
   .state { position: absolute; left: 50%; bottom: 0; max-width: none; translate: -50% 0; text-align: center; color: #e6dcf3; }
@@ -121,6 +130,11 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
   .dots b { position: absolute; left: 16px; top: -14px; padding: 0.2rem 0.7rem; border-radius: var(--r-pill); background: var(--page); color: var(--ink); font: 500 var(--size-small)/1.4 var(--font-body); white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
   .dots .on i, .dots .over i { transform: scale(1.35); background: #fff; }
   .dots .on.shown b, .dots .over.shown b { opacity: 1; }
+  .ctrl { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem var(--s2); }
+  .who { display: flex; padding: 4px; border: 1px solid rgb(241 236 248 / 0.35); border-radius: var(--r-pill); }
+  .who button { min-height: 44px; padding: 0.3rem 1.05rem; border: 0; border-radius: var(--r-pill); background: none; transition: background-color 0.25s, color 0.25s; }
+  .who [aria-pressed='true'] { background: var(--page); color: var(--ink); }
+  .who button:disabled { opacity: 0.35; pointer-events: none; }
   .tools { display: flex; justify-content: center; gap: 0.5rem; }
   .tools button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgb(241 236 248 / 0.35); border-radius: 50%; background: none; transition: background-color 0.25s, color 0.25s; }
   .tools button:hover { background: var(--page); color: var(--ink); }
@@ -150,12 +164,12 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
   @media (min-width: 1024px) { .people ul { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 1023px) { .explore .pick { order: 1; } .explore .info { order: 2; } }
   @media (min-width: 1024px) {
-    .explore .wrap { grid-template: 'intro view info' auto 'pick view info' auto '. tools info' auto '. . info' 1fr / minmax(0, 17rem) minmax(0, 1fr) minmax(0, 21rem); gap: var(--s3) var(--s4); min-height: min(54rem, 96svh); padding-bottom: var(--s3); }
+    .explore .wrap { grid-template: 'intro view info' auto 'pick view info' auto '. ctrl info' auto '. . info' 1fr / minmax(0, 17rem) minmax(0, 1fr) minmax(0, 21rem); gap: var(--s3) var(--s4); min-height: min(54rem, 96svh); padding-bottom: var(--s3); }
     .intro { grid-area: intro; }
-    .view { grid-area: view; --up: 2.75rem; height: clamp(34rem, 74svh, 44rem); }
+    .view { grid-area: view; --up: 2.75rem; height: clamp(32rem, 68svh, 42rem); }
     .pick { grid-area: pick; flex-direction: column; align-items: start; justify-content: start; gap: 0.35rem; }
     .pick button { min-width: 11rem; text-align: left; }
-    .tools { grid-area: tools; }
+    .ctrl { grid-area: ctrl; }
     .info { grid-area: info; align-self: center; }
     .hint { margin: 0; text-align: left; }
   }

@@ -10,7 +10,7 @@ const c = t[lang].explore, href = routes.explore[lang];
   <div class="wrap">
     <div class="words"><h2 id="kesfet" data-lines>{c.teaser}</h2><p>{c.teaserText}</p><Button href={href}>{c.go}</Button>
       <ul>{regionIds.map((id) => <li><a href={`${href}?bolge=${id}`}>{c.regions[id]}</a></li>)}</ul></div>
-    <img src="/img/yuz3d.webp" width="900" height="900" loading="lazy" alt="" />
+    <img src="/img/yuz-iki.webp" width="1080" height="900" loading="lazy" alt="" />
   </div>
 </section>
 <style>
@@ -21,6 +21,6 @@ const c = t[lang].explore, href = routes.explore[lang];
   p { font-size: 1.1875rem; color: #e6dcf3; }
   ul { display: flex; flex-wrap: wrap; gap: 0 var(--s3); max-width: 26rem; }
   a { display: inline-flex; align-items: center; min-height: 44px; }
-  img { width: min(100%, 40rem); margin: 0 auto -6%; }
+  img { width: min(100%, 40rem); margin: 0 auto -6%; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
   @media (min-width: 768px) { .wrap { grid-template-columns: 1fr 1.15fr; padding-block: var(--s4) 0; } }
 </style>

@@ -25,6 +25,8 @@ Web final projesi: Türkçe/İngilizce, mobile-first estetik kliniği web sitesi
 - `src/shards.js`, `src/components/Orb.astro`: sayfa boyunca dağılıp birleşen cam küre
 - `src/scripts/silk.js`: hero sahnesi (ipek, cam küreler, ışık), `story.js`: kaydırınca dönen 3D anlatım, `lines.js`: satır satır başlıklar
 
-## Kullanılan 3D model
+## Kullanılan 3D modeller
 
-"3D Head Scan by Lee Perry-Smith" (Infinite-Realities), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). three.js örneklerindeki dosyadan alındı, renk ve ışık bu proje için değiştirildi.
+"3D Head Scan by Lee Perry-Smith" (Infinite-Realities), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). three.js örneklerindeki dosyadan alındı; saç, renk ve ışık bu proje için eklendi (`public/3d/erkek.glb`).
+
+Kadın yüzü [MakeHuman](https://github.com/makehumancommunity/makehuman) temel modelinden (CC0) bu proje için biçimlendirildi; saç, topuz ve kirpikler eklendi (`public/3d/kadin.glb`).
