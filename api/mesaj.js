@@ -1,5 +1,5 @@
 // Formları e-postaya çeviren küçük sunucu işlevi. Alıcı adresi kodda değil, Vercel ayarındaki MAIL_TO değerindedir.
-// MAIL_TO yoksa ya da hizmet onaylanmadıysa 503 döner ve sitede "e-posta bağlantısı açılmadı" yazar; hiçbir şey gönderilmiş gibi gösterilmez.
+// MAIL_TO yoksa ya da hizmet onaylanmadıysa 503 döner ve site onay ekranında bilgilerin gönderilmediğini açıkça yazar; hiçbir şey gönderilmiş gibi gösterilmez.
 // shortcut: istek sayısı sınırı yok; istenmeyen ileti gelirse Vercel Firewall'da hız sınırı açılmalı.
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');
 

@@ -57,7 +57,7 @@ const groups = t[lang].groups;
     <p class="sent" role="status"></p>
   </aside>
 </form>
-<div class="done" tabindex="-1" hidden>
+<div class="done" tabindex="-1" hidden data-title={b.closedTitle} data-text={b.closed}>
   <h2>{b.okTitle}</h2>
   <p class="recap"></p>
   <p>{b.ok}</p>
@@ -121,9 +121,11 @@ const groups = t[lang].groups;
     if (!text || missing.length) return;
     const doctor = picked('doctor')[0].dataset.name, ops = picked('op').map((o) => o.dataset.name).join(', ');
     const { name, email, phone, note } = Object.fromEntries(new FormData(form));
-    if (!(await submit(form, { type: 'booking', name, email, phone, message: note, doctor, ops, when: when() }))) return;
+    const state = await submit(form, { type: 'booking', name, email, phone, message: note, doctor, ops, when: when() });
+    if (state === 'fail') return;
     const done = document.querySelector<HTMLElement>('.done')!;
     done.querySelector('.recap')!.textContent = `${doctor ? `${doctor}. ` : ''}${when()}. ${ops}.`;
+    if (state === 'closed') { done.querySelector('h2')!.textContent = done.dataset.title!; done.querySelector('p:last-child')!.textContent = done.dataset.text!; }
     form.hidden = true;
     done.hidden = false;
     done.focus({ preventScroll: true });

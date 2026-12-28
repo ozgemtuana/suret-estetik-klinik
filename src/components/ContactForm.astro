@@ -21,7 +21,7 @@ const f = t[Astro.props.lang].form;
     e.preventDefault();
     if (!check(form)) { form.querySelector('.sent')!.textContent = ''; return; }
     const { name, email, message } = Object.fromEntries(new FormData(form));
-    if (await submit(form, { type: 'contact', name, email, message })) form.reset();
+    if (await submit(form, { type: 'contact', name, email, message }) !== 'fail') form.reset();
   });
 </script>
 <style>
