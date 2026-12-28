@@ -1,0 +1,163 @@
+---
+// 3D Keşif: gerçek 3D yüz, bölge düğmeleri, bölgenin işlemleri ve o bölgeye bakan hekimler. ?bolge=nose adresi bölgeyi açık getirir.
+import Button from '../components/Button.astro';
+import DoctorCard from '../components/DoctorCard.astro';
+import { routes, t } from '../content.js';
+import { treatments } from '../treatments.js';
+import { doctorIds } from '../doctors.js';
+import { regions, regionIds } from '../regions.js';
+const { lang } = Astro.props;
+const c = t[lang].explore, d = t[lang].detail;
+const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right', c.right, 'M15 7l5 5-5 5M20 12h-9a6 6 0 0 0-6 6'], ['in', c.zoomIn, 'M12 5v14M5 12h14'], ['out', c.zoomOut, 'M5 12h14'], ['reset', c.reset, 'M5 12a7 7 0 1 0 2.4-5.3M5 4v4h4']];
+---
+<section class="night explore" data-fail={c.fail}>
+  <div class="wrap">
+    <div class="intro"><h1>{c.h1}</h1><p>{c.lead}</p></div>
+    <div class="view">
+      <img class="poster" src="/img/yuz3d.webp" width="900" height="900" alt="" fetchpriority="high" />
+      <canvas role="img" aria-label={c.canvas}></canvas>
+      <div class="dots" aria-hidden="true">{regionIds.map((id) => <span data-dot={id}><i></i><b>{c.regions[id]}</b></span>)}</div>
+      <p class="state small" role="status">{c.loading}</p>
+    </div>
+    <div class="tools" role="group" aria-label={c.canvas.split('.')[0]}>{tools.map(([k, label, path]) => <button type="button" data-tool={k} aria-label={label} title={label}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={path} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>)}</div>
+    <div class="pick" role="group" aria-label={c.pick}>{regionIds.map((id) => <button type="button" aria-pressed="false" aria-controls="bolge" data-pick={id}>{c.regions[id]}</button>)}</div>
+    <div class="info" id="bolge" tabindex="-1">
+      <p class="hint" data-info="">{c.hint}</p>
+      {regionIds.map((id) => (
+        <article data-info={id} hidden>
+          <h2>{c.regions[id]}</h2>
+          {regions[id].ops.map((op) => { const o = treatments[op][lang]; return (
+            <section>
+              <h3>{o.name}</h3>
+              <p>{o.short}</p>
+              <dl>{[[d.duration, o.duration], [d.anesthesia, o.anesthesia], [d.recovery, o.recovery]].map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+              <details><summary>{c.how}</summary><ol>{o.steps.map((s) => <li>{s}</li>)}</ol><p class="small">{o.caution}</p></details>
+              <p class="acts"><Button href={routes[op][lang]} aria-label={`${c.open}: ${o.name}`}>{c.open}</Button><Button ghost href={`${routes.booking[lang]}?islem=${op}`} aria-label={`${c.book}: ${o.name}`}>{c.book}</Button></p>
+            </section>
+          ); })}
+          <button class="back" type="button" data-pick="">{c.close}</button>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<section class="wrap section people" aria-labelledby="kim">
+  <h2 id="kim" aria-live="polite" data-all={c.who} data-for={c.whoFor}>{c.who}</h2>
+  <ul>{doctorIds.map((id) => <li><DoctorCard lang={lang} id={id} /></li>)}</ul>
+  <p class="small quiet">{c.credit} <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a></p>
+</section>
+<script>
+  import { regions, regionIds } from '../regions.js';
+  const root = document.querySelector<HTMLElement>('.explore')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const people = document.querySelector<HTMLElement>('.people')!, title = people.querySelector<HTMLElement>('h2')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let face: any = null, now = '';
+
+  const pick = (id: string, from?: string) => {
+    now = id;
+    root.querySelectorAll<HTMLElement>('.pick [data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === id)));
+    root.querySelectorAll<HTMLElement>('[data-info]').forEach((el) => { el.hidden = el.dataset.info !== id; });
+    root.querySelectorAll<HTMLElement>('[data-dot]').forEach((el) => el.classList.toggle('on', el.dataset.dot === id));
+    const ops: string[] = id ? regions[id as keyof typeof regions].ops : [];
+    title.textContent = id ? title.dataset.for! : title.dataset.all!;
+    people.querySelectorAll<HTMLElement>('.doc-card').forEach((card) => {
+      const does = card.dataset.does!.split(' '), mine = ops.filter((o) => does.includes(o));
+      card.parentElement!.hidden = !!id && !mine.length;
+      const ask = card.querySelector<HTMLAnchorElement>('.ask')!, url = new URL(ask.href);
+      if (mine.length === 1) url.searchParams.set('islem', mine[0]); else url.searchParams.delete('islem');
+      ask.href = url.href;
+    });
+    const url = new URL(location.href);
+    if (id) url.searchParams.set('bolge', id); else url.searchParams.delete('bolge');
+    history.replaceState(history.state, '', url);
+    if (id) face?.select(id); else { face?.select(null); face?.reset(); }
+    // Telefonda bilgi yüzün altında kalır: düğmeyle seçilince ekrana getirilir.
+    if (id && from === 'face' && innerWidth < 1024) $('#bolge').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+    if (!id && from === 'back') $('.pick button').focus({ preventScroll: true });
+  };
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick], [data-tool]');
+    if (!b) return;
+    if (b.dataset.tool) return ({ left: () => face?.turn(-30), right: () => face?.turn(30), in: () => face?.zoom(0.8), out: () => face?.zoom(1.25), reset: () => pick('') } as Record<string, () => void>)[b.dataset.tool]();
+    pick(b.dataset.pick === now ? '' : b.dataset.pick!, b.className === 'back' ? 'back' : '');
+  });
+
+  const dots = new Map([...root.querySelectorAll<HTMLElement>('[data-dot]')].map((el) => [el.dataset.dot!, el]));
+  const canvas = $<HTMLCanvasElement>('canvas'), state = $('.state');
+  import('../scripts/face3d.js').then(async ({ createFace }) => {
+    face = await createFace(canvas, {
+      still,
+      onPick: (id: string) => pick(id, 'face'),
+      onLost: (gone: boolean) => root.classList.toggle('ready', !gone),
+      onHover: (id: string | null) => dots.forEach((el, k) => el.classList.toggle('over', k === id)),
+      onFrame: (spots: { id: string; shown: boolean; x: number; y: number }[], [w, h]: number[]) => spots.forEach(({ id, shown, x, y }) => { const el = dots.get(id)!; el.style.transform = `translate(${x * w}px, ${y * h}px)`; el.classList.toggle('shown', shown); }),
+    });
+    root.classList.add('ready');
+    state.textContent = '';
+    if (now) face.select(now);
+  }).catch(() => { root.classList.add('failed'); state.textContent = root.dataset.fail!; root.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((b) => { b.disabled = true; }); });
+  const asked = new URLSearchParams(location.search).get('bolge') ?? '';
+  if (regionIds.includes(asked)) pick(asked);
+</script>
+<style>
+  .explore .wrap { display: grid; gap: var(--s3); padding-block: 7rem var(--s4); }
+  .intro { display: grid; gap: var(--s1); }
+  h1 { font-size: clamp(3rem, 1.9rem + 4vw, 5.5rem); }
+  .intro p { font-size: 1.1875rem; color: #e6dcf3; }
+  .view { position: relative; width: 100%; height: min(112vw, 62svh); min-height: 20rem; }
+  .view { --up: 0rem; }
+  canvas { position: absolute; inset: calc(-1 * var(--up)) 0 0; width: 100%; height: calc(100% + var(--up)); cursor: grab; mask-image: linear-gradient(transparent, #000 7%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-composite: intersect; opacity: 0; transition: opacity 0.6s; }
+  canvas:active { cursor: grabbing; }
+  .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mask-image: linear-gradient(#000 80%, transparent); transition: opacity 0.6s; }
+  .ready canvas { opacity: 1; }
+  .ready .poster { opacity: 0; }
+  .state { position: absolute; left: 50%; bottom: 0; max-width: none; translate: -50% 0; text-align: center; color: #e6dcf3; }
+  .state:empty { display: none; }
+  .dots { position: absolute; inset: calc(-1 * var(--up)) 0 0; pointer-events: none; opacity: 0; }
+  .ready .dots { opacity: 1; }
+  .dots span { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s; }
+  .dots .shown { opacity: 1; }
+  .dots i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: rgb(91 61 143 / 0.7); transition: transform 0.3s var(--ease), background-color 0.3s; }
+  .dots b { position: absolute; left: 16px; top: -14px; padding: 0.2rem 0.7rem; border-radius: var(--r-pill); background: var(--page); color: var(--ink); font: 500 var(--size-small)/1.4 var(--font-body); white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
+  .dots .on i, .dots .over i { transform: scale(1.35); background: #fff; }
+  .dots .on.shown b, .dots .over.shown b { opacity: 1; }
+  .tools { display: flex; justify-content: center; gap: 0.5rem; }
+  .tools button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgb(241 236 248 / 0.35); border-radius: 50%; background: none; transition: background-color 0.25s, color 0.25s; }
+  .tools button:hover { background: var(--page); color: var(--ink); }
+  .tools button:disabled { opacity: 0.35; pointer-events: none; }
+  .pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .pick button { min-height: 48px; padding: 0.4rem 1.2rem; border: 1px solid rgb(241 236 248 / 0.45); border-radius: var(--r-pill); background: none; transition: background-color 0.25s, color 0.25s; }
+  .pick button:hover { border-color: #fff; }
+  .pick [aria-pressed='true'] { background: var(--page); color: var(--ink); }
+  .info { scroll-margin: 1rem; outline-offset: 8px; }
+  .hint { margin-inline: auto; text-align: center; color: #e6dcf3; }
+  article { display: grid; gap: var(--s3); }
+  h2 { font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3.25rem); }
+  .info section { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid rgb(241 236 248 / 0.25); }
+  .info p { color: #e6dcf3; }
+  dl { display: grid; gap: 0.4rem; margin: 0; }
+  dl div { display: flex; justify-content: space-between; gap: var(--s2); }
+  dt { color: var(--soft); }
+  dd { margin: 0; text-align: right; font-weight: 500; }
+  summary { display: flex; align-items: center; min-height: 44px; font-weight: 500; cursor: pointer; }
+  ol { display: grid; gap: 0.5rem; padding: 0 0 var(--s2) 1.25rem; list-style: decimal; }
+  .acts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .info .acts :global(.btn) { padding-inline: 1.15rem; }
+  .back { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.25em; }
+  .people { display: grid; gap: var(--s4); }
+  .people ul { display: grid; gap: var(--s3); }
+  @media (min-width: 640px) { .people ul { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); } }
+  @media (min-width: 1024px) { .people ul { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 1023px) { .explore .pick { order: 1; } .explore .info { order: 2; } }
+  @media (min-width: 1024px) {
+    .explore .wrap { grid-template: 'intro view info' auto 'pick view info' auto '. tools info' auto '. . info' 1fr / minmax(0, 17rem) minmax(0, 1fr) minmax(0, 21rem); gap: var(--s3) var(--s4); min-height: min(54rem, 96svh); padding-bottom: var(--s3); }
+    .intro { grid-area: intro; }
+    .view { grid-area: view; --up: 2.75rem; height: clamp(34rem, 74svh, 44rem); }
+    .pick { grid-area: pick; flex-direction: column; align-items: start; justify-content: start; gap: 0.35rem; }
+    .pick button { min-width: 11rem; text-align: left; }
+    .tools { grid-area: tools; }
+    .info { grid-area: info; align-self: center; }
+    .hint { margin: 0; text-align: left; }
+  }
+  @media (prefers-reduced-motion: no-preference) { article { animation: in 0.5s var(--ease); } @keyframes in { from { opacity: 0; transform: translateY(10px); } } }
+</style>

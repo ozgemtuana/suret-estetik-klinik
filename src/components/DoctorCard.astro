@@ -1,0 +1,30 @@
+---
+// Hekim kartı: fotoğraf, ad, uzmanlık, kısa tanıtım. data-does süzme için.
+import Button from './Button.astro';
+import { routes, t } from '../content.js';
+import { doctors } from '../doctors.js';
+const { lang, id, h = 'h3', eager } = Astro.props;
+const d = doctors[id][lang], c = t[lang].doctors, H = h;
+---
+<article class="doc-card" data-does={doctors[id].does.join(' ')}>
+  <a class="photo" href={routes[`dr-${id}`][lang]} tabindex="-1" aria-hidden="true"><img src={`/img/hekim/${id}.webp`} srcset={`/img/hekim/${id}-s.webp 320w, /img/hekim/${id}.webp 640w`} sizes="(min-width: 768px) 24rem, 92vw" width="640" height="800" loading={eager ? 'eager' : 'lazy'} alt="" /></a>
+  <div>
+    <H><a href={routes[`dr-${id}`][lang]}>{d.name}</a></H>
+    <p class="field">{d.field}</p>
+    <p>{d.intro}</p>
+    <p class="acts"><Button href={routes[`dr-${id}`][lang]} aria-label={`${c.profile}: ${d.name}`}>{c.profile}</Button><Button ghost class="ask" data-id={id} href={`${routes.booking[lang]}?hekim=${id}`} aria-label={`${c.book}, ${d.name}`}>{c.take}</Button></p>
+  </div>
+</article>
+<style>
+  article { display: grid; grid-template-rows: auto 1fr; overflow: hidden; height: 100%; border-radius: var(--r-panel); background: #fff; }
+  .photo { overflow: hidden; }
+  img { width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; object-position: 50% 20%; transition: transform 1s var(--ease); }
+  article:hover img { transform: scale(1.03); }
+  div { display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.5rem; padding: var(--s3); }
+  h2, h3 { font: 400 1.875rem/1.1 var(--font-head); }
+  h2 a, h3 a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  h2 a:hover, h3 a:hover { color: var(--accent); }
+  .field { font-size: var(--size-small); color: var(--accent); font-weight: 500; }
+  p { color: var(--stone); }
+  .acts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: var(--s2); color: var(--ink); }
+</style>

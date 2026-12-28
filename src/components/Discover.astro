@@ -1,0 +1,26 @@
+---
+// Ana sayfadan 3D Keşif'e geçiş. Bölge bağlantıları yüzü o bölge seçili açar. Burada 3D yüklenmez, sayfa hafif kalır.
+import Button from './Button.astro';
+import { routes, t } from '../content.js';
+import { regionIds } from '../regions.js';
+const { lang } = Astro.props;
+const c = t[lang].explore, href = routes.explore[lang];
+---
+<section class="night discover" aria-labelledby="kesfet">
+  <div class="wrap">
+    <div class="words"><h2 id="kesfet" data-lines>{c.teaser}</h2><p>{c.teaserText}</p><Button href={href}>{c.go}</Button>
+      <ul>{regionIds.map((id) => <li><a href={`${href}?bolge=${id}`}>{c.regions[id]}</a></li>)}</ul></div>
+    <img src="/img/yuz3d.webp" width="900" height="900" loading="lazy" alt="" />
+  </div>
+</section>
+<style>
+  .discover { margin-block: 0 var(--s5); }
+  .wrap { display: grid; gap: var(--s3); padding-block: var(--s5) 0; }
+  .words { display: grid; gap: var(--s3); justify-items: start; align-content: center; }
+  h2 { max-width: 11ch; }
+  p { font-size: 1.1875rem; color: #e6dcf3; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 var(--s3); max-width: 26rem; }
+  a { display: inline-flex; align-items: center; min-height: 44px; }
+  img { width: min(100%, 40rem); margin: 0 auto -6%; }
+  @media (min-width: 768px) { .wrap { grid-template-columns: 1fr 1.15fr; padding-block: var(--s4) 0; } }
+</style>
