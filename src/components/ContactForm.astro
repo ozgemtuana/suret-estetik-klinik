@@ -4,25 +4,26 @@ import Field from './Field.astro';
 import { t } from '../content.js';
 const f = t[Astro.props.lang].form;
 ---
-<form novalidate data-ok={f.ok}>
-  <Field id="name" label={f.name} err={f.eName} autocomplete="name" />
-  <Field id="email" label={f.email} err={f.eEmail} type="email" autocomplete="email" />
-  <Field id="message" label={f.message} err={f.eMessage} tag="textarea" rows="5" minlength="10" />
+<form novalidate data-ok={f.ok} data-busy={f.busy} data-closed={f.closed} data-fail={f.fail}>
+  <Field id="name" label={f.name} err={f.eName} autocomplete="name" maxlength="80" />
+  <Field id="email" label={f.email} err={f.eEmail} type="email" autocomplete="email" maxlength="120" />
+  <Field id="message" label={f.message} err={f.eMessage} tag="textarea" rows="5" minlength="10" maxlength="2000" />
+  <input class="trap" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <p class="small quiet">{f.consent}</p>
   <Button>{f.send}</Button>
-  <p class="ok" role="status"></p>
+  <p class="sent" role="status"></p>
 </form>
 <script>
-  // Ödev gereği gerçek gönderim yok; başarı durumu tarayıcıda gösterilir.
   import { check } from '../scripts/form.js';
+  import { submit } from '../scripts/send.js';
   const form = document.querySelector('form')!;
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const ok = check(form);
-    form.querySelector('.ok')!.textContent = ok ? form.dataset.ok! : '';
-    if (ok) form.reset();
+    if (!check(form)) { form.querySelector('.sent')!.textContent = ''; return; }
+    const { name, email, message } = Object.fromEntries(new FormData(form));
+    if (await submit(form, { type: 'contact', name, email, message })) form.reset();
   });
 </script>
 <style>
   form { display: grid; gap: var(--s3); justify-items: start; }
-  .ok { color: var(--accent); font-weight: 600; }
 </style>

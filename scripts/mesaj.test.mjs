@@ -1,0 +1,22 @@
+// Form sunucusu denetimi: doğrulama, gizli alan, kapalı bağlantı ve gerçek gönderim biçimi. E-posta göndermez.
+import assert from 'node:assert';
+import handler, { read } from '../api/mesaj.js';
+const good = { type: 'booking', name: 'Deneme Kişi', email: 'a@b.co', phone: '0500 000 00 00', ops: 'Botoks', when: '5 Ocak, 11:00' };
+const call = async (body, method = 'POST', type = 'application/json') => { const out = {}; const res = { status(c) { out.code = c; return res; }, json(j) { out.json = j; return res; } }; await handler({ method, body, headers: { 'content-type': type } }, res); return out.code; };
+assert(read(good));
+for (const bad of [null, 'x', { ...good, name: '' }, { ...good, email: 'a@b' }, { ...good, email: 'a@b.co,c@d.co' }, { ...good, phone: '12' }, { ...good, ops: '' }, { ...good, name: { a: 1 } }, { type: 'contact', name: 'Ali', email: 'a@b.co', message: 'kısa' }]) assert.equal(read(bad), null);
+assert.equal(read({ ...good, name: 'A\r\nBcc: x' }).name, 'A Bcc: x');
+delete process.env.MAIL_TO;
+assert.equal(await call(good, 'GET'), 405);
+assert.equal(await call(good, 'POST', 'text/plain'), 415);
+assert.equal(await call({ ...good, web: 'x' }), 200);
+assert.equal(await call({}), 400);
+assert.equal(await call(good), 503);
+process.env.MAIL_TO = 'alici@example.com';
+let sent; const quiet = console.error; console.error = () => {};
+const reply = (json, ok = true) => { globalThis.fetch = async (url, o) => { sent = { url, ...JSON.parse(o.body) }; return { ok, status: ok ? 200 : 500, json: async () => json }; }; };
+reply({ success: 'true' }); assert.equal(await call(good), 200); assert(sent.url.includes('alici%40example.com') && sent.Telefon === good.phone);
+reply({ success: 'false', message: 'This form needs Activation.' }); assert.equal(await call(good), 503);
+reply({}, false); assert.equal(await call(good), 502);
+globalThis.fetch = async () => { throw new Error('ağ'); }; assert.equal(await call(good), 502);
+console.error = quiet; console.log('mesaj OK');

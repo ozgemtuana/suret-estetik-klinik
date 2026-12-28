@@ -1,10 +1,10 @@
 ---
-const { id, label, err, tag: Tag = 'input', ...rest } = Astro.props;
+const { id, label, err, tag: Tag = 'input', optional, ...rest } = Astro.props;
 ---
 <div class="field">
   <label for={id}>{label}</label>
-  <Tag id={id} name={id} required aria-describedby={`${id}-err`} data-err={err} {...rest} />
-  <p class="err" id={`${id}-err`}></p>
+  <Tag id={id} name={id} required={!optional} aria-describedby={optional ? undefined : `${id}-err`} data-err={err} {...rest} />
+  {!optional && <p class="err" id={`${id}-err`}></p>}
 </div>
 <style>
   .field { display: grid; gap: 0.4rem; width: 100%; }

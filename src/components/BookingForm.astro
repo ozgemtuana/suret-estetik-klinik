@@ -11,7 +11,7 @@ const b = t[lang].book;
 const f = t[lang].form;
 const groups = t[lang].groups;
 ---
-<form class="cols" novalidate data-lang={lang} data-full={b.full}>
+<form class="cols" novalidate data-lang={lang} data-full={b.full} data-ok={f.ok} data-busy={f.busy} data-closed={f.closed} data-fail={f.fail}>
   <div class="steps" style="--span:8">
     <fieldset class="docs">
       <legend><h2>{b.s0}</h2></legend>
@@ -38,8 +38,11 @@ const groups = t[lang].groups;
     </div>
     <div class="who">
       <h2>{b.s3}</h2>
-      <Field id="name" label={f.name} err={f.eName} autocomplete="name" />
-      <Field id="email" label={f.email} err={f.eEmail} type="email" autocomplete="email" />
+      <Field id="name" label={f.name} err={f.eName} autocomplete="name" maxlength="80" />
+      <Field id="phone" label={b.phone} err={b.ePhone} type="tel" inputmode="tel" autocomplete="tel" pattern="[+\(\)\d\s\-]{10,24}" maxlength="24" />
+      <Field id="email" label={f.email} err={f.eEmail} type="email" autocomplete="email" maxlength="120" />
+      <Field id="note" label={b.note} optional tag="textarea" rows="3" maxlength="1000" />
+      <input class="trap" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" />
     </div>
   </div>
   <aside class="slab" style="--span:4" aria-live="polite">
@@ -49,7 +52,9 @@ const groups = t[lang].groups;
     <ul class="ops"></ul>
     <p class="when"></p>
     <p class="small quiet">{b.price}</p>
+    <p class="small quiet">{f.consent}</p>
     <Button>{b.send}</Button>
+    <p class="sent" role="status"></p>
   </aside>
 </form>
 <div class="done" tabindex="-1" hidden>
@@ -60,6 +65,7 @@ const groups = t[lang].groups;
 <section class="pain"><h2>{b.painTitle}</h2><p>{b.pain}</p></section>
 <script>
   import { check } from '../scripts/form.js';
+  import { submit } from '../scripts/send.js';
   import { nextDays, busy } from '../scripts/clinic.js';
   const form = document.querySelector<HTMLFormElement>('form')!;
   const $ = (s: string) => form.querySelector<HTMLElement>(s)!;
@@ -103,7 +109,7 @@ const groups = t[lang].groups;
   form.addEventListener('change', update);
   update();
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = check(form);
     const missing = [...form.querySelectorAll<HTMLElement>('[data-need]')].filter((set) => {
@@ -113,9 +119,11 @@ const groups = t[lang].groups;
     });
     missing[0]?.querySelector<HTMLInputElement>('input:not(:disabled)')!.focus();
     if (!text || missing.length) return;
-    const doctor = picked('doctor')[0].dataset.name;
+    const doctor = picked('doctor')[0].dataset.name, ops = picked('op').map((o) => o.dataset.name).join(', ');
+    const { name, email, phone, note } = Object.fromEntries(new FormData(form));
+    if (!(await submit(form, { type: 'booking', name, email, phone, message: note, doctor, ops, when: when() }))) return;
     const done = document.querySelector<HTMLElement>('.done')!;
-    done.querySelector('.recap')!.textContent = `${doctor ? `${doctor}. ` : ''}${when()}. ${picked('op').map((o) => o.dataset.name).join(', ')}.`;
+    done.querySelector('.recap')!.textContent = `${doctor ? `${doctor}. ` : ''}${when()}. ${ops}.`;
     form.hidden = true;
     done.hidden = false;
     done.focus({ preventScroll: true });
@@ -158,6 +166,7 @@ const groups = t[lang].groups;
   .steps fieldset > .err:not(:empty) { margin-top: 0.75rem; }
   .who { display: grid; gap: var(--s3); max-width: 34rem; }
   .who h2 { margin: 0; }
+  aside .btn { width: 100%; }
   aside { align-self: start; display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-image); background: var(--soft); }
   aside h2 { font-size: 1.625rem; }
   aside .when:empty { display: none; }
