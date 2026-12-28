@@ -4,6 +4,7 @@
 
 - [Ayna: görünümü portrede (360 derece çevrilebilir) veya kendi fotoğrafında deneme](https://suret-estetik-klinik.vercel.app/)
 - [İşlemler](https://suret-estetik-klinik.vercel.app/tedaviler/)
+- [Hekimler: özgeçmiş, işlemler ve hekime özel randevu](https://suret-estetik-klinik.vercel.app/hekimler/)
 - [İşlem sonrası bakım ürünleri](https://suret-estetik-klinik.vercel.app/bakim/)
 - [Randevu](https://suret-estetik-klinik.vercel.app/randevu/)
 - [İletişim](https://suret-estetik-klinik.vercel.app/iletisim/)

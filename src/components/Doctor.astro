@@ -1,28 +1,31 @@
 ---
-// Hekim bölümü. Klinik kurgusal olduğu için yüz, diploma ve sayı yok: yerine hekimin muayenede nasıl davrandığı yazılı.
-import { t } from '../content.js';
+// Hekim bölümü: hekimin muayenede nasıl davrandığı yazılı, özgeçmişler Hekimler sayfasında.
+import Button from './Button.astro';
+import { routes, t } from '../content.js';
 const { lang } = Astro.props;
 const c = t[lang].doctor;
 ---
 <section class="wrap section cols doctor" aria-labelledby="doctor">
-  <figure style="--span:5"><img src="/img/klinik/muayene.webp" srcset="/img/klinik/muayene-s.webp 800w, /img/klinik/muayene.webp 1800w" sizes="(min-width: 1024px) 60rem, 100vw" width="1800" height="1013" loading="lazy" alt={t[lang].clinic.muayene.alt} />
+  <figure style="--span:5"><img src="/img/hekim/ada.webp" width="640" height="800" loading="lazy" alt={`${c.name}, ${t[lang].hero.model}`} />
     <figcaption><strong>{c.name}</strong><span>{c.tag}</span><p class="small">{c.role}</p></figcaption>
   </figure>
   <div class="words slab" style="--span:7">
     <h2 id="doctor" data-lines>{c.h2}</h2>
     <blockquote>{c.say}</blockquote>
     <dl>{c.rules.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <Button href={routes.doctors[lang]}>{t[lang].doctors.more}</Button>
   </div>
 </section>
 <style>
   .doctor { align-items: stretch; padding-top: 0; }
   figure { position: relative; isolation: isolate; display: grid; align-items: end; min-height: 30rem; margin: 0; overflow: hidden; border-radius: var(--r-panel); color: var(--page); }
   figure::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 25%, rgb(42 31 61 / 0.94) 72%); }
-  img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; }
+  img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
   figcaption { display: grid; gap: 0.35rem; justify-items: start; padding: var(--s3); }
   figcaption strong { font: 2.25rem/1.05 var(--font-head); }
   figcaption span { padding: 0.2rem 0.8rem; border: 1px solid rgb(241 236 248 / 0.6); border-radius: var(--r-pill); font-size: var(--size-small); }
   .words { padding: clamp(1.5rem, 3vw, 3rem); }
+  .words :global(.btn) { margin-top: var(--s3); }
   h2 { max-width: 13ch; }
   blockquote { max-width: 24ch; margin: var(--s3) 0 var(--s4); font: italic clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)/1.2 var(--font-head); color: var(--accent); }
   dl { display: grid; gap: var(--s3); margin: 0; }

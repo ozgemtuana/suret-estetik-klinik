@@ -4,6 +4,8 @@ import Field from './Field.astro';
 import { slots } from '../scripts/clinic.js';
 import { t, ids } from '../content.js';
 import { treatments } from '../treatments.js';
+import { doctors, doctorIds } from '../doctors.js';
+import { routes } from '../content.js';
 const { lang } = Astro.props;
 const b = t[lang].book;
 const f = t[lang].form;
@@ -11,6 +13,14 @@ const groups = t[lang].groups;
 ---
 <form class="cols" novalidate data-lang={lang} data-full={b.full}>
   <div class="steps" style="--span:8">
+    <fieldset class="docs">
+      <legend><h2>{b.s0}</h2></legend>
+      <div>
+        <label class="doc"><input type="radio" name="doctor" value="" checked /><span><strong>{b.any}</strong><small>{b.anyNote}</small></span></label>
+        {doctorIds.map((id) => <label class="doc"><input type="radio" name="doctor" value={id} data-name={doctors[id][lang].name} data-does={doctors[id].does.join()} /><img src={`/img/hekim/${id}-s.webp`} width="320" height="400" alt="" /><span><strong>{doctors[id][lang].name}</strong><small>{doctors[id][lang].field}</small></span></label>)}
+      </div>
+      <a class="meet" href={routes.doctors[lang]}>{b.meet}</a>
+    </fieldset>
     <fieldset data-need="op" data-msg={b.eOps}>
       <legend><h2>{b.s1}</h2></legend>
       {Object.entries(groups).map(([g, title]) => (
@@ -19,6 +29,7 @@ const groups = t[lang].groups;
         </div>
       ))}
       <p class="err" role="alert"></p>
+      <p class="dropped small" role="status" data-text={b.dropped}></p>
     </fieldset>
     <div>
       <h2>{b.s2}</h2>
@@ -33,6 +44,7 @@ const groups = t[lang].groups;
   </div>
   <aside class="slab" style="--span:4" aria-live="polite">
     <h2>{b.summary}</h2>
+    <p class="whom"></p>
     <p class="none quiet">{b.none}</p>
     <ul class="ops"></ul>
     <p class="when"></p>
@@ -48,7 +60,7 @@ const groups = t[lang].groups;
 <section class="pain"><h2>{b.painTitle}</h2><p>{b.pain}</p></section>
 <script>
   import { check } from '../scripts/form.js';
-  import { nextDays, taken } from '../scripts/clinic.js';
+  import { nextDays, busy } from '../scripts/clinic.js';
   const form = document.querySelector<HTMLFormElement>('form')!;
   const $ = (s: string) => form.querySelector<HTMLElement>(s)!;
   const { lang, full } = form.dataset;
@@ -62,13 +74,23 @@ const groups = t[lang].groups;
   const picked = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`[name=${name}]:checked`)];
   const wanted = (new URLSearchParams(location.search).get('islem') || '').split(',');
   form.querySelectorAll<HTMLInputElement>('[name=op]').forEach((el) => { el.checked = wanted.includes(el.value); });
+  const asked = new URLSearchParams(location.search).get('hekim');
+  const docs = [...form.querySelectorAll<HTMLInputElement>('[name=doctor]')];
+  docs.forEach((el) => { if (asked && el.value === asked) el.checked = true; });
   for (const [name, key] of [['day', 'gun'], ['time', 'saat']]) { const v = new URLSearchParams(location.search).get(key); form.querySelectorAll<HTMLInputElement>(`[name=${name}]`).forEach((el) => { if (el.value === v) el.checked = true; }); }
 
   const when = () => [picked('day')[0]?.dataset.name, picked('time')[0]?.value].filter(Boolean).join(', ');
   const update = () => {
+    const doc = picked('doctor')[0], does = doc.dataset.does?.split(','), lost: string[] = [];
+    form.querySelectorAll<HTMLInputElement>('[name=op]').forEach((el) => {
+      el.disabled = !!does && !does.includes(el.value);
+      if (el.disabled && el.checked) { el.checked = false; lost.push(el.dataset.name!); }
+    });
+    $('.dropped').textContent = lost.length ? `${$('.dropped').dataset.text} ${lost.join(', ')}.` : '';
+    $('.whom').textContent = doc.dataset.name ?? '';
     const day = Number(picked('day')[0]?.value);
     form.querySelectorAll<HTMLInputElement>('[name=time]').forEach((el, i) => {
-      el.disabled = !!day && (taken(day, i));
+      el.disabled = !!day && busy(day, i, docs.indexOf(doc) - 1);
       if (el.disabled) el.checked = false;
       el.nextElementSibling!.textContent = el.disabled ? `${el.value} ${full}` : el.value;
     });
@@ -91,8 +113,9 @@ const groups = t[lang].groups;
     });
     missing[0]?.querySelector<HTMLInputElement>('input:not(:disabled)')!.focus();
     if (!text || missing.length) return;
+    const doctor = picked('doctor')[0].dataset.name;
     const done = document.querySelector<HTMLElement>('.done')!;
-    done.querySelector('.recap')!.textContent = `${when()}. ${picked('op').map((o) => o.dataset.name).join(', ')}.`;
+    done.querySelector('.recap')!.textContent = `${doctor ? `${doctor}. ` : ''}${when()}. ${picked('op').map((o) => o.dataset.name).join(', ')}.`;
     form.hidden = true;
     done.hidden = false;
     done.focus({ preventScroll: true });
@@ -112,6 +135,21 @@ const groups = t[lang].groups;
   .chip:has(:checked), .day:has(:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
   .chip:has(:focus-visible), .day:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
   .chip:has(:disabled) { border-color: var(--soft); background: none; color: var(--stone); cursor: not-allowed; }
+  .docs > div { display: grid; gap: 0.6rem; }
+  .doc { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 88px; padding: 0.5rem 1.15rem 0.5rem 0.5rem; border: 1px solid var(--stone); border-radius: var(--r-image); background: #fff; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .doc input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .doc img { width: 72px; height: 72px; border-radius: calc(var(--r-image) - 8px); object-fit: cover; object-position: 50% 15%; }
+  .doc span { display: grid; gap: 0.2rem; }
+  .doc span:nth-child(2) { padding-left: 0.65rem; }
+  .doc strong { font: 400 1.375rem/1.1 var(--font-head); }
+  .doc:hover { border-color: var(--accent); }
+  .doc:has(:checked) { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .doc:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .meet { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.5rem; }
+  .dropped:not(:empty) { margin-top: 0.75rem; }
+  aside .whom { font-weight: 600; }
+  aside .whom:empty { display: none; }
+  @media (min-width: 600px) { .docs > div { grid-template-columns: 1fr 1fr; } }
   .days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
   .day { display: grid; justify-items: center; gap: 0.1rem; padding: 0.8rem 0.25rem; border-radius: var(--r-image); font-size: var(--size-small); line-height: 1.3; }
   .day strong { font: 400 1.75rem/1.1 var(--font-head); }

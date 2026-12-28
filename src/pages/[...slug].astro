@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Home from '../views/Home.astro';
 import Treatments from '../views/Treatments.astro';
 import Detail from '../views/Detail.astro';
+import Doctors from '../views/Doctors.astro';
 import Booking from '../views/Booking.astro';
 import Contact from '../views/Contact.astro';
 import Shop from '../views/Shop.astro';
@@ -15,7 +16,7 @@ export function getStaticPaths() {
     Object.entries(langs).map(([lang, url]) => ({ params: { slug: url.slice(1, -1) || undefined }, props: { lang, page } })));
 }
 const { lang, page } = Astro.props;
-const View = { home: Home, treatments: Treatments, booking: Booking, contact: Contact, shop: Shop, cart: Cart, privacy: Privacy }[page] ?? Detail;
+const View = { home: Home, treatments: Treatments, doctors: Doctors, booking: Booking, contact: Contact, shop: Shop, cart: Cart, privacy: Privacy }[page] ?? Detail;
 const c = treatments[page]?.[lang];
 const { title, desc } = c ? { title: `${c.name} | ${t[lang].brand} ${t[lang].kind}`, desc: `${c.short} ${c.caution}` } : t[lang][page];
 ---
