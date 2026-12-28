@@ -1,0 +1,12 @@
+---
+// Bir işlemin 3D yüzde denenen görünümleri: şu anki hali ve iki seçenek.
+import { t } from '../content.js';
+import { treatments } from '../treatments.js';
+const { lang, op } = Astro.props;
+---
+<div class="looks" role="group" aria-label={`${t[lang].explore.tryOn}: ${treatments[op][lang].name}`}>{[t[lang].mirror.now, ...t[lang].looks[op]].map((name, i) => <button type="button" data-op={op} data-look={i} aria-pressed={String(i === 0)}>{name}</button>)}</div>
+<style>
+  .looks { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border: 1px solid rgb(241 236 248 / 0.35); border-radius: 1.6rem; }
+  .looks button { min-height: 44px; padding: 0.3rem 0.4rem; border: 0; border-radius: 1.35rem; background: none; font-size: var(--size-small); line-height: 1.2; transition: background-color 0.25s, color 0.25s; }
+  .looks [aria-pressed='true'] { background: var(--page); color: var(--ink); }
+</style>

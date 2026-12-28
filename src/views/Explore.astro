@@ -1,13 +1,14 @@
 ---
 // 3D Keşif: gerçek 3D yüz, bölge düğmeleri, bölgenin işlemleri ve o bölgeye bakan hekimler. ?bolge=nose adresi bölgeyi açık getirir.
 import Button from '../components/Button.astro';
+import Looks from '../components/Looks.astro';
 import DoctorCard from '../components/DoctorCard.astro';
 import { routes, t } from '../content.js';
 import { treatments } from '../treatments.js';
 import { doctorIds } from '../doctors.js';
-import { people, regions, regionIds } from '../regions.js';
+import { people, regions, regionIds, shown } from '../regions.js';
 const { lang } = Astro.props;
-const c = t[lang].explore, d = t[lang].detail;
+const c = t[lang].explore, d = t[lang].detail, m = t[lang].mirror;
 const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right', c.right, 'M15 7l5 5-5 5M20 12h-9a6 6 0 0 0-6 6'], ['in', c.zoomIn, 'M12 5v14M5 12h14'], ['out', c.zoomOut, 'M5 12h14'], ['reset', c.reset, 'M5 12a7 7 0 1 0 2.4-5.3M5 4v4h4']];
 ---
 <section class="night explore" data-fail={c.fail}>
@@ -17,8 +18,10 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
       <img class="poster" src="/img/yuz-iki.webp" width="1080" height="900" alt="" fetchpriority="high" />
       <canvas role="img" aria-label={c.canvas}></canvas>
       <div class="dots" aria-hidden="true">{Object.keys(people).flatMap((who) => regionIds.map((id) => <span data-dot={id} data-who={who}><i></i><b>{c.regions[id]}</b></span>))}</div>
+      <div class="undo" hidden><button type="button" class="hold">{m.hold}</button><button type="button" class="clear">{m.reset}</button></div>
       <p class="state small" role="status">{c.loading}</p>
     </div>
+    <div class="quick">{regionIds.map((id) => <div data-info={id} hidden>{regions[id].ops.filter((op) => shown.includes(op)).map((op) => <Looks lang={lang} op={op} />)}</div>)}</div>
     <div class="ctrl"><div class="who" role="group" aria-label={c.person}>{Object.entries(c.people).map(([k, label]) => <button type="button" data-show={k} aria-pressed={String(k === 'both')}>{label}</button>)}</div>
     <div class="tools" role="group" aria-label={c.canvas.split('.')[0]}>{tools.map(([k, label, path]) => <button type="button" data-tool={k} aria-label={label} title={label}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={path} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>)}</div></div>
     <div class="pick" role="group" aria-label={c.pick}>{regionIds.map((id) => <button type="button" aria-pressed="false" aria-controls="bolge" data-pick={id}>{c.regions[id]}</button>)}</div>
@@ -31,11 +34,15 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
             <section>
               <h3>{o.name}</h3>
               <p>{o.short}</p>
+              {shown.includes(op)
+                ? <div class="inline"><Looks lang={lang} op={op} /></div>
+                : <p class="small">{c.noview}</p>}
               <dl>{[[d.duration, o.duration], [d.anesthesia, o.anesthesia], [d.recovery, o.recovery]].map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
               <details><summary>{c.how}</summary><ol>{o.steps.map((s) => <li>{s}</li>)}</ol><p class="small">{o.caution}</p></details>
               <p class="acts"><Button href={routes[op][lang]} aria-label={`${c.open}: ${o.name}`}>{c.open}</Button><Button ghost href={`${routes.booking[lang]}?islem=${op}`} aria-label={`${c.book}: ${o.name}`}>{c.book}</Button></p>
             </section>
           ); })}
+          <p class="small">{m.warn}</p>
           <button class="back" type="button" data-pick="">{c.close}</button>
         </article>
       ))}
@@ -48,14 +55,29 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
   <p class="small quiet">{c.credit} <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a></p>
 </section>
 <script>
-  import { regions, regionIds } from '../regions.js';
+  import { regions, regionIds, shown } from '../regions.js';
   const root = document.querySelector<HTMLElement>('.explore')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const people = document.querySelector<HTMLElement>('.people')!, title = people.querySelector<HTMLElement>('h2')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let face: any = null, now = '', who = 'both';
 
+  // Görünümü yüze uygular; seçim bölge değişse de kalır.
+  const looks: Record<string, number> = {};
+  let soon = 0;
+  const mark = () => root.classList.toggle('worn', !!now && regions[now as keyof typeof regions].ops.some((o) => looks[o]));
+  const wear = (op: string, i: number) => {
+    looks[op] = i; face?.look(op, i);
+    root.querySelectorAll<HTMLElement>(`[data-op="${op}"]`).forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.look) === i)));
+    $('.undo').hidden = !Object.values(looks).some(Boolean);
+    mark();
+  };
   const pick = (id: string, from?: string) => {
     now = id;
+    mark();
+    // Bölgeye dokununca ilk işlem, yüz yaklaştıktan sonra kendiliğinden görünür.
+    clearTimeout(soon);
+    const first = id && regions[id as keyof typeof regions].ops.find((o) => shown.includes(o));
+    if (first && !(first in looks)) soon = window.setTimeout(() => wear(first, 2), still ? 0 : 900);
     root.querySelectorAll<HTMLElement>('.pick [data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === id)));
     root.querySelectorAll<HTMLElement>('[data-info]').forEach((el) => { el.hidden = el.dataset.info !== id; });
     root.querySelectorAll<HTMLElement>('[data-dot]').forEach((el) => el.classList.toggle('on', el.dataset.dot === id));
@@ -72,8 +94,6 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
     if (id) url.searchParams.set('bolge', id); else url.searchParams.delete('bolge');
     history.replaceState(history.state, '', url);
     if (id) face?.select(id); else { face?.select(null); face?.reset(); }
-    // Telefonda bilgi yüzün altında kalır: düğmeyle seçilince ekrana getirilir.
-    if (id && from === 'face' && innerWidth < 1024) $('#bolge').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
     if (!id && from === 'back') $('.pick button').focus({ preventScroll: true });
   };
   const show = (next: string) => {
@@ -82,12 +102,20 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
     face?.show(who);
   };
   root.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick], [data-tool], [data-show]');
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick], [data-tool], [data-show], [data-look], .clear');
     if (!b) return;
+    if (b.dataset.look) { clearTimeout(soon); return wear(b.dataset.op!, Number(b.dataset.look)); }
+    if (b.className === 'clear') { Object.keys(looks).forEach((op) => wear(op, 0)); $(now ? `.info article:not([hidden]) button` : '.pick button').focus({ preventScroll: true }); return; }
     if (b.dataset.show) { show(b.dataset.show); if (now) face?.select(now); else face?.reset(); return; }
     if (b.dataset.tool) return ({ left: () => face?.turn(-30), right: () => face?.turn(30), in: () => face?.zoom(0.8), out: () => face?.zoom(1.25), reset: () => pick('') } as Record<string, () => void>)[b.dataset.tool]();
     pick(b.dataset.pick === now ? '' : b.dataset.pick!, b.className === 'back' ? 'back' : '');
   });
+
+  const hold = $('.hold');
+  hold.addEventListener('pointerdown', () => face?.before(true));
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup']) hold.addEventListener(ev, () => face?.before(false));
+  hold.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') face?.before(true); });
+  hold.addEventListener('contextmenu', (e) => e.preventDefault());
 
   const dots = new Map([...root.querySelectorAll<HTMLElement>('[data-dot]')].map((el) => [`${el.dataset.who} ${el.dataset.dot}`, el]));
   const canvas = $<HTMLCanvasElement>('canvas'), state = $('.state');
@@ -102,6 +130,7 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
     });
     root.classList.add('ready');
     state.textContent = '';
+    Object.entries(looks).forEach(([op, i]) => face.look(op, i));
     if (who !== 'both') face.show(who);
     if (now) face.select(now);
   }).catch(() => { root.classList.add('failed'); state.textContent = root.dataset.fail!; root.querySelectorAll<HTMLButtonElement>('[data-tool], [data-show]').forEach((b) => { b.disabled = true; }); });
@@ -126,10 +155,17 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
   .ready .dots { opacity: 1; }
   .dots span { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s; }
   .dots .shown { opacity: 1; }
+  .worn .dots .on { opacity: 0; }
   .dots i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: rgb(91 61 143 / 0.7); transition: transform 0.3s var(--ease), background-color 0.3s; }
   .dots b { position: absolute; left: 16px; top: -14px; padding: 0.2rem 0.7rem; border-radius: var(--r-pill); background: var(--page); color: var(--ink); font: 500 var(--size-small)/1.4 var(--font-body); white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
   .dots .on i, .dots .over i { transform: scale(1.35); background: #fff; }
   .dots .on.shown b, .dots .over.shown b { opacity: 1; }
+  .undo { position: absolute; left: 50%; bottom: 0.25rem; display: flex; gap: 0.5rem; translate: -50% 0; }
+  .undo[hidden] { display: none; }
+  .undo button { min-height: 44px; padding: 0.3rem 1.1rem; border: 1px solid rgb(241 236 248 / 0.45); border-radius: var(--r-pill); background: rgb(42 31 61 / 0.75); white-space: nowrap; }
+  .undo .hold { user-select: none; -webkit-user-select: none; touch-action: none; }
+  .undo button:hover { border-color: #fff; }
+  .undo button:active { background: var(--page); color: var(--ink); }
   .ctrl { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.75rem var(--s2); }
   .who { display: flex; padding: 4px; border: 1px solid rgb(241 236 248 / 0.35); border-radius: var(--r-pill); }
   .who button { min-height: 44px; padding: 0.3rem 1.05rem; border: 0; border-radius: var(--r-pill); background: none; transition: background-color 0.25s, color 0.25s; }
@@ -162,8 +198,9 @@ const tools = [['left', c.left, 'M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6'], ['right',
   .people ul { display: grid; gap: var(--s3); }
   @media (min-width: 640px) { .people ul { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); } }
   @media (min-width: 1024px) { .people ul { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 1023px) { .explore .pick { order: 1; } .explore .info { order: 2; } }
+  @media (max-width: 1023px) { .inline { display: none; } .quick > div:not([hidden]) { display: grid; gap: 0.5rem; width: min(100%, 26rem); margin-inline: auto; } .explore .pick { order: 1; } .explore .info { order: 2; } }
   @media (min-width: 1024px) {
+    .quick { display: none; }
     .explore .wrap { grid-template: 'intro view info' auto 'pick view info' auto '. ctrl info' auto '. . info' 1fr / minmax(0, 17rem) minmax(0, 1fr) minmax(0, 21rem); gap: var(--s3) var(--s4); min-height: min(54rem, 96svh); padding-bottom: var(--s3); }
     .intro { grid-area: intro; }
     .view { grid-area: view; --up: 2.75rem; height: clamp(32rem, 68svh, 42rem); }

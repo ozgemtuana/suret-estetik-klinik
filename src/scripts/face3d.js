@@ -2,7 +2,7 @@
 import { WebGLRenderer, Scene, PerspectiveCamera, MeshPhysicalMaterial, TextureLoader, Mesh, Group, BufferAttribute, DirectionalLight, HemisphereLight, Vector2, Vector3, Raycaster, Color, MathUtils, ACESFilmicToneMapping } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { regions, regionIds, people } from '../regions.js';
+import { regions, regionIds, people, shapes, lines } from '../regions.js';
 
 const CENTER = new Vector3(0, 0.75, 0), FAR = [5.5, 19];
 const near = (p, r, mid) => Math.hypot((Math.abs(p.x - mid) - r.at[0]) / r.size[0], (p.y - r.at[1]) / r.size[1], (p.z - r.at[2]) / r.size[2]);
@@ -17,6 +17,25 @@ vec3 comb(vec3 n, float k) {
   vec3 d = normalize(vComb); return normalize(n - 0.2 * k * g * (d - n * dot(d, n)));
 }`;
 
+// Alın çizgileri: beş ince, hafif dalgalı oluk.
+const LINES = (mid) => `
+vec3 crease(vec3 n, float k) {
+  vec3 e = (vAt - vec3(${mid.toFixed(2)}, 2.55, 2.1)) / vec3(0.95, 0.5, 0.8); float x = vAt.x - (${mid.toFixed(2)}), g = 0.0, m = k * exp(-2.0 * dot(e, e));
+  for (int i = 0; i < 4; i++) { float f = float(i), y = (vAt.y - 2.24 - f * 0.2 - 0.035 * sin(x * (2.6 + f * 0.5) + f * 1.9)) / 0.032; g += y * exp(-y * y) * (1.0 - 0.18 * f); }
+  vec3 u = normalize(vUp); return normalize(n - 0.8 * m * g * (u - n * dot(u, n)));
+}`;
+// Kabartılar köşe noktalarını iter, yüzeyin ışığını da ona göre çevirir.
+const SHAPE = (mid) => `
+uniform vec3 bumpAt[${shapes.length}], bumpSize[${shapes.length}], bumpDir[${shapes.length}]; uniform float bumpBy[${shapes.length}];
+vec3 reshape(vec3 p, inout vec3 n) {
+  float s = p.x < ${mid.toFixed(2)} ? -1.0 : 1.0; vec3 q = vec3((p.x - (${mid.toFixed(2)})) * s, p.yz), m = vec3(n.x * s, n.yz), move = vec3(0.0), tilt = vec3(0.0);
+  for (int i = 0; i < ${shapes.length}; i++) {
+    vec3 e = (q - bumpAt[i]) / bumpSize[i]; float g = exp(-dot(e, e)) * bumpBy[i]; vec3 d = dot(bumpDir[i], bumpDir[i]) < 0.01 ? m : bumpDir[i];
+    move += d * g; tilt += -2.0 * g * e / bumpSize[i] * dot(d, m);
+  }
+  m = normalize(m - tilt + m * dot(tilt, m)); n = vec3(m.x * s, m.yz); return vec3(move.x * s, move.yz);
+}`;
+
 async function load(who) {
   const { file, mid, bumps } = people[who];
   const [gltf, normalMap] = await Promise.all([new GLTFLoader().loadAsync(file), bumps && new TextureLoader().loadAsync(bumps)]);
@@ -26,14 +45,14 @@ async function load(who) {
   for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(from.matrix).toArray(out, i * 3);
   geo.setAttribute('position', new BufferAttribute(out, 3)); geo.computeBoundingSphere();
   if (!geo.attributes.normal) geo.computeVertexNormals();
-  const glow = { uA: { value: new Vector3() }, uB: { value: new Vector3(1, 1, 1) }, uC: { value: new Vector3() }, uD: { value: new Vector3(1, 1, 1) }, uOn: { value: 0 }, uHover: { value: 0 }, uTint: { value: new Color('#7a4fd0') }, uHairTint: { value: new Color('#8f74bd') } };
+  const glow = { uA: { value: new Vector3() }, uB: { value: new Vector3(1, 1, 1) }, uC: { value: new Vector3() }, uD: { value: new Vector3(1, 1, 1) }, uOn: { value: 0 }, uHover: { value: 0 }, uTint: { value: new Color('#7a4fd0') }, uHairTint: { value: new Color('#8f74bd') }, bumpAt: { value: shapes.map((s) => new Vector3(...s[who])) }, bumpSize: { value: shapes.map((s) => new Vector3(...s.size)) }, bumpDir: { value: shapes.map((s) => new Vector3(...s.dir)) }, bumpBy: { value: shapes.map((s) => s.by[0]) }, uLines: { value: lines[0] } };
   const skin = new MeshPhysicalMaterial({ color: '#e2d6f0', transparent: true, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.45, sheen: 0.6, sheenColor: new Color('#b9a3d9'), sheenRoughness: 0.5, ...(bumps && { normalMap, normalScale: new Vector2(0.75, 0.75) }) });
   skin.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, glow);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float _hair; varying float vHair; varying vec3 vAt, vComb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vHair = _hair; vComb = normalMatrix * vec3(1.7 - position.y, position.x + 0.07, 0.0);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt; uniform vec3 uA, uB, uC, uD, uTint, uHairTint; uniform float uOn, uHover;\n${HAIR}\nfloat spot(vec3 c, vec3 r) { return smoothstep(1.1, 0.45, length((vec3(abs(vAt.x - (${mid.toFixed(2)})), vAt.yz) - c) / r)); }`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float _hair; varying float vHair; varying vec3 vAt, vComb, vUp;\n' + SHAPE(mid)).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 moved = reshape(position, objectNormal);').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += moved; vUp = normalMatrix * vec3(0.0, 1.0, 0.0);\nvAt = position; vHair = _hair; vComb = normalMatrix * vec3(1.7 - position.y, position.x + 0.07, 0.0);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vUp; uniform float uLines; uniform vec3 uA, uB, uC, uD, uTint, uHairTint; uniform float uOn, uHover;\n${HAIR}${LINES(mid)}\nfloat spot(vec3 c, vec3 r) { return smoothstep(1.1, 0.45, length((vec3(abs(vAt.x - (${mid.toFixed(2)})), vAt.yz) - c) / r)); }`)
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat hair = smoothstep(0.0, 0.05, vHair), on = max(spot(uA, uB) * uOn, spot(uC, uD) * uHover * 0.55) * (1.0 - hair);\ndiffuseColor.rgb = mix(mix(diffuseColor.rgb, uHairTint, hair), uTint, on * 0.72);\n// Omuzların kesik kenarı görünmesin diye büst aşağıya ve yanlara doğru silinir.\ndiffuseColor.a = smoothstep(-3.1, -1.7, vAt.y) * smoothstep(3.5, 2.3, abs(vAt.x));')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (hair > 0.0) normal = comb(normal, hair);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (hair > 0.0) normal = comb(normal, hair); normal = crease(normal, uLines * (1.0 - hair));')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uTint * on * 0.28;');
   };
   // Bölge noktası o yüzün kendi yüzeyine oturur (kadının çenesi daha ince).
@@ -62,6 +81,8 @@ export async function createFace(canvas, { onPick, onHover, onFrame, onLost, sti
 
   const place = (az, el, dist) => { const a = MathUtils.degToRad(az), p = MathUtils.degToRad(90 + el); return new Vector3().setFromSphericalCoords(dist, p, a); }; // hedefe göre
   // Yan yana dururken ikisi de sığacak kadar uzaktan bakılır.
+  const looks = {}; let asWas = false; // işlem → seçili görünüm; asWas: ilk hali
+  const level = (op) => (asWas ? 0 : looks[op] ?? 0);
   const duo = () => shown === 'both', home = () => (duo() ? MathUtils.clamp((8.1 / 0.5735) * (canvas.clientHeight / canvas.clientWidth), 13.8, FAR[1]) : canvas.clientWidth < 600 ? 13.2 : 11.6);
   // Kişinin sahnedeki yeri (genişliğin payı) ve birbirine dönüşü.
   const seat = (w) => { const s = people[w].side; return !duo() ? (shown === w ? [0, 0] : [s * 1.1, 0]) : [(s * 1.95 * box[1]) / (0.5735 * here().r * box[0]), -s * 0.3]; };
@@ -94,7 +115,10 @@ export async function createFace(canvas, { onPick, onHover, onFrame, onLost, sti
       const m = models[w], [x, yaw] = seat(w), { glow } = m;
       slide += Math.abs(x - m.x) + Math.abs(yaw - m.body.rotation.y);
       m.x = ease(m.x, x, 0.09); m.body.rotation.y = ease(m.body.rotation.y, yaw, 0.09);
-      glow.uOn.value = ease(glow.uOn.value, picked ? 1 : 0); glow.uHover.value = ease(glow.uHover.value, over && over !== picked && overWho === w ? 1 : 0);
+      glow.uOn.value = ease(glow.uOn.value, !picked ? 0 : regions[picked].ops.some((o) => looks[o]) ? 0.12 : 1); // görünüm denenirken boya çekilir ki fark görünsün
+      glow.uHover.value = ease(glow.uHover.value, over && over !== picked && overWho === w ? 1 : 0);
+      shapes.forEach((s, i) => { const to = s.by[level(s.op)], now = glow.bumpBy.value[i]; slide += Math.abs(to - now); glow.bumpBy.value[i] = ease(now, to, 0.1); });
+      glow.uLines.value = ease(glow.uLines.value, lines[level('botox')], 0.1);
       if (Math.abs(m.x) > 0.95) continue;
       whos.forEach((o) => { models[o].body.visible = o === w; });
       aimAt(m); renderer.clearDepth(); renderer.render(scene, camera); all.push(...spots(m));
@@ -130,6 +154,8 @@ export async function createFace(canvas, { onPick, onHover, onFrame, onLost, sti
 
   const paint = (id) => whos.forEach((w) => { models[w].glow.uA.value.set(...regions[id].at); models[w].glow.uB.value.set(...regions[id].size); });
   return {
+    look(op, i) { looks[op] = i; wake(); }, // 0: şu anki, 1 ve 2: görünümler
+    before(on) { asWas = on; wake(); },
     show(who) { shown = who; wake(); }, // 'both', 'woman' ya da 'man'
     select(id) { picked = id; if (id) { const { at, look } = regions[id]; paint(id); if (duo()) { aim.copy(middle()); go(look[0] * 0.4, look[1], home()); } else { aim.set(at[0] * 0.75, at[1], CENTER.z).lerp(CENTER, 0.25); go(look[0], look[1], look[2] * 1.24 * (home() / 11.6)); } } wake(); },
     mark(id) { picked = id; paint(id); wake(); }, // kamerayı oynatmadan boyar
