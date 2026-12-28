@@ -4,6 +4,10 @@ import Home from '../views/Home.astro';
 import Treatments from '../views/Treatments.astro';
 import Detail from '../views/Detail.astro';
 import Doctors from '../views/Doctors.astro';
+import DoctorProfile from '../views/DoctorProfile.astro';
+import Explore from '../views/Explore.astro';
+import Stories from '../views/Stories.astro';
+import StoryDetail from '../views/StoryDetail.astro';
 import Booking from '../views/Booking.astro';
 import Contact from '../views/Contact.astro';
 import Shop from '../views/Shop.astro';
@@ -11,13 +15,17 @@ import Cart from '../views/Cart.astro';
 import Privacy from '../views/Privacy.astro';
 import { routes, t } from '../content.js';
 import { treatments } from '../treatments.js';
+import { doctors } from '../doctors.js';
+import { stories } from '../stories.js';
 export function getStaticPaths() {
   return Object.entries(routes).flatMap(([page, langs]) =>
     Object.entries(langs).map(([lang, url]) => ({ params: { slug: url.slice(1, -1) || undefined }, props: { lang, page } })));
 }
 const { lang, page } = Astro.props;
-const View = { home: Home, treatments: Treatments, doctors: Doctors, booking: Booking, contact: Contact, shop: Shop, cart: Cart, privacy: Privacy }[page] ?? Detail;
-const c = treatments[page]?.[lang];
-const { title, desc } = c ? { title: `${c.name} | ${t[lang].brand} ${t[lang].kind}`, desc: `${c.short} ${c.caution}` } : t[lang][page];
+const View = { home: Home, treatments: Treatments, doctors: Doctors, explore: Explore, stories: Stories, booking: Booking, contact: Contact, shop: Shop, cart: Cart, privacy: Privacy }[page] ?? (page.startsWith('dr-') ? DoctorProfile : page.startsWith('st-') ? StoryDetail : Detail);
+const brand = `${t[lang].brand} ${t[lang].kind}`, c = treatments[page]?.[lang], d = page.startsWith('dr-') && doctors[page.slice(3)][lang], s = page.startsWith('st-') && stories[page.slice(3)];
+const { title, desc } = c ? { title: `${c.name} | ${brand}`, desc: `${c.short} ${c.caution}` }
+  : d ? { title: `${d.name} | ${brand}`, desc: `${d.field}. ${d.intro}` }
+  : s ? { title: `${s[lang].title} | ${brand}`, desc: `${s[lang].short} ${s.real ? '' : `${t[lang].stories.sample}.`}` } : t[lang][page];
 ---
 <Layout lang={lang} page={page} title={title} desc={desc}><View lang={lang} page={page} /></Layout>

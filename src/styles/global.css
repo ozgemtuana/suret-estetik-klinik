@@ -26,10 +26,9 @@ small, .small { font-size: var(--size-small); }
 .panel-soft { margin-inline: clamp(0.5rem, 1vw, 1rem); border-radius: var(--r-panel); background: radial-gradient(70% 80% at 50% 35%, var(--page), var(--soft) 85%); }
 /* Buzlu cam yüzey. */
 .glassy { border: 1px solid var(--glass-line); border-radius: var(--r-image); background: var(--glass); backdrop-filter: blur(14px); }
-/* 3D cam levha: yazıların arkasındaki saydam, kenarı kalın yüzey. .smoke koyu zeminler içindir. Üçlü seçici, bileşenin kendi zeminini geçmek için. */
-body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(38rem 34rem at 88% 18%, rgb(185 163 217 / 0.75), transparent 70%), radial-gradient(34rem 30rem at 6% 62%, rgb(185 163 217 / 0.6), transparent 70%), radial-gradient(30rem 26rem at 62% 104%, rgb(91 61 143 / 0.28), transparent 70%); }
-.slab.slab.slab { --tone: 255 255 255; --edge: 91 61 143; border: 1px solid rgb(var(--tone) / 0.75); border-radius: var(--r-panel); background: linear-gradient(135deg, rgb(var(--tone) / 0.62), rgb(var(--tone) / 0.22) 45%, rgb(var(--tone) / 0.42)); backdrop-filter: blur(16px) saturate(1.3); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.95), inset 1.5px 0 0 rgb(255 255 255 / 0.55), inset 0 -10px 22px -12px rgb(var(--edge) / 0.35), 0 2px 0 rgb(var(--edge) / 0.22), 0 4px 0 rgb(var(--edge) / 0.16), 0 6px 0 rgb(var(--edge) / 0.1), 0 34px 60px -26px rgb(42 31 61 / 0.5); transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.35s ease-out; }
-.slab.slab.slab.smoke { --tone: 241 236 248; border-color: rgb(var(--tone) / 0.3); background: linear-gradient(135deg, rgb(var(--tone) / 0.16), rgb(var(--tone) / 0.03) 50%, rgb(var(--tone) / 0.1)), rgb(42 31 61 / var(--fog, 0.42)); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.5), inset 1.5px 0 0 rgb(255 255 255 / 0.2), inset 0 -12px 26px -14px rgb(185 163 217 / 0.55), 0 2px 0 rgb(185 163 217 / 0.4), 0 4px 0 rgb(185 163 217 / 0.26), 0 6px 0 rgb(185 163 217 / 0.14), 0 34px 60px -22px rgb(20 12 32 / 0.8); }
+/* Yazıların arkasındaki sade, yarı saydam yüzey. .smoke koyu zeminler içindir. Üçlü seçici, bileşenin kendi zeminini geçmek için. */
+.slab.slab.slab { border: 0; border-radius: var(--r-panel); background: rgb(255 255 255 / 0.72); }
+.slab.slab.slab.smoke { border: 1px solid rgb(241 236 248 / 0.16); background: rgb(42 31 61 / var(--fog, 0.4)); backdrop-filter: blur(22px) saturate(1.2); }
 .quiet { color: var(--quiet, var(--stone)); }
 /* 12 kolonlu ızgara: alt öğeler --span ile kolon sayısını söyler. */
 .cols { display: grid; gap: var(--s4) var(--s3); }
@@ -46,6 +45,19 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 .btn.ghost:hover, .dark .btn.ghost:hover, .night .btn.ghost:hover { background: transparent; border-color: var(--focus, var(--accent)); color: var(--focus, var(--accent)); }
 .btn:disabled { opacity: 0.45; pointer-events: none; }
 
+/* Seçim etiketi: süzgeçlerde kullanılır. */
+.tag { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0.35rem 1.1rem; border-radius: var(--r-pill); background: #fff; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+.tag input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tag:hover { background: var(--soft); }
+.tag:has(:checked) { background: var(--deep); color: var(--page); }
+.tag:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Form sonucu ve robotlar için gizli alan. */
+.sent { font-weight: 500; color: var(--accent); }
+.sent.bad { color: var(--error); }
+.sent:empty { display: none; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+
 .oval { position: relative; aspect-ratio: 4 / 5; border-radius: 50%; overflow: hidden; background: radial-gradient(80% 70% at 40% 30%, var(--soft), var(--soft-2)); }
 .oval img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -56,18 +68,16 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 .night { position: relative; isolation: isolate; overflow: hidden; margin: 0.5rem; border-radius: var(--r-panel); background: radial-gradient(70% 90% at 72% 40%, #5b4680, transparent 70%), var(--deep); color: var(--page); --focus: #fff; --quiet: #d9cbee; }
 .folds { position: absolute; inset: 0; z-index: -1; }
 .folds { overflow: hidden; }
-.folds i { position: absolute; inset: -70%; background: linear-gradient(115deg, transparent 38%, rgb(185 163 217 / 0.32) 47%, rgb(241 236 248 / 0.2) 50%, transparent 60%); border-radius: 45%; animation: drift 19s ease-in-out infinite alternate; }
-.folds i:nth-child(2) { rotate: 24deg; animation-duration: 27s; animation-direction: alternate-reverse; opacity: 0.75; }
-.folds i:nth-child(3) { rotate: -18deg; animation-duration: 34s; opacity: 0.6; }
+.folds i { position: absolute; inset: -70%; background: linear-gradient(115deg, transparent 36%, rgb(185 163 217 / 0.18) 48%, transparent 62%); border-radius: 45%; animation: drift 38s ease-in-out infinite alternate; }
+.folds i:nth-child(2) { rotate: 24deg; animation-duration: 52s; animation-direction: alternate-reverse; opacity: 0.6; }
+.folds i:nth-child(3) { display: none; }
 @keyframes drift { from { transform: translate(-9%, -5%) skewX(-7deg); } to { transform: translate(9%, 6%) skewX(8deg); } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Randevu düğmesi: ışık geçişi ve dönen ok. */
+/* Randevu düğmesi: dönen ok. */
 .btn.go-visit { gap: 1.25rem; min-height: 60px; padding: 0.4rem 0.4rem 0.4rem 1.75rem; background: var(--page); color: var(--ink); font-weight: 500; overflow: hidden; position: relative; transition: translate 0.5s var(--ease), box-shadow 0.4s; animation: rise 0.9s 0.45s var(--ease) backwards; }
 .btn.go-visit svg { box-sizing: content-box; padding: 14px; border-radius: 50%; background: var(--deep); color: var(--page); transition: transform 0.5s var(--ease), background-color 0.3s; }
-.btn.go-visit::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(185 163 217 / 0.75) 50%, transparent 70%); transform: translateX(-100%); }
-.btn.go-visit:hover { transform: none; box-shadow: 0 18px 50px -12px rgb(185 163 217 / 0.7); }
-.btn.go-visit:hover::before { transform: translateX(100%); transition: transform 0.9s var(--ease); }
+.btn.go-visit:hover { transform: none;  }
 .btn.go-visit:hover svg { transform: scale(1.06) rotate(-45deg); }
 
 /* Cam küre: açılış sahnesi ve 404. */
@@ -110,8 +120,8 @@ body > header.top.moved { transition: top 0.45s var(--ease); }
 body > header.top.stuck:is(.show, :has(:focus-visible)):not(:has(nav.open)) { top: 0.5rem; box-shadow: 0 24px 50px -28px rgb(42 31 61 / 0.8); }
 body > header.top.stuck:has(nav.open) { top: 0.5rem; }
 body:not(:has(.night)):has(> header.stuck) { padding-top: 76px; }
-@media (max-width: 767px) { header nav { color: var(--ink); } }
-@media (min-width: 768px) { body:has(.night) > header nav { background: none !important; } body:has(.night) > header nav a:hover { color: var(--soft-2) !important; } body:has(.night) > header nav a[aria-current] { border-bottom-color: currentColor !important; } }
+@media (max-width: 1099px) { header nav { color: var(--ink); } }
+@media (min-width: 1100px) { body:has(.night) > header nav { background: none !important; } body:has(.night) > header nav a:hover { color: var(--soft-2) !important; } body:has(.night) > header nav a[aria-current] { border-bottom-color: currentColor !important; } }
 
 /* Satır satır beliren başlıklar: harf kuyrukları maskede kesilmesin. */
 .ln-mask { padding-block: 0.2em 0.18em; margin-block: -0.2em -0.18em; }

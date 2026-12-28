@@ -3,8 +3,10 @@
 > Kurgusal bir estetik kliniği için ders projesi. A course project for a fictional aesthetic clinic.
 
 - [Ayna: görünümü portrede (360 derece çevrilebilir) veya kendi fotoğrafında deneme](https://suret-estetik-klinik.vercel.app/)
+- [3D Keşif: üç boyutlu yüzde bölge seçme, işlem bilgisi ve o bölgenin hekimleri](https://suret-estetik-klinik.vercel.app/kesfet/)
 - [İşlemler](https://suret-estetik-klinik.vercel.app/tedaviler/)
 - [Hekimler: özgeçmiş, işlemler ve hekime özel randevu](https://suret-estetik-klinik.vercel.app/hekimler/)
+- [Hikâyeler: örnek deneyim videoları, gerçek hastalara ait değildir](https://suret-estetik-klinik.vercel.app/hikayeler/)
 - [İşlem sonrası bakım ürünleri](https://suret-estetik-klinik.vercel.app/bakim/)
 - [Randevu](https://suret-estetik-klinik.vercel.app/randevu/)
 - [İletişim](https://suret-estetik-klinik.vercel.app/iletisim/)

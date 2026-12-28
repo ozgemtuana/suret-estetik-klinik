@@ -3,7 +3,7 @@ import { routes, nav, t, ids } from '../content.js';
 const { lang, page } = Astro.props;
 const c = t[lang];
 const other = lang === 'tr' ? 'en' : 'tr';
-const active = ids.includes(page) ? 'treatments' : page;
+const active = ids.includes(page) ? 'treatments' : page.startsWith('dr-') ? 'doctors' : page.startsWith('st-') ? 'stories' : page;
 ---
 <header class="top">
   <div class="wrap bar">
@@ -29,7 +29,7 @@ const active = ids.includes(page) ? 'treatments' : page;
   };
   btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); btn.focus(); } });
-  matchMedia('(min-width: 768px)').addEventListener('change', () => set(false));
+  matchMedia('(min-width: 1100px)').addEventListener('change', () => set(false));
 
   // Yukarı kaydırınca menü geri gelir, aşağı inerken sayfayı kapatmaz.
   const top = document.querySelector('header.top')!;
@@ -58,15 +58,15 @@ const active = ids.includes(page) ? 'treatments' : page;
   .toggle[aria-expanded='true'] i + i { transform: rotate(-45deg); }
   nav { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--s2); padding: 76px var(--gutter) var(--s4); background: var(--page); visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
   nav.open { visibility: visible; opacity: 1; }
-  nav a { display: flex; align-items: center; min-height: 56px; font: 2.25rem/1.1 var(--font-head); text-decoration: none; }
+  nav a { display: flex; align-items: center; min-height: 52px; font: 2rem/1.1 var(--font-head); text-decoration: none; }
   nav a[aria-current] { color: var(--accent); }
   nav .lang { margin-top: var(--s3); font: 600 var(--size-body)/1 var(--font-body); text-decoration: underline; }
-  @media (min-width: 768px) {
+  @media (min-width: 1100px) {
     .toggle { display: none; }
     .bag { order: 3; margin: 0 -12px 0 0; }
     nav { margin-left: auto; margin-right: var(--s2); }
-    nav { position: static; flex-direction: row; gap: clamp(1.1rem, 2.6vw, 2.5rem); padding: 0; visibility: visible; opacity: 1; }
-    nav a { min-height: 44px; font: 500 var(--size-body)/1 var(--font-body); border-block: 2px solid transparent; }
+    nav { position: static; flex-direction: row; gap: clamp(1rem, 2vw, 2.25rem); padding: 0; visibility: visible; opacity: 1; }
+    nav a { min-height: 44px; font: 500 0.9375rem/1 var(--font-body); border-block: 2px solid transparent; }
     nav a:hover { color: var(--accent); }
     nav a[aria-current] { color: inherit; border-bottom-color: var(--accent); }
     nav .lang { margin: 0; font-size: var(--size-small); }

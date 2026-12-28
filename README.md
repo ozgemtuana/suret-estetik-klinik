@@ -19,5 +19,12 @@ Web final projesi: Türkçe/İngilizce, mobile-first estetik kliniği web sitesi
 - `src/components`: tekrar kullanılan parçalar
 - `src/doctors.js`: kurgusal hekimler, özgeçmişleri ve yaptıkları işlemler
 - `src/scripts/spin.js`: 360 derece dönen kareler, `photo.js`: fotoğraf benzetimi, `cart.js`: sepet (yalnızca tarayıcıda durur), `clinic.js`: çalışma ve randevu saatleri, `mirror.js`: ayna arayüzü ve plan kartı
+- `src/regions.js`, `src/scripts/face3d.js`: 3D Keşif. Bölge eklemek ya da işlemini değiştirmek için yalnızca `regions.js` yeterli
+- `src/stories.js`, `public/video`: hikâyeler. Şu an hepsi örnek (`real: false`); gerçek video ekleme adımları dosyanın başında yazılı
+- `api/mesaj.js`: iletişim ve randevu formlarını e-postaya çeviren sunucu işlevi. Alıcı adresi Vercel'deki `MAIL_TO` ayarındadır, kodda yazmaz. Ayar yoksa form "gönderilmedi" der
 - `src/shards.js`, `src/components/Orb.astro`: sayfa boyunca dağılıp birleşen cam küre
 - `src/scripts/silk.js`: hero sahnesi (ipek, cam küreler, ışık), `story.js`: kaydırınca dönen 3D anlatım, `lines.js`: satır satır başlıklar
+
+## Kullanılan 3D model
+
+"3D Head Scan by Lee Perry-Smith" (Infinite-Realities), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). three.js örneklerindeki dosyadan alındı, renk ve ışık bu proje için değiştirildi.

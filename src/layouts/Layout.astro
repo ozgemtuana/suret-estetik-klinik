@@ -47,7 +47,6 @@ const ld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: `
   <Help lang={lang} />
   <script>
     import '../scripts/kind.js';
-    import '../scripts/slab.js';
     // Başlık animasyonu sayfa açılışını bekletmez.
     if (document.querySelector('[data-lines]') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       addEventListener('load', () => setTimeout(() => import('../scripts/lines.js').then((m) => m.lines()), 200), { once: true });

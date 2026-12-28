@@ -13,7 +13,7 @@ const c = t[lang];
     )}
     <div class="base">
       <address><strong>{c.brand}</strong><br />{c.address}<br />{c.hours}<br />{c.phone[1]} ({c.phone[2]})<br /><Chat lang={lang} /></address>
-      <ul>{[...nav, 'privacy'].map((k) => <li><a href={routes[k][lang]}>{c[k].nav}</a></li>)}</ul>
+      <ul>{[...nav, 'shop', 'privacy'].map((k) => <li><a href={routes[k][lang]}>{c[k].nav}</a></li>)}</ul>
       <div class="small quiet fine"><p>{c.legal}</p><p>{c.note} {c.credit}</p><p>{c.updated}</p></div>
     </div>
     <p class="word" aria-hidden="true">{c.brand}</p>

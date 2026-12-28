@@ -2,6 +2,9 @@
 import Hero from '../components/Hero.astro';
 import ClinicBar from '../components/ClinicBar.astro';
 import Clinic from '../components/Clinic.astro';
+import Discover from '../components/Discover.astro';
+import StoryRow from '../components/StoryRow.astro';
+import StoryPlayer from '../components/StoryPlayer.astro';
 import Doctor from '../components/Doctor.astro';
 import Faq from '../components/Faq.astro';
 import Care from '../components/Care.astro';
@@ -10,15 +13,20 @@ import Story from '../components/Story.astro';
 import Cards from '../components/Cards.astro';
 import Which from '../components/Which.astro';
 import Journey from '../components/Journey.astro';
+import { t } from '../content.js';
+import { storyIds } from '../stories.js';
 const { lang } = Astro.props;
 ---
 <Hero lang={lang} />
 <ClinicBar lang={lang} />
 <Clinic lang={lang} />
+<Discover lang={lang} />
 <Doctor lang={lang} />
 <Mirror lang={lang} />
 <Cards lang={lang} />
 <Story lang={lang} />
+<StoryRow lang={lang} ids={storyIds} title={t[lang].stories.teaser} />
+<StoryPlayer lang={lang} />
 <Journey lang={lang} />
 <div class="panel-soft"><Which lang={lang} /></div>
 <Care lang={lang} />

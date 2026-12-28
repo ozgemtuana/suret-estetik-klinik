@@ -8,25 +8,12 @@ const c = treatments[id][lang];
   <img data-fixed src={`/img/${who(id)}/${id}.webp`} srcset={`/img/${who(id)}/${id}-s.webp 320w, /img/${who(id)}/${id}-m.webp 560w, /img/${who(id)}/${id}.webp 720w`} sizes="(min-width: 768px) 22rem, 75vw" style={`view-transition-name: yuz-${id}`} width="720" height="900" loading="lazy" alt={t[lang].closeup(c.area)} />
   <span class="say">{!bare && <span class="group">{t[lang].groups[treatments[id].group]}</span>}<q>{c.complaint}</q><span class="name">{c.name}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span></span>
 </a>
-<script>
-  // Derinlik: kart imlece doğru eğilir, yüz ve yazı ayrı katmanlarda kayar.
-  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches)
-    document.querySelectorAll<HTMLElement>('.card').forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--x', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-        el.style.setProperty('--y', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-      }, { passive: true });
-      el.addEventListener('pointerleave', () => { el.style.removeProperty('--x'); el.style.removeProperty('--y'); });
-    });
-</script>
 <style>
-  .card { --x: 0; --y: 0; position: relative; display: grid; align-items: end; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--r-panel); background: radial-gradient(80% 60% at 60% 25%, #6b5594, var(--deep)); color: var(--page); text-decoration: none; transform: perspective(1000px) rotateY(calc(var(--x) * 9deg)) rotateX(calc(var(--y) * -9deg)); transition: transform 0.5s var(--ease), box-shadow 0.5s; }
-  .card:hover { box-shadow: 0 40px 70px -35px rgb(42 31 61 / 0.75); }
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transform: scale(1.08) translate(calc(var(--x) * -16px), calc(var(--y) * -16px)); transition: transform 0.6s var(--ease); }
-  .card:hover img { transform: scale(1.13) translate(calc(var(--x) * -22px), calc(var(--y) * -22px)); }
+  .card { position: relative; display: grid; align-items: end; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--r-panel); background: radial-gradient(80% 60% at 60% 25%, #6b5594, var(--deep)); color: var(--page); text-decoration: none; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 1.2s var(--ease); }
+  .card:hover img { transform: scale(1.04); }
   .card::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgb(42 31 61 / 0.82) 52%, var(--deep)); }
-  .say { position: relative; z-index: 1; display: grid; gap: 0.5rem; padding: var(--s3); transform: translate(calc(var(--x) * 10px), calc(var(--y) * 10px)); transition: transform 0.5s var(--ease); }
+  .say { position: relative; z-index: 1; display: grid; gap: 0.5rem; padding: var(--s3); }
   .group { font-size: var(--size-small); color: #d9cbee; }
   q { font: 1.75rem/1.12 var(--font-head); quotes: none; text-wrap: balance; }
   .name { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); margin-top: 0.35rem; padding-top: 0.75rem; border-top: 1px solid rgb(255 255 255 / 0.22); font-weight: 500; }
