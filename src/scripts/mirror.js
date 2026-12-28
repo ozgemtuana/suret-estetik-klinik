@@ -88,13 +88,18 @@ export function init(root) {
   };
   const boot = (mode = 'portrait') => (booting ??= show(mode).then(scan).catch((e) => { console.error(e); root.classList.add('flat'); }));
 
-  const thumbs = (id) => {
+  // Küçük resimler tek tek hazırlanır, sayfa arada nefes alır.
+  let batch = 0;
+  const thumbs = async (id) => {
     if (id === 'gum' || !photo) return;
-    root.querySelectorAll(`[data-panel="${id}"] .pic`).forEach((pic, i) => {
+    const mine = ++batch;
+    for (const [i, pic] of [...root.querySelectorAll(`[data-panel="${id}"] .pic`)].entries()) {
+      await new Promise((go) => setTimeout(go, 30));
+      if (mine !== batch) return;
       const c = photo.thumb(id, i / 2);
       c.setAttribute('aria-hidden', 'true');
       pic.replaceChildren(c);
-    });
+    }
   };
 
   const open = async (id, toggle) => {
